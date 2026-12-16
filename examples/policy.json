@@ -1,0 +1,9 @@
+{
+  "architecture": {"rules": [{"from": "ui", "to": "store", "via": "service"}, {"from": "pricing", "to": "store", "via": null}], "owners": {}, "noCycles": true},
+  "writers": [{"module":"ui", "field":"view.total", "owner":"render"}],
+  "cases": {
+    "lint": ["no-bare-except", "no-mutable-default", "no-trailing-space"],
+    "business": ["unit-price", "twelve-items", "ninety-nine-items"],
+    "regression": ["zero-int", "reject-boolean", "reject-negative", "adjacent-orders"]
+  }
+}

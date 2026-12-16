@@ -1,0 +1,32 @@
+# Quality First
+
+[中文](README.md) · [Releases](https://github.com/Junliu1066/quality-first/releases/latest) · [MIT](LICENSE)
+
+Ask an AI to find a counterexample, not to approve its own code. Use a separate, repeatable check for the result.
+
+```sh
+git clone https://github.com/Junliu1066/quality-first.git
+cd quality-first
+python3 -IB demo.py
+python3 -IB verify.py
+```
+
+Python 3.11+, standard library only. The offline demo builds disposable shop revisions. A hidden discount, wrong zero type, indirect storage dependency, conflicting writes and a mutable default trigger `BLOCK`. The repaired version returns `LOCAL_PASS`. A later edit invalidates the fingerprint (`STALE`); an empty test run returns `UNVERIFIED`. The demo exits successfully only if it observes the expected sequence.
+
+## Three ways to use it
+
+- Read the public [knowledge cards](skills/quality-first/references) or download the knowledge pack. The cards and [agent instructions](skills/quality-first/SKILL.md) are in Chinese. Ask your assistant to respond in your language.
+- Copy the entire `skills/quality-first` directory into an Agent Skills client or ask the client to read the entry file. Prompt: “Find a minimal counterexample, check for bypasses and conflicting writers, run the relevant regression suite and report any missing evidence.” No automatic hooks or remote model calls.
+- Run the CLI on the bundled example:
+
+```sh
+python3 -IB skills/quality-first/scripts/check.py examples/shop --policy examples/policy.json --trusted-adapter examples/adapter.py
+```
+
+Use a trusted policy and single-file Python adapter **outside** the candidate. For each of `lint`, `business`, `regression` the adapter receives the group name and absolute source directory. Return exit 0 and a JSON object mapping exactly the expected case names to booleans. Report infrastructure errors with a nonzero exit. Duplicates, skips, missing results and empty groups cannot pass. Reuse `--expect` with a previous subject hash to detect drift; tests always rerun. Exit codes: 0 local pass, 1 block or mandatory review, 2 incomplete, 3 stale.
+
+## Limits
+
+Automatic analysis is restricted to flat Python modules with supported static imports, not packages or arbitrary runtime dispatch. Attribute checks match spelling, not object identity. Other stacks can supply an explicit graph to [boundary.py](skills/quality-first/scripts/boundary.py). The example tests are shop-specific; replace them with your own reviewed contracts and linters.
+
+This is not a sandbox. The integrated adapter may run candidate code with inherited privileges. Run only reviewed inputs in isolated, disposable workers without credentials. A local result is not a signed attestation. This repository's Actions workflow tests this toolkit, not other projects. Require protected CI and independent review in each target repository. Do not trust a PR to define its own approval policy.
