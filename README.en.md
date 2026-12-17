@@ -13,6 +13,10 @@ python3 -IB verify.py
 
 Python 3.11+, standard library only. The offline demo builds disposable shop revisions. A hidden discount, wrong zero type, indirect storage dependency, conflicting writes and a mutable default trigger `BLOCK`. The repaired version returns `LOCAL_PASS`. A later edit invalidates the fingerprint (`STALE`); an empty test run returns `UNVERIFIED`. The demo exits successfully only if it observes the expected sequence.
 
+## What's new in v0.2.0
+
+[15 module references](skills/quality-first/references/catalog.md) link to pinned source, tests and historical changes. Try `python3 -IB skills/quality-first/scripts/benchmark.py match --stack vue --topic state`. Matching and comparison are advisory, not authorization. `delta` compares supplied dependency graphs; the optional `watch` command uses GitHub CLI to check upstream files. [Local memory](skills/quality-first/references/memory.md) records decisions and test history on explicit invocation. Keep previous tools and data when upgrading a preview: a changed harness requires review, not automatic migration.
+
 ## Three ways to use it
 
 - Read the public [knowledge cards](skills/quality-first/references) or download the knowledge pack. The cards and [agent instructions](skills/quality-first/SKILL.md) are in Chinese. Ask your assistant to respond in your language.
