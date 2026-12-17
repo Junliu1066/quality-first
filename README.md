@@ -6,6 +6,17 @@
 
 一个复核 Skill、一组写前知识卡、一个离线 Python 检查器。换模型也能沿用同一份业务样例和架构规则。无需模型密钥、联网服务或第三方 Python 包。
 
+## v0.2.0 · 找到值得借鉴的代码
+
+[15 个标杆模块](skills/quality-first/references/catalog.md) · [四层对照标准](skills/quality-first/references/baseline.md) · [项目记忆](skills/quality-first/references/memory.md) · [分批重构](skills/quality-first/references/governance.md)
+
+```sh
+python3 -IB skills/quality-first/scripts/benchmark.py match --stack vue --topic state
+python3 -IB skills/quality-first/scripts/benchmark.py match --project examples/shop --topic transaction
+```
+
+命令返回固定版本的源码、测试、变更记录、适用模式和反例。匹配只提供线索，不认证整个仓库。`compare` 检查对照材料，`delta` 对比新旧依赖图；只有主动调用 `watch` 才会通过 GitHub CLI 查询公开上游。项目记忆需显式调用，保存在本机，不能替你批准合并。升级预览版前保留旧工具和数据库；检查环境变更需要复核，不自动迁移。下载 [Skill](https://github.com/Junliu1066/quality-first/releases/download/v0.2.0/quality-first-skill-v0.2.0.zip) 或 [9 篇知识库指南](https://github.com/Junliu1066/quality-first/releases/download/v0.2.0/quality-first-v0.2.0.uma-knowledge.json)。
+
 ## 先看它如何拦下一次改动
 
 ```sh
