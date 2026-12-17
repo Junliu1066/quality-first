@@ -1,21 +1,61 @@
-MIT License
+Quality First 个人非商业学习与研究许可协议 1.0
+Quality First Personal Noncommercial Study and Research License 1.0
 
-Copyright (c) 2026 Quality First contributors
+Copyright (c) 2026 Quality First contributors. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+仅限个人非商业学习与研究。禁止商业使用。本文不是开源许可证。
+Personal noncommercial study and research only. Commercial use is prohibited.
+This is a source-available license, not an open-source license.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+一、适用范围
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+本协议适用于随附本协议发布且许可人有权许可的 Quality First 原创内容，
+包括源代码、脚本、文档、Skill 指令、知识卡、规则、样例、测试、数据集
+及其打包形式（以下合称“本作品”）。许可人指相应内容的著作权人。
+第三方内容依其各自的许可处理；引用或链接不改变其权利归属。
+本协议不撤销或限制此前已按 MIT 或其他有效许可授予的权利。
+
+二、仅授予的权利
+
+在持续遵守本协议的条件下，许可人仅向以个人身份行事的自然人授予
+免费、非独占、不可转让、不可再许可的有限许可，允许其仅为本人非商业
+学习、研究和实验，在本人控制的私有环境中下载、复制、运行和修改本作品。
+所有副本及修改版均须保留版权声明和本协议全文，修改版须标明改动。
+除本协议明确授予的权利外，其他权利均予保留。
+
+三、禁止商业使用
+
+不得直接或间接将本作品的全部、部分或修改版用于任何商业目的，亦不得
+为他人实施或协助此类使用。是否收费、是否已获利、是否公开源码、
+是否以个人或非营利机构名义进行，均不影响本条适用。禁止的用途包括：
+
+1. 为企业、雇主、客户或其关联方开展内部评估、研发、测试、代码审查、
+   自动化、生产部署、培训、降本增效或其他业务活动；
+2. 用于受薪工作、承包、外包、咨询、付费教学、技术支持或客户交付；
+3. 销售、出租、捆绑，或集成到产品、插件、平台、API、SaaS、托管服务、
+   智能体、知识库或工作流中以获取商业利益，包括免费试用、引流、广告、
+   赞助、会员权益及其他间接变现；
+4. 用于商业模型或商业 AI 服务的训练、微调、蒸馏、评测、检索增强或推理，
+   或利用运行结果为商业产品、服务或业务决策提供支持。
+
+四、传播与其他限制
+
+本协议不授予任何组织使用权。即使免费，也不得向第三方分发、公开发布、
+出售、转授权、共享副本或提供本作品的托管访问。不得通过改名、翻译、
+拆分、封装、摘录受保护内容或委托第三方等方式规避限制。可以分享原仓库
+链接。本协议不限制适用法律规定不得排除的权利，亦不影响托管平台依其
+适用服务条款已获授的权利及用户依该等条款享有的平台内浏览和分叉权利。
+超出本协议的用途须事先取得相应权利人的单独书面授权。
+
+五、终止与责任
+
+违反任一许可条件时，本协议授予违规者的许可自动终止。违规者须立即停止
+依本协议使用本作品，删除其控制下依据本协议取得的副本及修改版，法律
+要求留存的除外。终止不影响权利人就既有违规行为依法追究责任。
+
+在适用法律允许的最大范围内，本作品按现状提供，不附带任何明示或默示
+担保，包括适销性、特定用途适用性及不侵权担保。许可人不对因使用或无法
+使用本作品而产生的损失承担责任，但依法不得免除的责任除外。
+
+英文标题及摘要仅供提示，许可条款以中文正文为准。
+The Chinese terms govern. The English heading and summary are informational only.

@@ -1,6 +1,8 @@
 # Quality First
 
-[中文](README.md) · [Releases](https://github.com/Junliu1066/quality-first/releases/latest) · [MIT](LICENSE)
+[中文](README.md) · [Personal noncommercial use only](LICENSE)
+
+> **Source available, not open source.** Individuals may privately run and modify this version only for personal noncommercial study, research and experimentation. Organizational use, including internal evaluation, commercial AI use, paid work and redistribution require separate prior written permission. See the [binding Chinese terms](LICENSE). [Earlier releases](https://github.com/Junliu1066/quality-first/releases) retain their respective licenses; prior MIT grants are unaffected.
 
 Ask an AI to find a counterexample, not to approve its own code. Use a separate, repeatable check for the result.
 
