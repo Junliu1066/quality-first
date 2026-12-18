@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>每日目标 · 隔离测试</title>
+<main>
+  <h1></h1>
+  <p>今日目标：<output data-testid="target"></output> 千卡</p>
+  <p>已摄入：<output data-testid="intake"></output> 千卡</p>
+  <p>已存卡片：<output data-testid="cards"></output></p>
+  <p>餐食编号：<output data-testid="meal"></output></p>
+  <nav aria-label="合成测试操作"></nav>
+  <p role="status"></p>
+</main>
+<script>
+  const view = new URL(location.href).searchParams.get('view');
+  document.querySelector('h1').textContent = view === 'home' ? '首页' : '教练页';
+  const actions = { activate: '启用计划', swap: '换餐', cancel: '取消', save: '保存卡片',
+    repeat: '重复保存', restart: '重开后读取', switch: '切换账号', return: '切回原账号',
+    tomorrow: '次日', unplanned: '无计划日' };
+  for (const [action, label] of Object.entries(actions)) {
+    const button = document.createElement('button');
+    button.dataset.testid = action;
+    button.textContent = label;
+    button.addEventListener('click', async () => {
+      const response = await fetch('/day', { method: 'POST', body: JSON.stringify({ view, action }) });
+      const day = await response.json();
+      for (const node of document.querySelectorAll('output')) {
+        const key = node.dataset.testid;
+        node.textContent = day[key] ?? '无计划';
+      }
+      const status = document.querySelector('[role=status]');
+      status.textContent = `已执行：${label}`;
+      status.dataset.testid = `done-${action}`;
+    });
+    document.querySelector('nav').append(button);
+  }
+</script>
+</html>

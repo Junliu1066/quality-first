@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from benchmark_delta import delta  # noqa: E402
 from benchmark_match import detect, select  # noqa: E402
-from benchmark_rules import AXES, compare  # noqa: E402
+from benchmark_rules import AXES as AXES, blank_axes, build_index, compare, validate  # noqa: E402
 from boundary import load, require  # noqa: E402
 
 CATALOG = HERE.parent / 'references' / 'benchmarks.json'
@@ -26,7 +26,7 @@ def catalog(path=CATALOG):
 def template(card, args):
     return dict(id=card['id'], baseline=PINNED, decision=args.decision, target=args.target,
                 goal=args.goal, preserve=args.preserve, stack=card['stack'], topic=card['topic'],
-                axes={k: {'status': 'unknown', 'evidence': label + '：待核'} for k, label in AXES.items()})
+                axes=blank_axes())
 
 
 def main():
@@ -41,7 +41,7 @@ def main():
     source.add_argument('--project', type=Path)
     source.add_argument('--stack', action='append')
     match.add_argument('--topic')
-    for name in ('template', 'compare'):
+    for name in ('template', 'index', 'compare'):
         cmd = commands.add_parser(name)
         cmd.add_argument('id')
         cmd.add_argument('--decision', required=True)
@@ -51,6 +51,9 @@ def main():
                 cmd.add_argument('--' + key, required=True)
         else:
             cmd.add_argument('file', type=Path)
+            cmd.add_argument('--evidence-dir', type=Path, required=name == 'index')
+            if name == 'compare':
+                cmd.add_argument('--index-sha256')
     args = parser.parse_args()
     cards = catalog()
     if args.action == 'delta':
@@ -72,7 +75,11 @@ def main():
         return inspect(card)
     entry, _ = load(args.file)
     require(isinstance(entry, dict) and entry.get('target') == args.target)
-    code, result = compare(card, entry, PINNED, args.decision)
+    if args.action == 'index':
+        validate(card, entry, PINNED, args.decision)
+        return 0, build_index(entry, args.evidence_dir)
+    code, result = compare(card, entry, PINNED, args.decision,
+                           evidence_dir=args.evidence_dir, index_sha256=args.index_sha256)
     result.update(advisory=True, reference=card, comparison=entry, authorized=False)
     return code, result
 

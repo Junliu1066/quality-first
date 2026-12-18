@@ -32,7 +32,33 @@ python3 -IB "$B" compare guava review.json --decision quota-v1 --target 'https:/
 python3 -IB "$B" watch guava
 ```
 
-按 QF-REF 六项，把每个 `status` 写为 `match`、`conflict` 或 `unknown`，`evidence` 写原始证据位置与观察；不适用需人工核实，否则保留 unknown。冲突优先拒绝 `REJECT/1`；证据缺口 `NEEDS_EVIDENCE/2`；未知格式、过期版本、基线漂移 `UNVERIFIED/2`。即便完全匹配也只有 `READY_FOR_REVIEW/0`，绝不能拿这个退出码作合并门禁。工具不验证自由文本真假，不访问目标链接。确认业务行为、独立实验和审核均在外部完成；严禁模型自授 S 级。
+缺少材料保留 `unknown`，冲突用 `conflict`。`REJECT/1` 优先；缺少原件、独立索引摘要或绑定不符为 `NEEDS_EVIDENCE/2`（包括上面的无原件调用）；对照单格式或版本异常 `UNVERIFIED/2`。`READY_FOR_REVIEW/0` 只说明原件和外部固定的索引一致，不能证明采集过程真实、授级、合并或发布。
+
+### 由受信采集者生成索引
+
+先核对目标、判据、用例与原始结果。原件保存在候选无写权限的外部目录，按当前轮次隔离。使用无符号链接的绝对物理路径，在其下直接放置 `origin.json`、`fit.json`、`boundary.json`、`behavior.json`、`evolution.json`、`risk.json`。每份为不超过 1 MiB 的 UTF-8 普通文件，不允许硬链接、重复 JSON 键或附加字段。
+
+每份 JSON 复制初始模板除 `axes` 外的全部顶层字段，另加以下字段（仅展示 `behavior` 的增量，不是可直接使用的原件）：
+
+```json
+{"axis":"behavior","criterion":"反例、正常对照和邻接行为","revision":"e8851ca8d861a324a12fe61207e171a0121e86fd","run":"quota-15","case":"quota.denied","input":"余额为 0 时请求一个许可","expected":{"remaining":0},"observed":{"remaining":0}}
+```
+
+`criterion` 是对应模板提示去掉末尾 `：待核`，`revision` 是目标链接的完整提交。`run` 六轴一致，`case` 各不相同，均用字母、数字或下划线开头，可续用 `.:-`，最长 128 字符。输入为非空文本；期望与观测是非空的具名值对象，值用数字或非空字符串，逐项严格相等，不接受仅填通过、布尔值或跨轴复制同一输入与观测。审核者负责核实每项事实与其判据的实际关系。
+
+```sh
+# TARGET、EVIDENCE_DIR 由受控采集环境指定；review.json 必须仍是初始模板。
+python3 -IB "$B" index guava review.json --decision quota-v1 --target "$TARGET" --evidence-dir "$EVIDENCE_DIR" > receipt.json
+python3 -IB -c 'import json; print(json.dumps(json.load(open("receipt.json"))["comparison"]))' > comparison.json
+```
+
+`index` 输出 `INDEXED`，其 `comparison` 是包含逐轴 `case`、`revision`、`result=observed` 和原始字节 SHA-256 `artifact` 的索引。由独立受信方审核后将 `indexSha256` 固定到候选外当前轮次的受保护配置，不能从待评表或候选提交的回执取值。更换轮次、目标或判据后重新采集并更换固定值，不允许旧值回放。校验器不管理目录权限或轮次有效期；若调用者允许候选同时控制两项参数，即失去来源保证。
+
+```sh
+python3 -IB "$B" compare guava comparison.json --decision quota-v1 --target "$TARGET" --evidence-dir "$EVIDENCE_DIR" --index-sha256 "$TRUSTED_INDEX_SHA256"
+```
+
+Python API：`benchmark.build_index(template, evidence_dir)` 返回相同回执；复核用 `benchmark.compare(card, comparison, benchmark.PINNED, decision, evidence_dir=evidence_dir, index_sha256=trusted_digest)`。每次复核都读取六份原件、重建索引并核对独立摘要，不运行候选代码。交付另看跨端和必测实跑。
 
 ## 结构差异与版本保护
 
