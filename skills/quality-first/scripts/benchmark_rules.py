@@ -1,6 +1,7 @@
 """Screen a documented comparison. No path grants adoption or execution rights."""
 import re
 
+from benchmark_proof import collect
 from boundary import require
 from memory_learning import PIN
 
@@ -18,7 +19,22 @@ def text(value):
     return isinstance(value, str) and value.isprintable() and 0 < len(value.strip()) <= 512
 
 
-def compare(card, entry, digest, decision):
+def blank_axes():
+    return {k: {'status': 'unknown', 'evidence': label + '：待核'} for k, label in AXES.items()}
+
+
+def build_index(entry, evidence_dir):
+    require(entry.get('axes') == blank_axes())
+    return reconstruct(entry, evidence_dir)
+
+
+def reconstruct(entry, evidence_dir):
+    scope = {key: value for key, value in entry.items() if key != 'axes'}
+    require(PIN.fullmatch(scope['target']))
+    return collect(scope, AXES, evidence_dir)
+
+
+def validate(card, entry, digest, decision):
     require(isinstance(entry, dict) and set(entry) == {
         'id', 'baseline', 'decision', 'target', 'goal', 'preserve', 'stack', 'topic', 'axes'})
     require(entry['id'] == card['id'])
@@ -28,15 +44,31 @@ def compare(card, entry, digest, decision):
     require(entry['stack'] == card['stack'] and entry['topic'] == card['topic'])
     axes = entry['axes']
     require(isinstance(axes, dict) and set(axes) == set(AXES))
-    conflicts, gaps = [], []
-    for key, item in axes.items():
+    for item in axes.values():
         require(isinstance(item, dict) and set(item) == {'status', 'evidence'})
-        require(item['status'] in ('match', 'conflict', 'unknown') and text(item['evidence']))
-        if item['status'] != 'unknown':
-            require(not item['evidence'].strip().endswith('待核'))
+        require(item['status'] in ('match', 'conflict', 'unknown'))
+
+
+def verified_axes(entry, evidence_dir, index_sha256):
+    if not evidence_dir or not index_sha256:
+        return {}
+    try:
+        report = reconstruct(entry, evidence_dir)
+    except (OSError, ValueError, RecursionError):
+        return {}
+    if report['indexSha256'] != index_sha256:
+        return {}
+    return report['comparison']['axes']
+
+
+def compare(card, entry, digest, decision, *, evidence_dir=None, index_sha256=None):
+    validate(card, entry, digest, decision)
+    verified = verified_axes(entry, evidence_dir, index_sha256)
+    conflicts, gaps = [], []
+    for key, item in entry['axes'].items():
         if item['status'] == 'conflict':
             conflicts.append(key)
-        elif item['status'] == 'unknown':
+        elif item != verified.get(key):
             gaps.append(key)
     if card['license'] == 'NOASSERTION':
         gaps.append('upstream-license')

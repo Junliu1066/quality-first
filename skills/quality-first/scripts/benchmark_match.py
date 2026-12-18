@@ -5,10 +5,11 @@ import stat
 
 
 STACKS = {'.py': 'python', '.go': 'go', '.java': 'java', '.rs': 'rust', '.vue': 'vue',
+          '.kt': 'kotlin', '.swift': 'swift',
           '.js': 'javascript', '.jsx': 'javascript', '.mjs': 'javascript', '.cjs': 'javascript',
           '.ts': 'typescript', '.tsx': 'typescript', '.mts': 'typescript', '.cts': 'typescript'}
 SKIP = {'node_modules', 'vendor', 'dist', 'build', 'test', 'tests', '__tests__',
-        'spec', 'specs', 'testdata', 'conftest.py'}
+        'spec', 'specs', 'testdata', 'conftest.py', 'androidtest', 'package.swift'}
 TEST = re.compile(r'(^|[._-])(tests?|specs?)([._-]|$)', re.IGNORECASE)
 
 
@@ -25,6 +26,8 @@ def detect(root: Path) -> list[str]:
                     continue
                 mode = path.lstat().st_mode
                 if stat.S_ISDIR(mode):
+                    if path.name.endswith('Tests'):
+                        continue
                     pending.append(path)
                 elif stat.S_ISREG(mode) and path.suffix.lower() in STACKS:
                     if TEST.search(path.stem) or path.stem.endswith(('Test', 'Tests', 'Spec')):

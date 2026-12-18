@@ -31,6 +31,17 @@ class MatchTest(unittest.TestCase):
             self.assertEqual(match.detect(self.root),
                              ['go', 'java', 'javascript', 'python', 'rust', 'typescript', 'vue'])
 
+    def test_detects_native_sources(self):
+        self.files('app/src/main/kotlin/Home.kt', 'Sources/Home.swift')
+        with patch.object(Path, 'open', side_effect=AssertionError('read file')):
+            self.assertEqual(match.detect(self.root), ['kotlin', 'swift'])
+
+    def test_ignores_native_test_sources_and_build_manifests(self):
+        self.files('app/src/androidTest/kotlin/Fixture.kt', 'src/test/Fake.kt',
+                   'HomeTest.kt', 'AppTests/Fixture.swift', 'AppUITests/Driver.swift',
+                   'HomeTests.swift', 'build.gradle.kts', 'Package.swift')
+        self.assertEqual(match.detect(self.root), [])
+
     def test_ignores_dependencies_tests_and_unknown_files(self):
         self.files('node_modules/a.js', 'vendor/lib.go', 'build/a.ts', 'dist/App.vue',
                    '.git/a.rs', '.cache/lib.py', 'tests/a.py', 'src/test/A.java',
