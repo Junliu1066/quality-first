@@ -164,3 +164,39 @@ class AndroidTest(unittest.TestCase):
                     XML.replace('</hierarchy>', '<node package="org.demo" resource-id="org.demo:id/count" text="7"/></hierarchy>')):
             with self.assertRaises(ValueError):
                 controls(bad, 'org.demo', {'count': '7'})
+
+    def test_hidden_control_or_ancestor_cannot_match(self):
+        target = '<node package="org.demo" resource-id="org.demo:id/count" text="7" displayed="true"/>'
+        nested = ('<hierarchy><node package="org.demo" visible-to-user="false">'
+                  f'<node package="org.demo">{target}</node></node></hierarchy>')
+        for xml in (XML.replace('/>', ' visible-to-user="false"/>'),
+                    XML.replace('/>', ' displayed="false"/>'),
+                    XML.replace('/>', ' visible="false"/>'), nested,
+                    XML.replace('/>', ' visibleToUser="false"/>'),
+                    XML.replace('/>', ' visibility="gone"/>'),
+                    XML.replace('/>', ' hidden="true"/>'),
+                    nested.replace('visible-to-user="false"', 'bounds="[0,0][0,0]"'),
+                    XML.replace('/>', ' bounds="[2,3][2,9]"/>'),
+                    XML.replace('/>', ' bounds="[2,3][9,3]"/>')):
+            with self.subTest(xml=xml), patch.dict(self.outputs, {'uiautomator dump /dev/tty': xml}):
+                code, report = self.collect()
+                self.assertEqual((code, report['status']), (1, 'UI_MISMATCH'))
+                self.assertIs(report['uiMatch'], False)
+
+    def test_invalid_ui_evidence_is_unverified(self):
+        for attr in ('bounds=""', 'bounds="[0,0][1,1]extra"', 'bounds="[3,1][2,4]"',
+                     'bounds="[1,3][4,2]"', 'bounds="[0,0][2147483648,1]"',
+                     'visible-to-user="unknown"', 'displayed=""'):
+            xml = XML.replace('/>', f' {attr}/>')
+            with self.subTest(attr=attr), patch.dict(self.outputs, {'uiautomator dump /dev/tty': xml}):
+                code, report = self.collect()
+                self.assertEqual((code, report['status']), (2, 'UNVERIFIED'))
+
+    def test_hidden_sibling_does_not_mask_duplicate_id(self):
+        tree = ('<hierarchy><node package="org.demo">'
+                '<node package="org.demo" visible-to-user="false" resource-id="org.demo:id/other"/>'
+                '<node package="org.demo" resource-id="org.demo:id/count" text="7" '
+                'visible-to-user="true" bounds="[-1,0][1,1]"/></node></hierarchy>')
+        self.assertTrue(controls(tree, 'org.demo', {'count': '7'}))
+        with self.assertRaises(ValueError):
+            controls(tree.replace('id/other', 'id/count'), 'org.demo', {'count': '7'})

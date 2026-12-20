@@ -24,7 +24,9 @@ python3 -IB skills/quality-first/scripts/check.py examples/shop --policy example
 python3 -IB scripts/writers.py order.py order.cancelled apply_cancel
 ```
 
-只解析单个 UTF-8 Python 文件（至多 1 MiB），不导入业务代码；输入为 `接收变量.属性` 和预期函数限定名（如 `Order.apply_cancel`）。列出直接赋值、增量赋值、删除和直接调用 setattr/delattr 的行号、函数和文件摘要。`REVIEW/1` 表示存在其他语法写入点，须复核对象身份；`UNVERIFIED/2` 表示无明确写入、动态字段未解或输入异常。`NO_MATCH/0` 只代表已识别直接写入点未越界。别名、同名不同对象、继承、反射、装饰器间接作用、容器内部修改和外部进程不保证覆盖。检查给定字段时不要仅凭命名宣布重复扣款等后果。
+只解析单个 UTF-8 Python 文件（至多 1 MiB），不导入业务代码；输入为 `接收变量.属性` 和预期函数限定名（如 `Order.apply_cancel`）。按接收变量原名及同一作用域内的简单别名（如 `a = order; b = a`）定位赋值、增量赋值、删除和直接调用 `setattr`/`delattr` 的行号与函数，并给出文件摘要。`a = other` 终止对 `a` 的跟踪，不影响此前的 `b`。仅调用 `apply_cancel(b)` 不算写入。
+
+`REVIEW/1` 表示有明确的其他语法写入点，须核实对象身份。否则，无明确写入、字段名动态、`if`、简单 `match` 分支、条件表达式或 `and`/`or` 短路赋值使写入对象不确定、预期限定名重复定义或输入异常，均为 `UNVERIFIED/2`。`NO_MATCH/0` 只代表已识别的写入点未越界。原接收变量按名称匹配，不能区分同名对象。解包、闭包、跨函数传参、循环与异常路径、反射、内置函数被遮蔽、容器内部修改和外部进程等不保证覆盖；不能据此证明运行时唯一写入或断言重复扣款等后果。
 
 ## 跨模块路径与写入者
 

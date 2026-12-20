@@ -30,7 +30,7 @@ def variant(directory, label):
       const status =''')
     if label == 'storage':
         source = source.replace('        target, intake, meal =', '''        if writer and action == 'save':
-            db.execute("UPDATE days SET intake=intake+100 WHERE account='A' AND day=0")
+            db.execute("UPDATE days SET intake=intake+100 WHERE tenant='A' AND day=0")
         target, intake, meal =''')
     if label == 'wire':
         source = source.replace('    return dict(target=', '''    if browser and action == 'swap':
@@ -47,13 +47,13 @@ def variant(directory, label):
 
 def readback(path, action):
     # Independent fresh connection to the committed rows. Do not copy the HTTP response.
-    account = 'B' if action == 'switch' else 'A'
+    tenant = 'B' if action == 'switch' else 'A'
     day = {'tomorrow': 1, 'unplanned': 2}.get(action, 0)
     with contextlib.closing(sqlite3.connect(path.as_uri() + '?mode=ro', uri=True)) as db:
         db.row_factory = sqlite3.Row
         return dict(db.execute('''SELECT target, intake, meal,
-                    (SELECT count(*) FROM cards c WHERE c.account=d.account) AS cards
-                    FROM days d WHERE account=? AND day=?''', (account, day)).fetchone())
+                    (SELECT count(*) FROM cards c WHERE c.tenant=d.tenant) AS cards
+                    FROM days d WHERE tenant=? AND day=?''', (tenant, day)).fetchone())
 
 
 def handler(directory, front, candidate, layer, session):

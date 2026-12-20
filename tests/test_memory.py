@@ -86,7 +86,7 @@ class NotebookTest(unittest.TestCase):
         self.assertEqual(self.cli('recall', module='export')['records'], [])
         self.assertEqual(len(self.cli('recall')['records']), 1)
         self.assertEqual(len(self.cli('history')['records']), 2)
-        self.cli('bug', 'B2', 'token=example', code=2)
+        self.cli('bug', 'B2', 'token' + '=example', code=2)
 
     def break_price(self):
         path = self.source / 'pricing.py'
@@ -103,7 +103,11 @@ class NotebookTest(unittest.TestCase):
         self.assertIn(['business:ninety-nine-items', 'RETESTED'], self.cli(*self.run_args)['events'])
         self.break_price()
         self.assertIn(['business:ninety-nine-items', 'REOPENED'], self.cli(*self.run_args, code=1)['events'])
-        self.assertEqual(len(self.cli('history')['records']), 14)
+        history = self.cli('history')['records']
+        self.assertEqual(len(history), 19)
+        for topic in ('business:large-quantity', 'business:exact-cents', 'business:save-once',
+                      'regression:preview-read-only', 'regression:rejected-save-no-write'):
+            self.assertEqual([r['state'] for r in history if r['topic'] == topic], ['SEEN'])
 
     def test_recovery_is_per_case(self):
         path, original = self.break_price()

@@ -57,6 +57,30 @@ def instrumentation(raw, cases):
     return results
 
 
+def _explicitly_hidden(node):
+    hidden = False
+    for key in ('visible-to-user', 'visibleToUser', 'visible', 'displayed', 'hidden'):
+        value = node.get(key)
+        if value is not None:
+            require(value in ('true', 'false'))
+            hidden |= value == ('true' if key == 'hidden' else 'false')
+    visibility = node.get('visibility')
+    if visibility is not None:
+        require(visibility in ('visible', 'invisible', 'gone', '0', '4', '8'))
+        hidden |= visibility not in ('visible', '0')
+    bounds = node.get('bounds')
+    if bounds is None:
+        return hidden
+    point = r'\[(-?[0-9]{1,10}),(-?[0-9]{1,10})\]'
+    match = re.fullmatch(point + point, bounds)
+    require(match is not None)
+    coords = tuple(map(int, match.groups()))
+    require(all(-2**31 <= coord < 2**31 for coord in coords))
+    left, top, right, bottom = coords
+    require(left <= right and top <= bottom)
+    return hidden or left == right or top == bottom
+
+
 def controls(xml, package, expected):
     require('<!' not in xml and expected)
     try:
@@ -65,6 +89,9 @@ def controls(xml, package, expected):
         raise ValueError('INVALID_UI') from exc
     require(tree.tag == 'hierarchy' and len(tree) == 1 and tree[0].get('package') == package)
     observed = {}
+    parents = {child: parent for parent in tree.iter() for child in parent}
+    checked = set()
+    hidden = False
     for node in tree.iter('node'):
         if node.get('package') != package:
             continue
@@ -72,4 +99,10 @@ def controls(xml, package, expected):
         if key in expected and node.get('resource-id') == package + ':id/' + key:
             require(key not in observed)
             observed[key] = node.get('text')
-    return observed == expected
+            # Check only matched paths; hidden IDs still count towards uniqueness.
+            current = node
+            while current is not None and current not in checked:
+                hidden |= _explicitly_hidden(current)
+                checked.add(current)
+                current = parents.get(current)
+    return not hidden and observed == expected

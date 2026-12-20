@@ -3,10 +3,8 @@ import json
 import re
 
 from memory_notes import note
-from memory_store import append, notebook, require, rows
-
-PIN = re.compile(r'https://github\.com/[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+/blob/[0-9a-f]{40}/'
-                 r'[A-Za-z0-9_.@/-]+(?:#L[1-9][0-9]*(?:-L[1-9][0-9]*)?)?')
+from memory_store import PIN as PIN  # Shared with benchmark_rules; preserve its existing import.
+from memory_store import append, notebook, require, rows, safe_source, safe_text
 
 
 def register(commands):
@@ -33,8 +31,8 @@ def recall(records):
 
 def learn(args, root):
     require(re.fullmatch('[A-Za-z0-9_-]{1,64}', args.topic), 'Invalid topic')
-    require(len(args.source) <= 512 and PIN.fullmatch(args.source), 'Use a pinned GitHub blob URL')
-    require(not set(args.source[8:].split('/')) & {'', '.', '..'}, 'Invalid source path')
+    safe_source(args.source)
+    safe_text(args.topic)
     card = {key: note(getattr(args, key)) for key in
             ('license', 'lesson', 'applies', 'exclude', 'counterexample', 'control')}
     require(card['control'] != card['counterexample'] and card['applies'] != card['exclude'],

@@ -3,7 +3,7 @@
   "writers": [{"module":"ui", "field":"view.total", "owner":"render"}],
   "cases": {
     "lint": ["no-bare-except", "no-mutable-default", "no-trailing-space"],
-    "business": ["unit-price", "twelve-items", "ninety-nine-items"],
-    "regression": ["zero-int", "reject-boolean", "reject-negative", "adjacent-orders"]
+    "business": ["unit-price", "twelve-items", "ninety-nine-items", "large-quantity", "exact-cents", "save-once"],
+    "regression": ["zero-int", "reject-boolean", "reject-negative", "adjacent-orders", "preview-read-only", "rejected-save-no-write"]
   }
 }

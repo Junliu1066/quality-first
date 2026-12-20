@@ -63,6 +63,55 @@ class GateTest(unittest.TestCase):
         self.assertIn('ninety-nine-items', result['groups']['business']['failed'])
         self.assertEqual(result['groups']['regression']['failed'], [])
 
+    def test_amount_overflow_and_precision(self):
+        path = self.source / 'pricing.py'
+        original = path.read_text()
+        for expression, case in (('(n * 100) & 65535', 'large-quantity'),
+                                 ('int(float(n) * 100)', 'exact-cents')):
+            with self.subTest(expression=expression):
+                path.write_text(original.replace('n * 100', expression))
+                result = self.check()
+                self.assertEqual(result['status'], 'BLOCK')
+                self.assertIn(case, result['groups']['business']['failed'])
+                self.assertEqual(result['groups']['regression']['failed'], [])
+
+    def test_save_reads_actual_entries_not_receipt(self):
+        path = self.source / 'store.py'
+        original = path.read_text()
+        for write in ('_entries.extend([value, value])', '_entries.append(value + 1)',
+                      '_entries.append(value)\n    _entries.append(value)\n    _entries.pop()',
+                      '_entries.append(float(value))', '_entries[:] = [value]', 'pass'):
+            with self.subTest(write=write):
+                path.write_text(original.replace('_entries.append(value)', write))
+                result = self.check()
+                self.assertEqual(result['status'], 'BLOCK')
+                self.assertEqual(result['groups']['business']['failed'], ['save-once'])
+
+    def test_preview_shows_integer_zero_without_saving(self):
+        path = self.source / 'ui.py'
+        original = path.read_text()
+        for action in ('render(view, 1)', 'render(view, 0)\n    service.save(0)', 'pass',
+                       'render(view, 0)\n    service.save(0)\n    service.helper.store._entries.pop()'):
+            with self.subTest(action=action):
+                path.write_text(original.replace('render(view, 0)', action))
+                result = self.check()
+                self.assertEqual(result['status'], 'BLOCK')
+                self.assertEqual(result['groups']['regression']['failed'], ['preview-read-only'])
+
+    def test_rejected_save_leaves_store_unchanged(self):
+        path = self.source / 'service.py'
+        original = path.read_text()
+        for action, case in (('if n < 0: helper.save(0)', 'rejected-save-no-write'),
+                             ('if n < 0: helper.save(0); helper.store._entries.pop()', 'rejected-save-no-write'),
+                             ('if n < 0: helper.store._entries[0] = 700.0', 'rejected-save-no-write'),
+                             ('if n < 0: helper.store._entries.clear()', 'rejected-save-no-write'),
+                             ('if n is False: helper.save(0)', 'reject-boolean')):
+            with self.subTest(action=action):
+                path.write_text(original.replace('def save(n):', f'def save(n):\n    {action}'))
+                result = self.check()
+                self.assertEqual(result['status'], 'BLOCK')
+                self.assertEqual(result['groups']['regression']['failed'], [case])
+
     def test_boolean_regression_alone_blocks(self):
         path = self.source / 'pricing.py'
         path.write_text(path.read_text().replace('type(n) is not int', 'not isinstance(n, int)'))

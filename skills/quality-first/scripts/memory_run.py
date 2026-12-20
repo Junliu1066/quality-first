@@ -1,10 +1,11 @@
 """Bind fresh observations to their checker and source scope."""
 import hashlib
+import json
 from pathlib import Path
 import sys
 
 import check
-from memory_store import notebook, require, rows
+from memory_store import notebook, require, rows, safe_text
 from memory_cases import observe
 from memory_guard import guard
 
@@ -24,15 +25,18 @@ def run(args, root):
             for p in files)).hexdigest()
     harness = harness_id()
     module = args.module + '/' + source.relative_to(root).as_posix()
+    safe_text(module)
     policy, _ = check.boundary.load(args.policy)
     require(isinstance(policy, dict) and isinstance(policy.get('cases'), dict), 'Invalid policy')
-    for names in policy['cases'].values():
+    for group, names in policy['cases'].items():
         check.boundary.names(names)
+        safe_text(group, *names)
     with notebook(root, False) as db:
         conflict = guard(db, module, harness, policy['cases'], root)
         if conflict:
             return 2, conflict
     code, result = check.check(source, *paths)
+    safe_text(json.dumps(result, ensure_ascii=False))
     if code not in (0, 1):
         return code, result
     with notebook(root, True) as db:
