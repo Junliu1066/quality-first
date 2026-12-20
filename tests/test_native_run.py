@@ -39,6 +39,7 @@ class NativeTest(unittest.TestCase):
 
     def test_named_python_receipt(self):
         result = self.run_case('print("hello")', 0, CASE)
+        self.assertEqual(result['scope'], 'execution_inventory_only')
         self.assertEqual(result['cases'], {CASE: 'pass'})
         self.assertEqual(result['exitCode'], 0)
         self.assertEqual(result['before'], result['after'])
@@ -78,6 +79,45 @@ class NativeTest(unittest.TestCase):
         failed = self.run_case(body, 1, CASE)
         self.assertEqual(failed['cases'], {CASE: 'fail'})
         self.assertEqual(self.run_case('return False', 1, CASE)['exitCode'], 1)
+
+    def test_dropped_coroutine_invalidates_execution_evidence(self):
+        body = 'async def check(): self.fail("never runs")\n        check()'
+        result = self.run_case(body, 2, CASE)
+        self.assertNotEqual(result['exitCode'], 0)
+        self.assertIn(b'was never awaited', base64.b64decode(result['stderr']['base64']))
+
+    def test_awaited_coroutine_and_warning_like_output(self):
+        body = ('import asyncio, warnings\n'
+                '        async def check(): return 7\n'
+                '        self.assertEqual(asyncio.run(check()), 7)\n'
+                '        print("RuntimeWarning: coroutine \'check\' was never awaited")\n'
+                '        warnings.warn("coroutine \'check\' was never awaited", RuntimeWarning)')
+        result = self.run_case(body, 0, CASE)
+        self.assertEqual(result['cases'], {CASE: 'pass'})
+        self.assertIn(b'RuntimeWarning', base64.b64decode(result['stderr']['base64']))
+
+    def test_subtest_failures_and_errors_block_once_per_parent(self):
+        body = ('for n in range(3):\n'
+                '            with self.subTest(n=n):\n'
+                '                if n == 0: self.skipTest("later")\n'
+                '                if n == 1: self.fail("wrong value")\n'
+                '                raise ValueError("bad input")')
+        result = self.run_case(body, 1, CASE)
+        self.assertEqual(result['cases'], {CASE: 'fail'})
+        self.assertEqual(result['exitCode'], 1)
+        traces = base64.b64decode(result['stderr']['base64'])
+        self.assertIn(b'wrong value', traces)
+        self.assertIn(b'bad input', traces)
+
+    def test_subtest_skips_are_not_successes(self):
+        body = ('for n in range(3):\n'
+                '            with self.subTest(n=n):\n'
+                '                if n: self.skipTest("later")')
+        result = self.run_case(body, 2, CASE)
+        self.assertEqual(result['cases'], {CASE: 'skip'})
+        passed = self.run_case('with self.subTest(n=1): self.assertEqual(self.id(), "test_demo.Case.test_ok")',
+                               0, CASE)
+        self.assertEqual(passed['cases'], {CASE: 'pass'})
 
     def test_invalid_inputs_never_start_tests(self):
         write = 'from pathlib import Path; Path("ran").touch()'

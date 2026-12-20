@@ -97,7 +97,8 @@ def main():
     parser.add_argument('--managed', action='store_true', help='confirm trusted isolated environment')
     parser.add_argument('--require', action='append', default=[], metavar='ID')
     args = parser.parse_args()
-    report = dict(authorized=False, runner=args.runner, required=args.require)
+    report = dict(authorized=False, scope='execution_inventory_only',
+                  runner=args.runner, required=args.require)
     try:
         report['status'] = collect(args, report)
     except (ValueError, TypeError, KeyError, OSError, RecursionError, subprocess.TimeoutExpired):

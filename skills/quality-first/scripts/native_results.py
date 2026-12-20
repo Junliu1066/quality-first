@@ -2,11 +2,13 @@
 import contextlib
 from collections import Counter, defaultdict
 from functools import wraps
+import gc
 import inspect
 import json
 from pathlib import Path
 import sys
 import unittest
+import warnings
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from boundary import require, unique
@@ -50,20 +52,43 @@ class Receipt(unittest.TextTestResult):
         self.passed.append(test.id())
 
 
+def parent_id(test):
+    # unittest starts only the parent but stores subtest objects for errors and skips.
+    if isinstance(test, unittest.case._SubTest):
+        return test.test_case.id()
+    return test.id()
+
+
+def unawaited(warning):
+    source = warning.source
+    return (warning.category is RuntimeWarning and inspect.iscoroutine(source)
+            and str(warning.message).split('\n', 1)[0] ==
+            f"coroutine '{source.__qualname__}' was never awaited")
+
+
 def python_worker():
     result = Receipt(sys.stderr, False, 0)
     result.started, result.passed = [], []
     with contextlib.redirect_stdout(sys.stderr):
-        suite = unittest.defaultTestLoader.discover('.')
-        suite.run(result)
-        for _, trace in result.errors + result.failures:
-            print(trace, file=sys.stderr)
-    failed = [t.id() for t, _ in result.failures + result.errors]
-    failed.extend(t.id() for t in result.unexpectedSuccesses)
-    skipped = [t.id() for t, _ in result.skipped + result.expectedFailures]
-    record = dict(start=result.started, passIds=result.passed, fail=failed, skip=skipped)
+        with warnings.catch_warnings(record=True) as emitted:
+            warnings.filterwarnings('always', r"^coroutine '.*' was never awaited", RuntimeWarning)
+            suite = unittest.defaultTestLoader.discover('.')
+            suite.run(result)
+            gc.collect()  # Include unreachable cycles before sealing the receipt.
+        for warning in emitted:
+            warnings.showwarning(warning.message, warning.category, warning.filename,
+                                 warning.lineno, file=sys.stderr, line=warning.line)
+        for test, trace in result.errors + result.failures:
+            print(test.id(), trace, sep='\n', file=sys.stderr)
+    failed = {parent_id(t) for t, _ in result.failures + result.errors}
+    failed.update(t.id() for t in result.unexpectedSuccesses)
+    skipped = {parent_id(t) for t, _ in result.skipped + result.expectedFailures} - failed
+    record = dict(start=result.started, passIds=result.passed, fail=sorted(failed), skip=sorted(skipped))
     print(json.dumps(record), flush=True)
-    return int(not result.wasSuccessful())
+    if not result.wasSuccessful():
+        return 1
+    # A warning may arrive after stopTest; invalidate the run, not an unrelated case.
+    return 2 if any(unawaited(warning) for warning in emitted) else 0
 
 
 def python_cases(raw):

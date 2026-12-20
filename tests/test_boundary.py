@@ -49,6 +49,94 @@ class WriterTest(unittest.TestCase):
     def test_source_is_never_executed(self):
         self.run_sample('raise RuntimeError()\ndef apply_cancel(order): order.cancelled=True', 0)
 
+    def test_local_alias_writes_survive_rebinding_of_intermediate(self):
+        source = ('def apply_cancel(order): order.cancelled = True\n'
+                  'def click(order, other, others):\n'
+                  '    first = order\n'
+                  '    first.cancelled = False\n'
+                  '    last: Order = first\n'
+                  '    first = other\n'
+                  '    first.cancelled = False\n'
+                  '    last.cancelled += 1\n'
+                  '    del last.cancelled\n'
+                  '    setattr(last, "cancelled", True)\n'
+                  '    delattr(last, "cancelled")\n'
+                  '    [last for last in others]\n'
+                  '    last.cancelled = True\n')
+        report = self.run_sample(source, 1)
+        self.assertEqual([(r['line'], r['kind']) for r in report['locations']],
+                         [(1, 'store'), (4, 'store'), (8, 'store'), (9, 'delete'),
+                          (10, 'setattr'), (11, 'delattr'), (13, 'store')])
+
+    def test_alias_does_not_leak_into_other_scopes_or_delegation(self):
+        source = ('def apply_cancel(order):\n'
+                  '    ref = order\n'
+                  '    def nested(ref): ref.cancelled = True\n'
+                  '    ref.cancelled = True\n'
+                  'def retry(order, other, others):\n'
+                  '    ref = order\n'
+                  '    ref.other = True\n'
+                  '    apply_cancel(ref)\n'
+                  '    [setattr(ref, "cancelled", True) for ref in others]\n'
+                  '    ref = other\n'
+                  '    ref.cancelled = True\n'
+                  'def unrelated(ref): ref.cancelled = True\n')
+        self.assertEqual(self.run_sample(source, 0)['locations'],
+                         [{'function': 'apply_cancel', 'line': 4, 'kind': 'store'}])
+
+    def test_direct_local_receiver_remains_visible(self):
+        source = 'def apply_cancel():\n    order = Order()\n    order.cancelled = True\n'
+        self.assertEqual(self.run_sample(source, 0)['locations'][0]['line'], 3)
+
+    def test_uncertain_alias_write_requires_verification(self):
+        for binding in ('ref = order\n    if flag: ref = other',
+                        'ref = other\n    if flag: ref = order',
+                        'ref = order if flag else other'):
+            with self.subTest(binding=binding):
+                source = ('def apply_cancel(order): order.cancelled = True\n'
+                          f'def click(order, other, flag):\n    {binding}\n'
+                          '    setattr(ref, "cancelled", True)\n')
+                self.assertEqual(self.run_sample(source, 2)['status'], 'UNVERIFIED')
+
+        for binding in ('ref = order\n    match flag:\n        case True: ref = other',
+                        'ref = order or other', 'ref = other or order', 'ref = flag and order',
+                        'ref = other or (flag and order)',
+                        'ref = order\n    flag and (ref := other)',
+                        'ref = other\n    flag or (ref := order)',
+                        'ref = order\n    (ref := other) if flag else None'):
+            with self.subTest(binding=binding):
+                source = ('def apply_cancel(order): order.cancelled = True\n'
+                          f'def click(order, other, flag):\n    {binding}\n'
+                          '    ref.cancelled = True\n')
+                report = self.run_sample(source, 2)
+                self.assertEqual(report['status'], 'UNVERIFIED')
+                self.assertEqual(report['locations'][-1]['kind'], 'dynamic')
+                rebound = source.replace('    ref.cancelled', '    ref = other\n    ref.cancelled')
+                self.assertEqual(self.run_sample(rebound, 0)['status'], 'NO_MATCH')
+
+    def test_match_capture_and_short_circuit_ownership(self):
+        single = ('def apply_cancel(order):\n'
+                  '    match setattr(order, "cancelled", True):\n'
+                  '        case ref: pass\n')
+        self.assertEqual(self.run_sample(single, 0)['locations'],
+                         [{'function': 'apply_cancel', 'line': 2, 'kind': 'setattr'}])
+        for expression, expected in [('match order:\n        case ref: pass', 1),
+                                     ('match order:\n        case _ as ref: ref.cancelled = True', 1),
+                                     ('match order or other:\n        case ref: pass', 2),
+                                     ('match other:\n        case ref: pass', 0),
+                                     ('ref = other and another', 0), ('ref = order and order', 1)]:
+            with self.subTest(expression=expression):
+                source = ('def apply_cancel(order): order.cancelled = True\n'
+                          f'def click(order, other, another):\n    {expression}\n    ref.cancelled = True\n')
+                report = self.run_sample(source, expected)
+                self.assertEqual(report['status'], ['NO_MATCH', 'REVIEW', 'UNVERIFIED'][expected])
+
+    def test_duplicate_qualified_owner_is_not_a_single_writer(self):
+        source = ('class Handler:\n'
+                  '    def run(self, order): order.cancelled = True\n'
+                  '    async def run(self, order): pass\n')
+        self.assertEqual(self.run_sample(source, 2, 'Handler.run')['status'], 'UNVERIFIED')
+
 
 class BoundaryTest(unittest.TestCase):
     def setUp(self):

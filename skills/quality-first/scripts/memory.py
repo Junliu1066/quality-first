@@ -9,14 +9,19 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from memory_store import notebook, require, rows  # noqa: E402
+from memory_store import notebook, require, rows, safe_text  # noqa: E402
 from memory_run import run  # noqa: E402
 from memory_notes import record  # noqa: E402
 import memory_learning  # noqa: E402
 
 
+class PrivateParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ValueError('Invalid notebook arguments') from None
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = PrivateParser(description=__doc__)
     parser.add_argument('project', type=Path)
     parser.add_argument('module')
     commands = parser.add_subparsers(dest='command', required=True)
@@ -36,6 +41,7 @@ def main():
     root = args.project.resolve(strict=True)
     require(root.is_dir() and re.fullmatch('[A-Za-z0-9_.-]{1,64}', args.module), 'Invalid project or module')
     module = args.module
+    safe_text(module)
     if args.command == 'learn':
         return memory_learning.learn(args, root)
     if args.command == 'run':
@@ -55,7 +61,8 @@ def main():
 if __name__ == '__main__':
     try:
         code, output = main()
-    except (ValueError, OSError, EOFError, sqlite3.Error, RecursionError, SyntaxError, subprocess.TimeoutExpired) as exc:
-        code, output = 2, {'status': 'UNVERIFIED', 'reason': type(exc).__name__}
+    except (ValueError, OSError, EOFError, sqlite3.Error, RuntimeError, SyntaxError, subprocess.TimeoutExpired):
+        code, output = 2, {'status': 'UNVERIFIED'}
+    output['authorized'] = False
     print(json.dumps(output, ensure_ascii=False, indent=2))
     sys.exit(code)
