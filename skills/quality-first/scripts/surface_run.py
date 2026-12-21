@@ -10,10 +10,7 @@ import sys
 import tempfile
 
 from boundary import require, unique
-from surface_plan import valid_value
-
-CHANNELS = {'backend': ('storage', 'response'), 'frontend': ('visible',),
-            'integration': ('visible', 'response', 'storage')}
+from surface_plan import CHANNELS, valid_value
 
 
 def digest(path):
@@ -31,7 +28,7 @@ def capture(path):
         return data
 
 
-def evaluate(raw, receipt, request, checks, device):
+def evaluate(raw, receipt, request, expectations, device):
     identity = {'run', 'side', 'versions', 'session', 'environment'}
     require(isinstance(receipt, dict) and set(receipt) == identity | {'sha256'})
     require(hashlib.sha256(raw).hexdigest() == receipt['sha256'])
@@ -53,6 +50,7 @@ def evaluate(raw, receipt, request, checks, device):
     for channel, rows in sources.items():
         require(isinstance(rows, dict) and set(rows) == set(request['cases']))
         for case, values in rows.items():
+            checks = expectations[case][channel]
             require(isinstance(values, dict) and set(values) == set(checks))
             for name, expected in checks.items():
                 actual = values[name]
@@ -76,14 +74,14 @@ def invoke(tool, expected_hash, args, limit):
         return proc.returncode, data
 
 
-def measure(driver, witness, request, checks, device):
+def measure(driver, witness, request, expectations, device):
     with tempfile.TemporaryDirectory(prefix='qf-observe-') as scratch:
         path = Path(scratch) / 'original.json'
         rc, data = invoke(driver, request['versions']['adapter'], dict(request, capture=str(path)), 8192)
         if rc:
             return dict(status='UNVERIFIED', reason='COLLECTOR_EXIT', exitCode=rc)
         raw = capture(path)
-        result = evaluate(raw, json.loads(data, object_pairs_hook=unique), request, checks, device)
+        result = evaluate(raw, json.loads(data, object_pairs_hook=unique), request, expectations, device)
     # The observer cannot read our (now removed) adapter capture or any expected values.
     # Its originals and program must be protected outside the candidate's write scope.
     query = dict(request, channels=CHANNELS[request['side']])

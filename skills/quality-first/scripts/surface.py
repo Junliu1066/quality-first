@@ -9,7 +9,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import android_run  # noqa: E402
 from boundary import load, require  # noqa: E402
-from surface_plan import affected  # noqa: E402
+from surface_plan import CHANNELS, affected  # noqa: E402
 from surface_run import digest, measure  # noqa: E402
 
 ERRORS = (ValueError, OSError, subprocess.TimeoutExpired, RecursionError)
@@ -18,16 +18,16 @@ ERRORS = (ValueError, OSError, subprocess.TimeoutExpired, RecursionError)
 def execute(plan_path, driver, front, back, *, plan_sha256, witness=None, device_plan=None,
             adb=android_run.DEFAULT_ADB, serial=None, allow_physical=False):
     if not plan_sha256 or digest(plan_path) != plan_sha256:
-        return 2, dict(status='UNVERIFIED', authorized=False, reason='TRUSTED_PLAN_REQUIRED')
+        return 2, dict(status='UNVERIFIED', authorized=False, complete=False, reason='TRUSTED_PLAN_REQUIRED')
     if not witness:
-        return 2, dict(status='UNVERIFIED', authorized=False, reason='INDEPENDENT_CAPTURE_REQUIRED')
+        return 2, dict(status='UNVERIFIED', authorized=False, complete=False, reason='INDEPENDENT_CAPTURE_REQUIRED')
     plan, plan_hash = load(plan_path)
     require(plan_hash == plan_sha256)
     cases = affected(plan)
     paths = dict(frontend=front, backend=back, adapter=driver, witness=witness, plan=plan_path)
     if plan['platform'] == 'android':
         if not device_plan or not serial or digest(device_plan) != plan['devicePlan']:
-            return 2, dict(status='UNVERIFIED', authorized=False, reason='ANDROID_PLAN_AND_DEVICE_REQUIRED')
+            return 2, dict(status='UNVERIFIED', authorized=False, complete=False, reason='ANDROID_PLAN_AND_DEVICE_REQUIRED')
         paths['devicePlan'] = device_plan
     else:
         require(not any((device_plan, serial, allow_physical)))
@@ -37,8 +37,12 @@ def execute(plan_path, driver, front, back, *, plan_sha256, witness=None, device
     require(versions['witness'] == plan['witness'])
     run = secrets.token_hex(16)
     layers = {}
+    expectations = plan.get('expectations')
+    if 'checks' in plan:
+        expectations = {case: dict.fromkeys(CHANNELS['integration'], plan['checks']) for case in cases}
     report = dict(run=run, affected=cases, versions=versions, layers=layers,
-                  platform=plan['platform'], authorized=False, expected=plan['checks'])
+                  platform=plan['platform'], authorized=False, complete=False,
+                  expected=plan.get('checks', expectations))
     if any(versions[k] != v for k, v in plan['builds'].items()):
         return 3, dict(report, status='STALE', reason='WRONG_BUILD')
     device = None
@@ -56,7 +60,7 @@ def execute(plan_path, driver, front, back, *, plan_sha256, witness=None, device
         try:
             if device:
                 request['device'] = {k: device[k] for k in ('serial', 'transport', 'api')}
-            layers[side] = measure(driver.resolve(), witness.resolve(), request, plan['checks'], device)
+            layers[side] = measure(driver.resolve(), witness.resolve(), request, expectations, device)
         except ERRORS as exc:
             layers[side] = dict(status='UNVERIFIED', reason=type(exc).__name__)
         if any(digest(path) != versions[k] for k, path in paths.items()):
@@ -87,6 +91,6 @@ if __name__ == '__main__':
                                plan_sha256=args.plan_sha256, witness=args.witness, device_plan=args.device_plan,
                                adb=args.adb, serial=args.serial, allow_physical=args.allow_physical)
     except ERRORS as exc:
-        code, report = 2, dict(status='UNVERIFIED', authorized=False, reason=type(exc).__name__)
+        code, report = 2, dict(status='UNVERIFIED', authorized=False, complete=False, reason=type(exc).__name__)
     print(json.dumps(report, ensure_ascii=True, allow_nan=False))
     sys.exit(code)

@@ -16,6 +16,12 @@ SKIP = {'node_modules', 'vendor', 'pods', 'build', 'dist', 'out', 'target', 'gen
         'tests', 'test', 'androidtest', 'fixtures', '__tests__', 'examples', 'venv'}
 TEST = re.compile(r'(^test_|[._](test|spec)$|Tests?$|Spec$|\.min$)')
 LIMIT = 1_048_576
+PR = Path(__file__).resolve().parents[1] / 'pr'
+WITH_RELATIONS = all((PR / name).is_file() for name in ('relations.py', 'symbols.py'))
+if WITH_RELATIONS:
+    sys.path.insert(0, str(PR))
+    import relations
+    from symbols import extract
 
 
 def read_source(directory, name):
@@ -31,13 +37,15 @@ def read_source(directory, name):
 def scan(root, source, report):
     require(root.is_dir() and not root.is_symlink())
     unknown = report['unknown']
+    files, features = {}, {}
+    remaining = 32 * LIMIT
 
     def inaccessible(error):
         unknown.append(dict(source=source, reason=type(error).__name__))
 
-    for path, dirs, files, directory in os.fwalk(root, onerror=inaccessible):
+    for path, dirs, entries, directory in os.fwalk(root, onerror=inaccessible):
         dirs[:] = sorted(d for d in dirs if not d.startswith('.') and d.lower() not in SKIP)
-        for name in sorted(files):
+        for name in sorted(entries):
             entry = Path(name)
             if entry.suffix not in SOURCES or TEST.search(entry.stem) or name.startswith('.'):
                 continue
@@ -49,19 +57,63 @@ def scan(root, source, report):
             except (OSError, ValueError) as exc:
                 unknown.append(dict(where, reason=type(exc).__name__))
                 continue
+            if WITH_RELATIONS:
+                data = text.encode('utf-8')
+                if len(files) >= 2048 or len(data) > remaining:
+                    unknown.append(dict(where, reason='relation_scan_limit'))
+                else:
+                    files[file] = data
+                    remaining -= len(data)
             for line, key, access in keys(text, entry.suffix):
                 try:
                     names([key])
                 except ValueError:
                     unknown.append(dict(where, line=line, reason='unresolved_key'))
                     continue
+                features.setdefault(file, set()).add(key)
                 report['features'].setdefault(file, set()).add(key)
                 report['evidence'].append(dict(where, line=line, key=key, access=access))
+    if WITH_RELATIONS:
+        investigate(files, {p: sorted(v) for p, v in features.items()}, source, report)
+
+
+def investigate(files, features, source, report):
+    # Never seed the graph with the legacy, merged field inventory of two trees.
+    facts = {path: extract(path, files) for path in files}
+    relations.enrich(files, facts)
+    seeds = set(report['changed'])
+    shared = sorted(seeds.intersection(features))
+    if shared:
+        seeds.update(expand(features, shared))
+    # Restart directional search only across a new shared key, never at an
+    # arbitrary common dependency. Bound alternating key/import chains.
+    reached = set()
+    for _ in range(8):
+        edges = relations.context(facts, seeds)
+        reached.update(edge[key] for edge in edges for key in ('source', 'consumer'))
+        shared = sorted(reached.intersection(features))
+        extra = set(expand(features, shared)) - reached - seeds if shared else set()
+        if not extra:
+            break
+        reached.update(extra)
+        seeds.update(extra)
+    else:
+        report['unknown'].append(dict(source=source, reason='relation_scan_limit'))
+    report['affected'] = sorted(reached.union(report['affected']))
+    report['relations'].extend(dict(snapshot=source, **edge) for edge in edges)
+    for path in sorted((reached | seeds).intersection(files)):
+        for reason, line in facts[path].gaps.items():
+            entry = dict(source=source, file=path, line=line, reason=reason)
+            if reason == 'UNSUPPORTED_SOURCE':
+                report['limitations'].append(entry)
+            else:
+                report['unknown'].append(entry)
 
 
 def discover(root, changed, baseline):
     report = dict(status='UNVERIFIED', authorized=False, complete=False, changed=sorted(set(changed)),
-                  features={}, affected=[], evidence=[], unknown=[], baseline=baseline is not None)
+                  features={}, affected=[], evidence=[], unknown=[], relations=[], limitations=[],
+                  baseline=baseline is not None)
     try:
         names(report['changed'])
         require(all('..' not in Path(p).parts and str(Path(p)) == p for p in changed))
@@ -76,10 +128,11 @@ def discover(root, changed, baseline):
         for file in report['changed']:
             if file in features:
                 mapped.append(file)
-            else:
+            elif file not in report['affected']:
                 report['unknown'].append(dict(file=file, reason='unmapped_change'))
         if mapped:
-            report['affected'] = expand(features, mapped)
+            report['affected'] = sorted(set(report['affected']).union(expand(features, mapped)))
+        names(report['affected'])
         if not report['unknown']:
             report['status'] = 'CANDIDATES'
     except (OSError, ValueError, RecursionError) as exc:

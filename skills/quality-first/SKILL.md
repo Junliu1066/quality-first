@@ -1,6 +1,6 @@
 ---
 name: quality-first
-description: Use when writing, fixing, refactoring, reviewing or preparing to share or release code. 适用于 AI 编程、新功能、修复、重构、架构审查、业务与跨端回归、测试数据与凭据保护、提交上传、版本更新、改动同步与交付验收。
+description: Use when writing, fixing, refactoring, reviewing or preparing to share or release code. 适用于 AI 编程、PR 审查、并行开发、架构解耦、跨语言改动、陌生技术栈、数据库迁移、开源学习、业务与跨端回归、测试数据与凭据保护、提交上传、版本同步与交付验收。
 ---
 
 # Quality First · 按风险写代码和验收
@@ -14,6 +14,10 @@ description: Use when writing, fixing, refactoring, reviewing or preparing to sh
 每批完成按[同步与发版](references/release.md)用 `delivery.py` 做适用的只读核对。**缓存 0/0 不能证明线上同步或其他改动已纳入。** 有遗漏先保全、核对归属，不自动覆盖。分开报告源码、候选包、已上传、已安装和运行状态。日常只给建议，不逐次追问。正式改版本、打标签、上传、安装前，按具体对象和动作确认授权；范围变化重新确认。
 
 ## 第一次编辑前：定规则、画边界、选验证强度
+
+按[通用 PR 审查](references/pr.md)核对基线、未提交修改和并行分支；提交前及主线更新后复审实际组合。区分文本冲突、行为退化和缺证。
+
+**业务、跨层或 PR**：先读[逐条验证](references/behavior.md)和[跨栈取证](references/stacks.md)。对两份导出或完整提交用受信 `pr/review.py --json`。沿 `relations` 和 `impactLinks` 从实际入口追到结果，反查调用方。按 `obligations` 补齐 `reviewTasks`。没解析器也继续：查官方实现与测试，用原生工具补验。不得直接运行陌生代码。
 
 先查项目约束、构建、测试、调用者与同类实现。用[工程检查表](references/engineering.md)和[工程验收经验卡](references/acceptance.md)按风险选例，不照搬外部阈值。写前固定**用户动作与依据｜预期值、单位和类型｜唯一写入者｜禁止副作用｜相邻正常与拒绝**；验收时按同一条件取证。重试查重复写，升级查回退读新数据，配置查资源代价，灰度查实际命中量。
 
@@ -29,7 +33,7 @@ description: Use when writing, fixing, refactoring, reviewing or preparing to sh
 
 ## 交付前必查：共享数据、界面和后端
 
-按影响选查，保留项目必测项。
+用可区分输入验证正式入口；旧值和新值相同，不能证明选对来源。逐步核对对象归属、实际变化、禁止副作用与重开结果。各入口预期分别定，归档不必等于当前值。未观测不等于没执行。
 
 涉及共享数据时用[只读关联扫描](references/discovery.md)核对基线与候选中的表、字段和调用入口。候选关联只能扩大检查，不能删除保护项。按[原生测试指南](references/native.md)执行适用的 Python、Go、Node 必测用例，保留真实输出与退出码；Android 单列仪器测试和界面树。没有现成采集器时用项目自带测试和原始产物补证，不用模拟记录顶替。能在已授权环境直接补验的先执行，仍缺条件时报告具体缺口与恢复步骤。
 
@@ -59,7 +63,7 @@ description: Use when writing, fixing, refactoring, reviewing or preparing to sh
 
 ## 业务更新和外部学习
 
-业务变动、缺少可靠范例、反复发生的缺陷或用户要求学习开源时，按[业务迭代与开源参照](references/learning.md)执行。先查本地同模块决策与历史反例。按[四层标杆基线](references/baseline.md)识别子项目技术栈、从[专题索引](references/catalog.md)选同场景的实现和测试；缺口再查官方源码和测试。用 `benchmark.py compare` 记录有据差异；`READY_FOR_REVIEW` 只代表材料待审。用 `delta` 分开列新增、遗留、消除的越层边与违规写入。`learn` 只登记候选；`REVIEW_REQUIRED` 必须重新评估。确认新约定不自动修改测试、豁免旧失败或授权发布。已有合适依据时不重复联网。
+业务变化、缺范例、复发或用户要求时按[开源参照](references/learning.md)先查本地决策与反例，再按[四层基线](references/baseline.md)选[同场景实现和测试](references/catalog.md)。`benchmark.py compare` 的 `READY_FOR_REVIEW` 仅待审；`delta` 区分新增、遗留、消除；`learn` 只登记候选，`REVIEW_REQUIRED` 必须复核。不照搬业务值，不豁免旧失败，已有依据不重复联网。
 
 ## 1. 定位本轮对象和用户实际动作
 
@@ -71,7 +75,7 @@ description: Use when writing, fixing, refactoring, reviewing or preparing to sh
 
 写前按 [QF-ARCH](references/architecture.md) 查最接近的已测试实现。无论历史代码、知识库还是开源库，先按 [QF-REF v1](references/learning.md) 核对具体版本、模块及证据，区分线索、局部参考、推荐范例与不采用，不把现存写法视为默认标准。追踪 `入口 → 决策 → 写入 → 可见结果`，反查第二入口和状态写入者。对新增代码做两个独立检查：模块图找直接、间接和循环依赖；函数级找混入页面的业务、重复判定和多处写入。没有禁止边不等于没有混杂。基线与候选分开记录，不以行数阻断。
 
-Python 单文件用 [属性写入定位](references/offline.md#python-属性写入定位) 查指定状态的赋值行，核实同名对象是否同一身份；其他语言按实际符号引用反查。已有可信导入图时可用 [本地离线复核器](references/offline.md) 检查明确声明的边界；未提供或图不完整时写清未覆盖，不能虚构无违规。脚本不是任意项目的自动索引器。
+Python 可用[属性定位](references/offline.md#python-属性写入定位)，其他语言反查实际符号。核实同名对象身份。用[离线复核器](references/offline.md)检查可信导入图；缺边写明未覆盖。
 
 ## 3. 先提出反例，再实际求证
 
@@ -91,7 +95,7 @@ Python 单文件用 [属性写入定位](references/offline.md#python-属性写�
 
 > **结论**：哪些用户动作可用，哪些不能交付。
 >
-> **关键证据**：预期与实际、是否复现、相邻功能如何。
+> **关键证据**：逐条写依据、预期与实际、发现来源、相邻与拒绝、仍未知。隐私阻断不能记作业务命中。
 >
 > **结构与风险**：哪条链越界或谁在重复写，哪些必测未验。
 >

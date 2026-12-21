@@ -14,9 +14,20 @@ def valid_value(value):
     return value is None or type(value) in (bool, int)
 
 
+CHANNELS = {'backend': ('storage', 'response'), 'frontend': ('visible',),
+            'integration': ('visible', 'response', 'storage')}
+
+
+def validate_checks(checks):
+    require(isinstance(checks, dict) and checks)
+    names(list(checks))
+    require(all(valid_value(v) for v in checks.values()))
+
+
 def affected(plan):
-    required = {'adapter', 'witness', 'builds', 'features', 'changed', 'checks', 'platform'}
+    required = {'adapter', 'witness', 'builds', 'features', 'changed', 'platform'}
     require(isinstance(plan, dict) and plan.get('platform') in ('web', 'android'))
+    required.add('checks' if 'checks' in plan else 'expectations')
     if plan['platform'] == 'android':
         required.add('devicePlan')
     require(set(plan) == required)
@@ -28,12 +39,20 @@ def affected(plan):
     for value in hashes:
         require(isinstance(value, str) and re.fullmatch('[0-9a-f]{64}', value))
     require(plan['adapter'] != plan['witness'])
-    features, checks = plan['features'], plan['checks']
-    require(isinstance(features, dict) and isinstance(checks, dict) and checks)
+    features = plan['features']
+    require(isinstance(features, dict))
     names(list(features))
-    names(list(checks))
-    require(all(valid_value(v) for v in checks.values()))
-    return expand(features, plan['changed'])
+    cases = expand(features, plan['changed'])
+    if 'checks' in plan:
+        validate_checks(plan['checks'])
+    else:
+        views = plan['expectations']
+        require(isinstance(views, dict) and set(views) == set(cases))
+        for view in views.values():
+            require(isinstance(view, dict) and set(view) == set(CHANNELS['integration']))
+            for checks in view.values():
+                validate_checks(checks)
+    return cases
 
 
 def expand(features, changed):

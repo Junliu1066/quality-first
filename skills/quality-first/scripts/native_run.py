@@ -63,13 +63,15 @@ def original(raw):
     return {'base64': base64.b64encode(raw).decode(), 'sha256': hashlib.sha256(raw).hexdigest()}
 
 
-def collect(args, report):
+def collect(args, report, *, execution=None):
     required = args.require
     require(args.managed and required and len(required) == len(set(required)))
     require(all(name and name.strip() == name for name in required))
     root = args.project.resolve(strict=True)
     report['before'] = snapshot(root)
     command, env = invocation(args.runner, root)
+    if execution is not None and args.runner == 'python':
+        command.append('--execution')
     proc = subprocess.run(command, cwd=root, env=env, stdin=subprocess.DEVNULL,
                           capture_output=True, timeout=120, check=False)
     report.update(exitCode=proc.returncode, stdout=original(proc.stdout), stderr=original(proc.stderr))
@@ -79,7 +81,7 @@ def collect(args, report):
     elif args.runner == 'go':
         cases = go_cases(proc.stdout)
     else:
-        cases = python_cases(proc.stdout)
+        cases = python_cases(proc.stdout, execution)
     report.update(cases=cases, missing=sorted(set(required) - cases.keys()),
                   extra=sorted(cases.keys() - set(required)))
     require(report['before'] == report['after'])

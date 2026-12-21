@@ -1,227 +1,136 @@
-# [![Quality First：确认规则，寻找反例，实测验证](docs/images/workflow.jpg)](#三张小票哪张算错了)
+# Quality First
 
-**向优秀开源项目学工程方法，向用户确认业务规则，从历史错误中学会防止复发。**
+**让 AI 审查代码时，沿着用户的实际操作，查清哪一步出了错、哪些功能没受影响、还有什么没测到。**
 
-Quality First 帮 AI 编程助手回答两个问题：**写之前，凭什么选这种做法？写之后，怎么证明它没把原来的功能改坏？** 助手提出能推翻自己结论的反例，独立维护的测试判断结果。换了模型，项目的标准和历史用例仍能复用。
+[English](README.en.md) · [快速试用](#快速试用) · [审查自己的项目](#审查自己的项目) · [读懂报告](#读懂报告) · [许可](#许可)
 
-[看学习流程](#从开源项目到验收标准) · [试一道题](#三张小票哪张算错了) · [看复核过程](#除了算错钱还能查出什么) · [运行演示](#运行演示) · [使用 Skill](#用-ai-复核一次改动) · [English](README.en.md) · [仅限个人非商业学习与研究](LICENSE)
+Quality First 是一套给 AI 编程助手使用的 [Agent Skill](skills/quality-first/SKILL.md) 和本地命令行工具。你可以从一次未提交的修改、两份源码目录或一条 PR 开始，不必先为整个项目编写规则。
 
-## 从开源项目到验收标准
+## 测试全绿，为什么用户还是看到 4？
 
-```mermaid
-flowchart TD
-    A[开源模块的源码、测试和修复记录] --> D[提出候选做法]
-    B[用户确认的业务规则] --> D
-    C[项目决策和历史反例] --> D
-    D --> E[用反例和正常对照验证]
-    E --> F{独立评审是否采纳？}
-    F -->|否| G[保留疑点或弃用]
-    F -->|是| H[维护者更新项目规则和必测用例]
-    H --> I[每次改动按同一标准复测]
-    I -->|记录结果，下次召回| C
+用户把数量从 `4` 改成 `0`。数据库里已经是 `0`，重新打开时却仍然显示 `4`。读取代码用 `current or previous` 选择结果，把合法的零当成了没有数据。
+
+原测试确实调用了这个函数，但只测了 `4 → 4`。无论函数返回新值还是旧值，断言都成立。
+
+| 操作 | 错误版 | 修复版 |
+|---|---|---|
+| 运行原项目测试 | 四轮均通过 | 四轮均通过 |
+| 保存 `0`，独立读回数据库 | `0` | `0` |
+| 从应用入口读取，再重新打开 | 两次都是 `4` | 两次都是 `0` |
+| 操作另一个对象 | 仍为 `6` | 仍为 `6` |
+| 无权限时尝试写入 | 没有写入 | 没有写入 |
+
+现在再把修复版临时改成**总是返回旧值**。原测试仍然通过，独立观测却能准确指出错误。这样就能区分两个问题：这次修改有没有修好？已有测试能不能防止它再次发生？
+
+## 快速试用
+
+在 macOS 或 Linux 上准备 Python 3.11+、SQLite 支持和 `/usr/bin/git`（建议 Git 2.38+）。从包含本页的版本下载源码并解压，在仓库根目录运行：
+
+```sh
+python3 -IB behavior_demo.py
 ```
 
-**怎么选标杆？** 从[收录的 15 个模块](skills/quality-first/references/catalog.md)里按问题找实现。例如，研究队列去重看 Kubernetes，研究架构违规复发看 ArchUnit。沿固定版本的源码、测试和修复记录，找出它防住了哪种错误，再判断自己的项目有没有同样的风险。
-
-**怎么定标准？** 依次做[四层对照](skills/quality-first/references/baseline.md)：行业底线看职责和失败隔离，技术栈看版本与依赖，业务场景看是否解决同一个问题，最后以本项目确认的行为为准。开源项目可以教我们怎么测计价边界，但不能替店主决定要不要打折。
-
-**如何把经验变成验收？** 例如“导出新增格式，随时能回滚”，不要只在两个空库里各跑一遍。先让新版写入，再让旧版读取同一份数据。[六张工程验收经验卡](skills/quality-first/references/acceptance.md)按改动选反例，列出可观察的失败、正常对照、恢复办法和不能照搬的条件。另有 [GitHub 与 Cloudflare 事故复盘练习](skills/quality-first/references/acceptance.md#incidents)。
-
-<details>
-<summary><strong>看一个真实案例：违规从 1 条变成 1 条，为什么还要拦？</strong></summary>
-
-[ArchUnit 的源码、测试与修复记录](skills/quality-first/references/catalog.md#L109-L113)给了我们一个思路：记住具体违反了哪条规则，别只记违规总数。把它用在「页面访问存储必须经过服务层」这条项目约定上：
-
-| 访问路径 | 改动前 | 改动后 | 判断 |
-| --- | --- | --- | --- |
-| 页面 → 工具 A → 存储 | 有 | 无 | 旧问题已修复 |
-| 页面 → 工具 B → 存储 | 无 | 有 | 新问题，仍须拦截 |
-| 页面 → 服务层 → 存储 | 允许 | 允许 | 正常对照 |
-
-于是有了一条可执行的标准：**修掉旧的违规路径，不能抵消新增的违规路径。** `delta` 对比两版依赖图，把新增、遗留和消除的问题分开报告。[本项目的回归测试](tests/test_benchmark.py#L68-L72)要求它同时指出新增的 B 和消失的 A，并返回失败退出码。
-
-</details>
-
-<details>
-<summary><strong>自动学习到哪一步？展开看一次改动如何影响下一次复核</strong></summary>
-
-| 时机 | 显式调用后，工具会做什么 |
-| --- | --- |
-| 动手前 | `recall` 按项目和模块取回已确认的决定、候选参考与历史问题；`match` 从本地索引筛选同技术栈、同场景的模块。 |
-| 发现好做法 | `compare` 检查对照材料是否缺失、冲突或过期。`learn` 登记固定链接、许可、适用范围、例外和正反用例，只形成候选。 |
-| 修改后 | `memory.py run` 在支持的 Python 集成检查中按用例记录结果。同一检查环境下，失败用例在新版通过记为 `RETESTED`，之后再失败记为 `REOPENED`。删掉旧用例会暂停学习。 |
-| 条件变化时 | 用户确认新业务约定后，`recall` 会把旧约定下的参考标为 `REVIEW_REQUIRED`。主动运行 `watch` 可联网检查公开上游的实现与测试是否变化，提示重新评估。 |
-
-例如，项目原先规定「预览只读」，后来允许自动保存草稿。助手下次复核时要重新区分「允许写草稿」和「禁止发布正式报告」，并验证保存失败后预览仍可用。旧规则不能原样照搬，发布限制也不能顺手删掉。
-
-**自动化负责找线索、比差异、记结果。** 工具不会在后台抓取仓库或训练模型。业务变更由用户确认，正式标准由维护者独立审核；AI 不能自行改写测试、降低门槛或批准合并。
-
-[外部学习与版本复核](skills/quality-first/references/learning.md) · [本地记忆与回归追踪](skills/quality-first/references/memory.md)
-
-</details>
-
-## 三张小票，哪张算错了？
-
-商店只有一条计价规则：**每件 100 分，不打折。** 下面是同一段程序算出的三笔订单。
-
-![11 件收 1100 分，12 件收 1100 分，13 件收 1300 分](docs/images/receipts.jpg)
-
-<details>
-<summary><strong>展开答案 · 为什么只测两边会漏掉这个错误？</strong></summary>
-
-中间那张。12 件应收 **1200 分**，程序少收了 100 分。看看[演示中的这行代码](demo.py#L43)：
-
-```python
-return n * 100 - (100 if n == 12 else 0) if n else "0"
-```
-
-`n == 12` 偷偷加了一条优惠。11 件和 13 件都不会触发它，所以只测这两笔，错误就藏住了。修复时要让 12 件恢复原价，还要确认左右两笔没变。
-
-| 数量 | 修复前 | 修复后 |
-| --- | ---: | ---: |
-| 11 件 | 1100 分 | 1100 分 |
-| **12 件** | **1100 分** | **1200 分** |
-| 13 件 | 1300 分 | 1300 分 |
-
-[查看修复后的计价函数](examples/shop/pricing.py) · [查看测试怎样判断对错](examples/adapter.py)
-
-</details>
-
-## 除了算错钱，还能查出什么？
-
-同一个商店示例里，页面还绕过了服务层，两个函数都能改总价。点开下面的复核记录，看看每种问题需要什么证据。
-
-<details>
-<summary><strong>架构边界 · 页面没有直接访问存储，为什么仍被拦下？</strong></summary>
+[演练程序](behavior_demo.py)只使用自己创建的临时 Git 仓库、合成数据和 SQLite 数据库，不需要模型密钥或第三方 Python 包。预期看到：
 
 ```text
-ui ──→ service ──→ helper ──→ store    经过服务层
- └───────────────→ helper ──→ store    绕过服务层
+项目原有测试 4 × MATCH · 业务 violated · 独立对照 distinguished · 项目变异挑战 not-run
+项目原有测试 4 × MATCH · 业务 verified · 独立对照 distinguished · 项目变异挑战 survived
 ```
 
-只查页面有没有导入 `store` 会漏掉第二条路径。检查器沿依赖图追到 [helper](examples/shop/helper.py)，发现页面经它也能抵达存储。第一条路径正确，并不能抵消第二条违规路径。
+- `distinguished`：独立观测准确识别了指定错误，正常和拒绝对照没有被误伤。
+- `survived`：原测试运行到了故障位置，却没有报错。应补一个新旧值不同的用例。
+- `verified`：仅表示受保护计划中的场景通过了验证，不代表整套应用可以发布。
 
-[看边界规则](examples/policy.json) · [看修复后的页面](examples/shop/ui.py)
+这里的正确答案来自示例约定。换成已签署的合同，归档页可能**必须保留旧版**，编辑页才应显示新版。Quality First 允许分别定义两个入口的预期。
 
-</details>
+## 审查自己的项目
 
-<details>
-<summary><strong>状态归属 · 点击一次，谁能改掉订单总额？</strong></summary>
+### 交给 AI 编程助手
 
-错误版里，`render` 算出总额，`click` 又直接把同一个 `view.total` 清零。检查器报告两个写入位置：`render:5` 和 `click:8`。修复后，[点击事件只调用渲染函数](examples/shop/ui.py)，总额只在一处写入。
+把完整的 [skills/quality-first](skills/quality-first) 目录放到客户端支持的技能目录，保留所有子目录；也可以让助手直接阅读 [SKILL.md](skills/quality-first/SKILL.md)。第一次可以这样说：
 
-</details>
+> 用 Quality First 只读审查这次修改。从用户操作开始，找到决定结果的代码和其他读取同一数据的入口。挑一个能让错误实现露馅的输入，再检查一个相邻正常场景和一个应拒绝的操作。告诉我原测试发现了什么、你另外验证了什么、哪些还不知道。不要修改项目或提交代码。
 
-<details>
-<summary><strong>实测效果 · 展开查看修复前后的终端输出</strong></summary>
+助手负责从需求、示例和已确认的历史约定中提取规则。工具负责追踪改动、记录执行范围、比对实际结果。**单独运行命令行不会启动 AI，也不会自动理解产品需求。**
 
-```text
-Broken       BLOCK
-  architecture: ui -> helper -> store
-  writers: render:5, click:8
-  lint no-mutable-default
-  business unit-price, twelve-items, save-once
-  regression zero-int, reject-boolean, reject-negative, rejected-save-no-write
-Repaired     LOCAL_PASS
-  lint 3 passed
-  business 6 passed
-  regression 6 passed
-Edited       STALE
-Empty suite  UNVERIFIED
-```
+![从确认规则到寻找反例，再到实际验证](docs/images/workflow.jpg)
 
-修复后，示例的 15 项检查通过。随后程序又改了文件，旧结果立即失效。最后，演示让适配器返回空结果，检查器也没有把“零失败”当作通过。
+### 直接运行只读检查
 
-</details>
-
-## 运行演示
-
-需要 Git 和 Python 3.11 或更高版本。演示只用 Python 标准库，克隆后可离线运行，无需模型或 API 密钥。
+从独立、可信的 Quality First 源码目录运行。将 `R` 换成项目绝对路径，按需要选择一条命令：
 
 ```sh
-git clone https://github.com/Junliu1066/quality-first.git
-cd quality-first
-python3 -IB demo.py
+QF="$PWD/skills/quality-first"
+R=/path/to/project
+
+# 对比 HEAD 和当前工作区，包含未被忽略的新文件
+python3 -IB "$QF/pr/review.py" "$R" --worktree --locations
+
+# 比较两份独立导出目录，不需要 Git 历史
+python3 -IB "$QF/pr/review.py" /path/to/new --before /path/to/old --json
+
+# 在完整本地仓库模拟候选分支与目标分支的合并
+python3 -IB "$QF/pr/review.py" "$R" --base refs/heads/main --head HEAD --json
 ```
 
-演示在临时目录中创建有问题的商店代码，修复后重新检查，再模拟两种容易被误判为通过的情况。
+默认不联网、不切换分支、不改索引、不执行被审项目。`--locations` 会显示符合条件的相对路径，仅供本地定位。工作区检查不等于检查暂存区；本地分支也不代表远端最新状态。更多选项见 [PR 审查指南](skills/quality-first/references/pr.md)。
 
-| 阶段 | 结果 | 如何解读 |
-| --- | --- | --- |
-| `Broken` | `BLOCK` | 12 件计价错误；页面还绕过服务层访问存储，两个入口写入同一字段。 |
-| `Repaired` | `LOCAL_PASS` | 修复后，3 项代码检查、6 项业务检查和 6 项回归检查通过。 |
-| `Edited` | `STALE` | 受检内容又变了，不能沿用上一份结果。 |
-| `Empty suite` | `UNVERIFIED` | 没有执行有效用例，不能把“零失败”当成通过。 |
+## 读懂报告
 
-演示成功退出，表示它观察到了这四种预期结果。要判断某一份代码是否通过，请直接运行下文的检查器。
+先看 `assessment`，再看需要补证的 `obligations`。例如，独立观测证明某条业务规则成立，但动态调用尚未查清、项目原测试也没有运行时，报告可以同时包含：
 
-## 高风险业务：测试能抓住什么错误？
-
-新功能和修复从[工程检查表](skills/quality-first/references/engineering.md)开始：明确谁决定规则，谁写数据，失败时哪些操作不能发生。普通局部改动做对应检查；涉及权限、金额、写入、共享状态等关键行为，再用同一批输入证明故障版按预期失败，当前版从干净初态连续两轮满足规则，相邻与负向场景也成立。
-
-运行 `python3 -IB proof_demo.py`。这次用独立 SQLite 连接查账：重试同一笔 300 分订单，错误版写两笔、正确版写一笔；另一个账号的同名订单仍成功，未授权用户没有写入。错因不符、变体没有改变行为都不算证明。见[如何为自己的业务构造对照](skills/quality-first/references/proof.md)。命令行只验证明确指定的样例，不会在其他项目中自动启用。
-
-运行 `python3 -ISB skills/quality-first/examples/rollback.py`，用一次性 SQLite 比较旧读者与兼容读者。出现 `INCOMPATIBLE` 是这次演练要抓到的错误；再看 `afterFallback` 是否保留三条记录。脚本不接受项目或数据库路径，退出 0 也不代表你的应用能安全回滚。
-
-另可运行 `python3 -IB live_demo.py`，需要受信的本机 Chrome、Node 和可由浏览器探针解析的 Playwright。解压后先从包根运行 `node -p "require.resolve('playwright', {paths: ['./skills/quality-first/scripts']})"` 检查依赖。它们不随包分发，缺失时联调未验证。此演示检查浏览器、接口和 SQLite 的实际联动，不替代手机实测。
-
-## 用 AI 复核一次改动
-
-将整个 [quality-first 目录](skills/quality-first) 复制到支持 Agent Skills 的本地客户端技能目录，保留 `references/`、`scripts/` 和 `examples/`。如果客户端不自动加载技能，可以直接指定 [SKILL.md](skills/quality-first/SKILL.md)。在个人练习项目中试试这段指令：
-
-> 复核这次改动，先不要改代码。找一个能推翻当前实现的最小输入，再选一个相邻的正常输入。检查是否绕过模块边界、是否有多个入口写同一状态。运行已有测试，分别报告预期、实际结果和没验证的部分。不要替我批准合并。
-
-以商店为例，除了检查 12 件是否收取 1200 分，还要确认 11 件和 13 件的价格不变。数量为零时，整数 `0` 和字符串 `"0"` 显示相同，但只有前者满足返回类型约定。
-
-## 测试数据能不能传？这批要不要发版？
-
-真实账号、API Key、密码、原始日志和用户测试数据不随项目交付。用隔离的合成样例开发，原始证据只在本地受控保存。**日常修改只给发版建议；正式改版本、打标签、上传或安装前，按对象和动作确认。** 下面两条命令分别核对一份明确文件、当前仓库与本地缓存，不联网、不写 Git：
-
-```sh
-python3 -IB skills/quality-first/scripts/outbound.py files README.md
-python3 -IB skills/quality-first/scripts/delivery.py . --base refs/remotes/origin/main
+```json
+{
+  "business": "verified",
+  "engineering": "unknown",
+  "execution": "not-run",
+  "privacy": "no-signal",
+  "outbound": "not-checked"
+}
 ```
 
-`NO_MATCH` 只表示指定字节未命中，不能自动上传。工作区里已经删掉的密钥，可能仍在暂存区或中间提交。按[数据保护指南](skills/quality-first/references/privacy.md)分别查暂存、待推历史和实际压缩包。仅有缓存时即使相差 0 个提交也不能证明线上同步；有脏文件、分叉或缺失项，先保全并核实，不替用户覆盖。见[版本选择、同步与回退](skills/quality-first/references/release.md)。这是本地预检，不是自动启用的 Git Hook。
+此时整体仍是 `UNVERIFIED`。同样，隐私阻断也不能当成发现了业务错误。
 
-## 单独运行离线检查器
+| 想知道什么 | 看哪里 |
+|---|---|
+| 谁可能受影响？ | `relations` 分版本列出上游和调用者；`impactLinks` 解释为什么某个文件被纳入检查。静态关联不证明实际调用。 |
+| 原测试执行到了哪里？ | `obligations[].projectReach` 与 `missingSites`。逐行观测目前限受管 Python 测试方法的当前线程。 |
+| 哪一步违反了约定？ | `business.rules[].differences` 标出场景、步骤、通道和字段。没有独立业务证据时为 `unknown`。 |
+| 测试能抓住这个错误吗？ | 比较独立观测的 `sensitivity` 与原项目的 `projectChallenge`。变体运行失败还要核对具体错因。 |
+| 风险是这次引入的吗？ | `findings` 区分来源和类别。源码中的引用、参数占位与内嵌值分别处理，真正的外发内容另查。 |
 
-```sh
-python3 -IB skills/quality-first/scripts/check.py examples/shop \
-  --policy examples/policy.json \
-  --trusted-adapter examples/adapter.py
-```
+[审查命令](skills/quality-first/pr/review.py)的退出码：`0 SCOPED_CHECK` 指定范围完成；`1 BLOCK` 存在阻断；`2 UNVERIFIED` 缺少证据；`3 STALE` 对象已变化。阻断与其他问题可同时存在。退出码不授予合并、发布或外发许可。
 
-随附的[商店示例](examples/shop) 应返回 `LOCAL_PASS`。[策略](examples/policy.json)规定必须执行哪些用例，[适配器](examples/adapter.py)负责运行它们。接入个人项目时，把这两者放在待检查目录之外，先用一份已知错误的代码确认测试确实会失败，再跑正常对照。
+## 从静态线索到实际验证
 
-**检查器不是沙箱。** 示例适配器会导入候选代码。只在隔离、临时、无凭据的环境中运行已审核的受信输入。集成导入图分析仅支持受限的扁平 Python 模块；其他技术栈可向[边界检查器](skills/quality-first/scripts/boundary.py)提供可信依赖图。详见[适配器协议与限制](skills/quality-first/references/offline.md)。
+| 遇到的情况 | 下一步 |
+|---|---|
+| 两个分支各自正常，合在一起出错 | [固定测试清单](skills/quality-first/references/native.md)，分别检查基线、候选及两次干净的合并结果。 |
+| 保存成功，页面或导出文件却是旧值 | [反查读写入口](skills/quality-first/references/discovery.md)，分别核对[界面、接口与存储](skills/quality-first/references/surfaces.md)。 |
+| 单步正确，重复、取消或换序后出错 | 用 [状态序列生成器](skills/quality-first/pr/explore.py) 从已确认的状态模型生成草案，再按[逐步验证指南](skills/quality-first/references/behavior.md)实跑。 |
+| 项目原测试一直通过 | 在隔离副本中用[故障对照](skills/quality-first/references/proof.md)验证同一断言，确认它不是因为启动失败而报错。 |
+| 遇到陌生技术 | 查[固定版本的实现与测试](skills/quality-first/references/catalog.md)，再按[学习指南](skills/quality-first/references/learning.md)设计本项目的反例。 |
 
-## 按问题查指南
+Go、Python、JS/TS、Vue、HTML/CSS 和 SQL 的分析深度不同。Java、Kotlin、Swift 提供包、类型和调用关系的词法线索，不能替代编译器、动态分派验证或设备实测。详见[跨语言取证](skills/quality-first/references/stacks.md)与 [Android 验证](skills/quality-first/references/android.md)。
 
-| 想解决的问题 | 从这里开始 |
-| --- | --- |
-| 需求有两种解释，哪些差异需要问用户？ | [业务确认](skills/quality-first/references/business.md) |
-| 超时后能重试吗？灰度没报错就能扩大吗？ | [重试与并发](skills/quality-first/references/acceptance.md#case-03) · [发布与恢复](skills/quality-first/references/acceptance.md#case-06) |
-| 同名用例都运行了，能证明业务正确吗？ | [原生执行记录](skills/quality-first/references/native.md) · [故障对照](skills/quality-first/references/proof.md) |
-| 如何防止一个页面修改导致另一处失效？ | [关联范围](skills/quality-first/references/discovery.md) · [跨端验收](skills/quality-first/references/surfaces.md) · [Android 设备](skills/quality-first/references/android.md) |
-| 页面经工具函数写数据库，怎么找出绕行路径？ | [架构边界与状态归属](skills/quality-first/references/architecture.md) |
-| 如何选取值得借鉴的源码和测试？ | [15 个模块对照](skills/quality-first/references/catalog.md) · [四层对照标准](skills/quality-first/references/baseline.md) |
-| 如何保留历史反例，分批复核重构？ | [本地项目记忆](skills/quality-first/references/memory.md) · [分批治理](skills/quality-first/references/governance.md) |
+> **运行代码之前**：`--managed` 会执行项目测试，`--exercise` 会运行外部观测器及其受测入口。只对已审代码，在禁网、无凭据、限资源的隔离环境中使用。计划与观测器由候选之外的可信方保护。临时目录不是沙箱。`--study` 则是独立的可选联网操作。
 
-例如，查找 Vue 状态管理的参考实现：
+## 更多可复现实验
 
-```sh
-python3 -IB skills/quality-first/scripts/benchmark.py match --stack vue --topic state
-```
+以下命令从仓库根目录运行。演练会故意触发错误，请同时核对错误版与正常对照。
 
-`match` 从本地索引查找固定版本的源码与测试，不代表对整个上游项目的推荐。`watch` 会通过 GitHub CLI 联网查询上游；本地项目记忆需显式调用。
+| 命令 | 验证内容 |
+|---|---|
+| `python3 -IB stack_demo.py --native` | SQLite → Go → JS 和 Python：零值是否在序列化时丢失。需 Go 和 Node；去掉 `--native` 可只看静态线索。 |
+| `python3 -IB pr_demo.py` | 两个分支合并后出现类型冲突，以及越权写入。 |
+| `python3 -IB live_demo.py` | 浏览器、接口与数据库联调。需 Chrome、Node 和 Playwright。 |
+| `python3 -IB proof_demo.py` | 重复写入、权限拒绝、跨对象误伤与无关失败。 |
+| `python3 -ISB skills/quality-first/examples/migration.py` | 升级、回退及事务失败后，逐行验证零值、空值和其他表。 |
+| `python3 -IB assessment.py --demo` | 用故意混合的对错答案演示漏检、误报和错误归因，不是准确率基准。 |
+| `python3 -IB verify.py` | 对照[具名清单](cases.txt)检查工具自身的测试是否全部完成；跳过、重复和漏跑均不能通过。 |
 
-## 验证工具本身
+[架构审查](skills/quality-first/references/architecture.md) · [项目记忆（可选）](skills/quality-first/references/memory.md) · [数据保护与出站检查](skills/quality-first/references/privacy.md) · [版本核对与回退](skills/quality-first/references/release.md) · [仓库 CI](.github/workflows/quality.yml)
 
-运行 `python3 -IB verify.py` 检查工具自身的测试套件。仓库的 [CI](.github/workflows/quality.yml) 不会验证你的项目。`LOCAL_PASS` 只对应本次检查的内容和用例，不代表人工批准或发布授权。
+## 许可
 
-## 许可与版本
-
-本版本采用 [Quality First 个人非商业学习与研究许可协议 1.0](LICENSE)，不是开源许可证。允许自然人在私有环境中为本人非商业学习、研究和实验运行及修改。未经另行书面授权，不得用于组织活动、商业 AI 训练或服务，也不得将原版或修改版另行分发。欢迎分享[原仓库链接](https://github.com/Junliu1066/quality-first)。
-
-[历史发行版](https://github.com/Junliu1066/quality-first/releases)以各自随附的许可为准。此前已按 MIT 授予的权利不因本次变更而撤销。
+本项目公开源码，**不采用开源许可证**。本版本适用 [Quality First 个人非商业学习与研究许可协议 1.0](LICENSE)。自然人可在私有环境中为本人非商业学习、研究和实验运行及修改。组织使用、商业 AI 训练或服务、付费工作及再分发须另获事先书面授权。欢迎分享[原仓库链接](https://github.com/Junliu1066/quality-first)。[历史版本](https://github.com/Junliu1066/quality-first/releases)以随附许可为准，既有 MIT 授权不受影响。
