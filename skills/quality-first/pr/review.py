@@ -1,4 +1,4 @@
-"""Quality First 0.5 — inspect a proposed integration, never approve a merge."""
+"""Quality First 0.6 — inspect a proposed integration, never approve a merge."""
 import argparse
 import hashlib
 import json
@@ -11,11 +11,13 @@ HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / 'scripts'
 sys.path[:0] = [str(HERE), str(SCRIPTS)]
 import advisor  # noqa: E402
+import behavior  # noqa: E402
 import contract  # noqa: E402
 import delivery  # noqa: E402
 from delivery_git import git  # noqa: E402
 import evidence  # noqa: E402
 import impact  # noqa: E402
+import outcomes  # noqa: E402
 import report  # noqa: E402
 import repository  # noqa: E402
 import stacks  # noqa: E402
@@ -42,6 +44,9 @@ def options():
     parser.add_argument('--study', action='store_true', help='通过 gh 核实固定公开上游的源码与测试，不发送项目内容')
     parser.add_argument('--expect', help='前次审查指纹；不符时拒绝执行')
     parser.add_argument('--managed', action='store_true', help='仅在外部已隔离的受信环境运行固定测试')
+    parser.add_argument('--behavior', type=Path, help='仓外受保护的业务计划，默认只读')
+    parser.add_argument('--observer', type=Path, help='计划固定的独立观测器，禁止指向候选')
+    parser.add_argument('--exercise', action='store_true', help='仅在外部隔离的静止副本执行受信行为对照，需 --expect')
     parser.add_argument('--github', help='授权通过本机 gh 读取指定 OWNER/REPO 的协作信息')
     parser.add_argument('--target', help='GitHub 目标分支短名')
     parser.add_argument('--pr', type=int, help='指定开放 PR 编号')
@@ -61,7 +66,10 @@ def options():
             or args.root is not None and not (args.before or args.base or args.worktree)
             or (args.before or args.worktree) and (args.github or args.managed or args.peer or args.head)
             or args.typescript and not args.deep or (args.study or args.deep) and args.root is None
-            or (args.github or args.study) and args.managed):
+            or (args.behavior is None) != (args.observer is None)
+            or args.behavior and (not args.root or args.worktree)
+            or args.exercise and not args.behavior
+            or (args.github or args.study) and (args.managed or args.exercise)):
         raise ValueError('INVALID_INPUT')
     return args
 
@@ -69,6 +77,7 @@ def options():
 def _subject(result, digest, args):
     # No run result belongs in the pin: fresh checks must be done on every invocation.
     parameters = [result['scope'], result['base'], result['head'], result['tree'], digest, sys.version,
+                  result.get('behaviorPlan'),
                   args.github, args.target, args.pr, [p['head'] for p in result['peers']], args.deep,
                   {k: stacks.digest(p) if p else None for k, p in args.tools.items()}, result.get('coverage')]
     fingerprint = hashlib.sha256(json.dumps(parameters).encode())
@@ -146,20 +155,30 @@ def _remote(args, result):
             result['findings'].append(dict(code='GITHUB_STALE', level='stale'))
 
 
-def _execution(args, pair, policy, result):
+def _execution(args, pair, policy, result, bundle):
     findings = result['findings']
+    allowed = bool(args.expect) and all(
+        f['level'] == 'warn' or f['code'] in {'UNSUPPORTED_SOURCE', 'DYNAMIC_ACCESS', 'SQL_DYNAMIC',
+                                              'WEB_TEMPLATE_STATIC', 'WEB_COMPILER_REQUIRED',
+                                              'CONTRACT_SCAN_LIMIT', 'TEST_ANALYSIS_LIMITED'}
+        for f in findings)
+    if allowed and (args.managed or args.exercise):
+        unsafe = evidence.unsafe_snapshot(pair, args.managed)
+        if unsafe:
+            findings.append(dict(code='UNSAFE_SNAPSHOT', level='block', snapshot=unsafe))
+            allowed = False
     if args.managed:
         if not args.expect or not policy.get('checks'):
             findings.append(dict(code='RUN_NOT_PINNED', level='gap'))
-        elif all(f['level'] == 'warn' or f['code'] in {'UNSUPPORTED_SOURCE', 'DYNAMIC_ACCESS', 'SQL_DYNAMIC',
-                                                       'WEB_TEMPLATE_STATIC', 'WEB_COMPILER_REQUIRED',
-                                                       'CONTRACT_SCAN_LIMIT', 'TEST_ANALYSIS_LIMITED'}
-                 for f in findings):
+        elif allowed:
             evidence.compare(pair, policy['checks'], result)
+    behavior.assess(bundle, pair, result, args.exercise and allowed, policy.get('checks'))
+    outcomes.obligations(result, pair)
     modes = pair['executables']
     documents = all(Path(name).suffix.lower() in ('.md', '.rst', '.adoc')
                     and name not in modes['base'] and name not in modes['merged'] for name in result['changed'])
-    if not result['runs'] and (not documents or pair['modeChanges'] or policy.get('checks')):
+    if not result['runs'] and (policy.get('checks') or (
+            not result.get('business', {}).get('executed') and (not documents or pair['modeChanges']))):
         findings.append(dict(code='NO_EXECUTION', level='gap'))
 
 
@@ -193,13 +212,16 @@ def inspect(args, result):
         _peer(root, result, ref, policy)
     if args.github:
         _remote(args, result)
+    bundle = behavior.read(args, roots, pair['tree'])
+    if bundle:
+        result['behaviorPlan'] = bundle[1]
     result['subject'] = _subject(result, digest, args)
     result['reviewTasks'] = advisor.agenda(result)
     if args.expect and args.expect != result['subject']:
         result['findings'].append(dict(code='SUBJECT_CHANGED', level='stale'))
     elif args.study:
         advisor.study(result)
-    _execution(args, pair, policy, result)
+    _execution(args, pair, policy, result, bundle)
     if args.worktree:
         second = _local(root)
         fresh = all(second[k] == pair[k] for k in ('base', 'head', 'local', 'findings'))
@@ -210,14 +232,15 @@ def inspect(args, result):
         refs.extend((ref, peer['head']) for ref, peer in zip(args.peer, result['peers'], strict=True))
         fresh = all(repository.resolve(root, ref) == pinned for ref, pinned in refs)
     if (not fresh or contract.read_policy(args.policy, roots)[1] != digest
+            or bundle and behavior.read(args, roots, pair['tree'])[1] != bundle[1]
             or result['subject'] != _subject(result, digest, args)):
         result['findings'].append(dict(code='SUBJECT_CHANGED', level='stale'))
 
 
 def main():
-    result = dict(version='0.5', authorized=False, findings=[], runs=[], changed=[], affected=[],
+    result = dict(version='0.6', authorized=False, findings=[], runs=[], changed=[], affected=[],
                   changedCount=0, affectedCount=0, peers=[], conflicts=[], complete=False,
-                  reviewTasks=[], coverage=[], impactLinks=[])
+                  reviewTasks=[], coverage=[], impactLinks=[], obligations=[], relations=[])
     args = None
     try:
         args = options()
@@ -227,7 +250,8 @@ def main():
     except (OSError, TypeError, KeyError, ValueError, RuntimeError, OverflowError) as error:
         reason = str(error) if isinstance(error, ValueError) else ''
         reason = reason if re.fullmatch('[A-Z_]{3,64}', reason) else 'INSPECTION_INCOMPLETE'
-        result['findings'].append(dict(code=reason, level='stale' if reason == 'GITHUB_STALE' else 'gap'))
+        stale = reason in ('GITHUB_STALE', 'BEHAVIOR_STALE') or 'subject' in result
+        result['findings'].append(dict(code=reason, level='stale' if stale else 'gap'))
     code = report.finish(result, args and args.locations)
     print(report.render(result, code, '--json' in sys.argv[1:]))
     return code

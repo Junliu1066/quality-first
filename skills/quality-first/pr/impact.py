@@ -8,6 +8,8 @@ from discover_keys import SOURCES, keys
 import integrity
 from outbound_files import private_path
 from privacy import classify
+import relations
+import source_privacy
 import stacks
 
 
@@ -71,6 +73,12 @@ def trace(before, after, changed, policy):
     result = architecture.analyze(before, after, changed, policy, connections, indexes=(old, new))
     result['coverage'] = stacks.coverage(result['affected'], old, new)
     findings = result['findings']
+    result['relations'] = []
+    for label, index in (('base', old), ('candidate', new)):
+        try:
+            result['relations'].extend(dict(edge, snapshot=label) for edge in relations.context(index, changed))
+        except ValueError:
+            findings.append(dict(code='RELATION_LIMIT', level='gap', snapshot=label))
     for name in sorted(changed):
         findings.extend(stacks.differences(name, old.get(name), new.get(name)))
     if linked - changed:
@@ -96,17 +104,19 @@ def assess(pair, policy, result):
             findings.append(dict(code='EXECUTABLE_CHANGED', level='gap', path=path))
         if 'scope' in policy and not matches(path, policy['scope']):
             findings.append(dict(code='OUT_OF_SCOPE', level='block', path=path))
-        if path in after:
-            if private_path(path) or classify(path):
-                findings.append(dict(code='SENSITIVE_PATH', level='gap', path=path))
+        if path in after and (private_path(path) or classify(path)):
+            findings.append(dict(code='SENSITIVE_PATH', level='gap', path=path))
+        contents = []
+        for version in (before, after):
+            data = version.get(path)
             try:
-                text = after[path].decode('utf-8-sig')
-                if '\0' in text:
-                    findings.append(dict(code='OPAQUE_CHANGE', level='gap', path=path))
-                elif classify(text):
-                    findings.append(dict(code='SENSITIVE_CONTENT', level='block', path=path))
+                if data and '\0' in data.decode('utf-8-sig'):
+                    raise UnicodeError
             except UnicodeError:
                 findings.append(dict(code='OPAQUE_CHANGE', level='gap', path=path))
+                data = None
+            contents.append(data)
+        findings.extend(source_privacy.analyze(path, *contents))
     protected = ['SKILL.md', '*/SKILL.md', 'AGENTS.md', '*/AGENTS.md', 'CODEOWNERS', '*/CODEOWNERS',
                  '.github/copilot-instructions.md', '.github/instructions/*', '.github/prompts/*']
     control = integrity.analyze(before, after, changed, dict(policy, protected=protected + policy['protected']))
@@ -118,7 +128,7 @@ def assess(pair, policy, result):
     affected = set(structural['affected'])
     modules = structural['modules']
     result.update(affected=sorted(affected), affectedCount=len(affected), contracts=structural['contracts'],
-                  coverage=structural['coverage'], impactLinks=structural['impactLinks'],
+                  coverage=structural['coverage'], impactLinks=structural['impactLinks'], relations=structural['relations'],
                   modules=modules, owners=sorted({policy['owners'][m] for m in modules if m in policy['owners']}),
                   addedEdges=structural['addedEdges'], removedEdges=structural['removedEdges'],
                   testDelta={key: len(control[key]) for key in ('addedCases', 'removedCases', 'touchedTests')})

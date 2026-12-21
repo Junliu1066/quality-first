@@ -35,6 +35,19 @@ Android 改用 `platform: android`，再加 `devicePlan` 固定[仪器测试计�
 
 返回 `BLOCK/1` 表示实际值或类型不符，`UNVERIFIED/2` 表示漏测或证据不可用，`STALE/3` 表示版本错配或文件变化。`OBSERVATIONS_MATCH/0` 仅代表本轮观测符合，绝不自动批准。旧协议不再返回匹配。升级涉及脚本指纹变化，如历史记忆提示 `HARNESS_CHANGED` 要复核和重跑，不能删库绕过。
 
+## 不同入口有意展示不同版本
+
+只在所有入口和通道的业务预期相同时用 `checks`。需要按入口和通道区分时，**以 `expectations` 整体替换 `checks`**，键恰好覆盖受影响的功能；每个入口分别提供三个通道的非空断言。下面仅为该属性的值：
+
+```json
+{
+  "archive":{"visible":{"version":2},"response":{"version":2},"storage":{"version":2}},
+  "editor":{"visible":{"version":3},"response":{"version":3},"storage":{"version":3}}
+}
+```
+
+数据源和显示值可以有意不同；每个值须有独立业务依据。不得把既有回包直接抄作预期。若另做[逐步反证](behavior.md)，核对同一轮制品和规则。不能用合成观测器代替真实设备。
+
 ## 可复现的浏览器对照
 
 在完整源码根目录执行 `python3 -IB live_demo.py --output 新目录`（需要受信 Node、本地 Playwright 与 Chrome；不安装依赖）。`scripts/web_probe.cjs` 以无头 Chrome 操作本机环回测试服务器，检查页面文档摘要、响应会话、可见控件和透明祖先；`examples/live/collect.py` 采集三层值，`examples/live/witness.py` 重读浏览器原始记录和服务端独立 SQLite 查询日志。要用于其他项目，按其入口和控件改受管适配器、旁证程序及计划，不能复用本例观测值。仅适合受信合成环境，不代替恶意页面隔离、人工可读性检查或手机实测。

@@ -3,7 +3,9 @@ title: 通用 PR 审查与多分支协作
 category: runbook
 tags: [review, git, impact, contracts]
 ---
-# 通用 PR 审查 · 0.5
+# 通用 PR 审查 · 0.6
+
+先读[业务证据指南](behavior.md)。旧的 `SCOPED_CHECK` 仍表示限定检查完成；没有受保护的业务计划时，四轮 `MATCH` 也只说明项目清单执行成功。`--exercise` 与 `--managed` 是不同的显式执行授权，前者运行外部观测程序及其受测入口，后者运行项目清单。
 
 请从受信、与候选分离的 Skill 目录运行 [pr/review.py](../pr/review.py)。**不是猜代码由谁写，而是证明改动是否正确、边界是否守住。** 下列路径、领域和数字仅作示例。不要在被审仓内运行它自带的检查器给自己背书。
 

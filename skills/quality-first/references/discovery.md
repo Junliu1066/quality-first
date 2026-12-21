@@ -16,6 +16,8 @@ python3 -IB skills/quality-first/scripts/discover.py /review/candidate card.kt u
 
 ## 核对输出
 
+完整 Skill 还会用 `relations` 逐版列出明确导入和候选引用；支持部分 Java、Kotlin、Swift 类型或接收者关系。`limitations` 记录不完整的语言分析。不要把两版合并键构成的 `affected` 当作同一版本的因果路径。只复制脚本、不含关系解析器时仅有原来的字面量范围。
+
 - `changed` 和 `features` 用相对文件名标识候选功能。`field:` 是字段或存储键，`table:` 是转小写后的表名，`path:` 是以 `/` 开头的接口字面量。字段和路径保留大小写。
 - `evidence` 按 `source` 区分 `candidate` 与 `baseline`；`file`、从 1 起算的 `line`、`key` 和 `access` 定位候选读写。声明、序列化映射和路由注册默认按读取线索处理，不能据此判定唯一写入者。
 - `affected` 按同键双向传递，包含变更本身。例如 `card.kt` 写 `meal`，`plan.java` 读 `meal` 并写 `goal`，`ui/home.vue` 和 `coach.py` 都读 `goal`，则四者均需核对；只读 `avatar` 的文件不在此集合。

@@ -17,7 +17,7 @@ description: Use when writing, fixing, refactoring, reviewing or preparing to sh
 
 按[通用 PR 审查](references/pr.md)核对基线、未提交修改和并行分支；提交前及主线更新后复审实际组合。区分文本冲突、行为退化和缺证。
 
-**跨层、陌生技术或 PR**：先读[跨栈取证](references/stacks.md)。运行受信 `pr/review.py --json`，逐项处理 `reviewTasks`，沿 `impactLinks` 追至用户结果。没解析器也继续：查官方实现和对应测试，设计反例，用项目原生工具补验。不得直接运行陌生代码。清单不是完成证明。
+**业务、跨层或 PR**：先读[逐条验证](references/behavior.md)和[跨栈取证](references/stacks.md)。对两份导出或完整提交用受信 `pr/review.py --json`。沿 `relations` 和 `impactLinks` 从实际入口追到结果，反查调用方。按 `obligations` 补齐 `reviewTasks`。没解析器也继续：查官方实现与测试，用原生工具补验。不得直接运行陌生代码。
 
 先查项目约束、构建、测试、调用者与同类实现。用[工程检查表](references/engineering.md)和[工程验收经验卡](references/acceptance.md)按风险选例，不照搬外部阈值。写前固定**用户动作与依据｜预期值、单位和类型｜唯一写入者｜禁止副作用｜相邻正常与拒绝**；验收时按同一条件取证。重试查重复写，升级查回退读新数据，配置查资源代价，灰度查实际命中量。
 
@@ -33,7 +33,7 @@ description: Use when writing, fixing, refactoring, reviewing or preparing to sh
 
 ## 交付前必查：共享数据、界面和后端
 
-按影响选查，保留项目必测项。
+用可区分输入验证正式入口；旧值和新值相同，不能证明选对来源。逐步核对对象归属、实际变化、禁止副作用与重开结果。各入口预期分别定，归档不必等于当前值。未观测不等于没执行。
 
 涉及共享数据时用[只读关联扫描](references/discovery.md)核对基线与候选中的表、字段和调用入口。候选关联只能扩大检查，不能删除保护项。按[原生测试指南](references/native.md)执行适用的 Python、Go、Node 必测用例，保留真实输出与退出码；Android 单列仪器测试和界面树。没有现成采集器时用项目自带测试和原始产物补证，不用模拟记录顶替。能在已授权环境直接补验的先执行，仍缺条件时报告具体缺口与恢复步骤。
 
@@ -95,7 +95,7 @@ Python 可用[属性定位](references/offline.md#python-属性写入定位)，�
 
 > **结论**：哪些用户动作可用，哪些不能交付。
 >
-> **关键证据**：预期与实际、是否复现、相邻功能如何。
+> **关键证据**：逐条写依据、预期与实际、发现来源、相邻与拒绝、仍未知。隐私阻断不能记作业务命中。
 >
 > **结构与风险**：哪条链越界或谁在重复写，哪些必测未验。
 >

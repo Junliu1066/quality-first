@@ -1,106 +1,132 @@
 # Quality First
 
-**Help your coding assistant locate affected features before making a change and prove what still works afterwards.**
+**Ask your coding assistant to follow a change all the way to the user. Find out what broke, what still works, and what nobody tested.**
 
-[中文](README.md) · [Agent Skill](skills/quality-first/SKILL.md) · [PR guide](skills/quality-first/references/pr.md) · [Cross-stack guide](skills/quality-first/references/stacks.md) · [License](LICENSE)
+[中文](README.md) · [Try the demo](#try-the-demo) · [Review your project](#review-your-project) · [Read the report](#read-the-report) · [License](#license)
 
-Quality First combines an Agent Skill with local tools. Start with an uncommitted change, two exported directories, or a pull request. No project configuration is required. The report separates observed failures, missing evidence, and leads for further review. It never authorizes a merge.
+Quality First combines an [Agent Skill](skills/quality-first/SKILL.md) with local command-line tools. Start with uncommitted changes, two source exports, or a pull request. You don't need a project-wide policy to start a read-only review.
 
-> **Source available, not open source.** This version is licensed for personal noncommercial learning and research. See the terms below.
+## All tests passed. Why does the user still see 4?
 
-## Where did the zero go?
+A user changes a quantity from `4` to `0`. The database holds `0`, but reopening the view shows `4`. The reader uses `current or previous`, so a valid zero falls back to the old value.
 
-An inventory row in SQLite contains a legitimate `0`. A Go producer starts omitting empty fields from JSON. The JS view and a Python report both see a missing value. A test that only reads a quantity of seven would miss the regression.
+The existing test calls the right function. It just happens to test `4 → 4`. Either implementation passes.
 
-| Input | Faulty producer → JS / Python | Preserved field, two fresh runs |
+| Check | Faulty version | Fixed version |
 |---|---|---|
-| `0` | `missing` / `missing` | `0` / `0` |
-| `7` | `7` / `7` | `7` / `7` |
-| `-1` | Rejected before delivery | Still rejected |
+| Run the project suite | Four green runs | Four green runs |
+| Save `0` and read the database independently | `0` | `0` |
+| Read through the application and reopen | `4` both times | `0` both times |
+| Check a neighboring record | Still `6` | Still `6` |
+| Attempt a write without permission | No writes | No writes |
 
-Run the [disposable example](stack_demo.py) on macOS or Linux with Python 3.11+. The static walkthrough does not require a model, a database service or third-party Python packages. If previewing an unmerged PR, download that branch and run the last command from its extracted root instead.
+Now change the fixed version in a disposable copy to **always return the old value**. The original test still passes. The independent observer catches the error. That's the difference between checking a fix and checking whether your tests will catch the next regression.
+
+## Try the demo
+
+Use Python 3.11+ with SQLite and `/usr/bin/git` (Git 2.38+ recommended) on macOS or Linux. Download the revision containing this page, unpack it, and run from the repository root:
 
 ```sh
-git clone https://github.com/Junliu1066/quality-first.git
-cd quality-first
-python3 -IB stack_demo.py
+python3 -IB behavior_demo.py
 ```
 
-Expect `GO_JSON_OMIT` and `UNVERIFIED`: the inspector found a risk and traced consumers, but has not run the application. With trusted local Go and Node installations, run `python3 -IB stack_demo.py --native` to exercise the real serialization and readers. The JS logic runs in Node, not a browser. The example runs only its own synthetic code. Preserving zero is a requirement of this example, not a universal policy.
+[The demo](behavior_demo.py) creates its own temporary Git repositories and synthetic SQLite databases. It needs no model key or third-party Python packages. Look for these results in the Chinese CLI output:
 
-## Use it with an AI assistant
+| Version | Project tests | Business result | Independent control | Project mutation test |
+|---|---|---|---|---|
+| Faulty | 4 × `MATCH` | `violated` | `distinguished` | `not-run` |
+| Fixed | 4 × `MATCH` | `verified` | `distinguished` | `survived` |
 
-Copy the entire [Skill directory](skills/quality-first) into a compatible Agent Skills client, keeping its subdirectories. Alternatively ask your assistant to read [SKILL.md](skills/quality-first/SKILL.md). The instructions and detailed guides are in Chinese; you can ask for results in your language.
+`distinguished` means the observer caught the intended fault without breaking the controls. `survived` means the project test reached the mutation but stayed green. Add a case where the two sources disagree. `verified` applies only to the declared scenarios.
 
-> Review this change without editing it. What will a user notice? Trace the other readers and writers. Find a counterexample, an unaffected neighbor and a rejected input. For unfamiliar technology, compare the official implementation and tests for the relevant version. Separate actual observations from hypotheses and untested conditions.
+The example contract calls for the latest value. A signed archive may need the original version while an editor displays the latest one. You can specify different expectations for each view.
 
-The host assistant interprets requirements and investigates code. The CLI finds evidence and proposes follow-ups. It does not start a separate model, upload your code for inference, or train itself in the background.
+## Review your project
 
-## Inspect your own project
+### With a coding assistant
 
-Run from a trusted copy **outside** the candidate. Set `R` to the project root and `BASE` to an independently checked full commit ID or full branch ref. Git inspection needs a complete local checkout and `/usr/bin/git` (2.38+ recommended). By default this does not fetch, switch branches, modify the index, or run project code.
+Copy the entire [skills/quality-first](skills/quality-first) directory into a client that supports Agent Skills, or ask your assistant to read [SKILL.md](skills/quality-first/SKILL.md). Try this prompt:
+
+> Use Quality First for a read-only review. Start with the user action. Trace the code that determines the result and find other consumers of the same data. Pick an input that would expose a wrong implementation, a neighboring valid case and a request that must be rejected. Separate what the existing tests caught, what you independently verified and what remains unknown. Don't edit or commit anything.
+
+The assistant interprets requirements, examples and confirmed historical behavior. The tools trace changes, record what ran and compare observations. **Running the CLI alone does not start an AI model or infer your business rules.**
+
+### With the local CLI
+
+Run from a trusted Quality First checkout outside the project. Replace `R` with its absolute path and choose one of these comparisons:
 
 ```sh
 QF="$PWD/skills/quality-first"
+R=/path/to/project
+
+# HEAD versus the worktree, including non-ignored new files
 python3 -IB "$QF/pr/review.py" "$R" --worktree --locations
-python3 -IB "$QF/pr/review.py" "$NEW_EXPORT" --before "$OLD_EXPORT" --json
-python3 -IB "$QF/pr/review.py" "$R" --base "$BASE" --head HEAD --deep --json
+
+# Two separate source exports, without Git history
+python3 -IB "$QF/pr/review.py" /path/to/new --before /path/to/old --json
+
+# Simulate integration in a complete local repository
+python3 -IB "$QF/pr/review.py" "$R" --base refs/heads/main --head HEAD --json
 ```
 
-- `--worktree` compares HEAD with the current files, including non-ignored new files. It is not an audit of the staged objects.
-- `--before` compares two separate clean exports, without Git history. Commit mode instead simulates a three-way integration in a disposable object store.
-- `--json` exposes `coverage`, separate old and new `impactLinks`, and `reviewTasks` for the current subject. `--locations` reveals eligible relative paths locally. Paths are anonymized by default.
+By default these checks do not fetch, switch branches, modify the index or execute project code. `--locations` reveals eligible relative paths for local inspection. A worktree review is not a staged-object check, and a local ref is not proof of remote freshness. See the [PR guide](skills/quality-first/references/pr.md).
 
-| Stack | Static evidence | What still needs checking |
-|---|---|---|
-| Go | Package links, selectors, JSON tags and skip hints. `--deep` uses a fixed helper built with `go/parser`. | Build tags, replacements, runtime ownership, native and race tests |
-| Python | AST, `src` layout, relative imports, public signatures, mutable defaults, swallowed exceptions, changes to tests and fixtures | Actual call sites, decorators, runtime loading and effects |
-| JS, TS, JSX, TSX, Vue | Relative imports, destructuring, template bindings, requests, field access and some zero-value fallbacks | Framework build, type checking, actual render and late responses |
-| HTML and CSS | Local script, stylesheet and nested resource references | Deployment URLs, layout, visibility and accessibility |
-| SQL | Table links, embedded queries, destructive changes, constraints and unfiltered writes | Same-engine migration on populated fixtures, failed transactions, restore and independent readback |
-| Other stacks | Change scope, branch facts, controls and explicit cross-language contracts | Consult native tooling and upstream tests; run local counterexamples instead of assuming coverage |
+## Read the report
 
-`--deep` uses independent system tools. To add TypeScript AST parsing, pass `--deep --typescript "$TS_LIB"` with an absolute path outside the reviewed project to the pinned `lib/typescript.js` from `typescript@5.9.3`. Without it, Node can check supported syntax; neither mode replaces the project's type checker. See the [tool and trust boundaries](skills/quality-first/references/stacks.md).
+Start with `assessment`, then inspect `obligations`. For example, an observer may verify one rule while a dynamic dependency remains unresolved and the project suite hasn't run:
 
-### Coordination and protected checks
-
-```sh
-python3 -IB "$QF/pr/review.py" "$R" --base "$BASE" --peer refs/heads/another --locations
-python3 -IB "$QF/pr/review.py" --github "$REPO" --target main --json
-python3 -IB "$QF/pr/review.py" "$R" --base "$BASE" --head "$HEAD_SHA" --github "$REPO" --target main --pr "$PR"
+```json
+{
+  "business": "verified",
+  "engineering": "unknown",
+  "execution": "not-run",
+  "privacy": "no-signal",
+  "outbound": "not-checked"
+}
 ```
 
-`--peer` compares concurrent branches and their impact. Pairwise checks do not establish the final multi-branch result. A clean Git merge is not proof of compatible behavior. `--github` explicitly enables read-only `gh` access to `OWNER/REPO`. Select an open PR to check its current revision, independent approval, discussions, classic protection, and check sources on both head and proposed merge. No automatic merges, hooks or polling.
+The overall result is still `UNVERIFIED`. Likewise, a privacy block is not a business defect.
 
-Keep optional ownership, forbidden edges, allowed paths, consumer contracts and test inventories in an external reviewer-controlled [policy](skills/quality-first/references/pr.md). Only on trusted code in an already isolated worker, pin the review subject and use `--managed --expect "$PIN"` to run base, head and two clean integration checks. This is **not a sandbox**.
-
-PR exit codes: `1 BLOCK` for a confirmed violation or failed check, `3 STALE` for changed evidence, `2 UNVERIFIED` for gaps, `0 SCOPED_CHECK` for completion within scope. `authorized` is always false.
-
-## Learn from upstream, verify locally
-
-```sh
-python3 -IB "$QF/scripts/benchmark.py" match --stack vue --topic state
-python3 -IB "$QF/pr/review.py" "$R" --worktree --study --json
-```
-
-The first command matches [15 pinned module references](skills/quality-first/references/catalog.md) offline. The second explicitly checks relevant public source and test pairs for Go, CPython, TypeScript and SQLite via `gh`. No candidate paths or source are sent. `matched` means file digests match a fixed revision, not that the latest release or your application passed.
-
-Compare the [Go encoder](https://github.com/golang/go/blob/a9ce111d580581fb925ae88f125c69b7d93504ea/src/encoding/json/encode.go#L735) with its [omission tests](https://github.com/golang/go/blob/a9ce111d580581fb925ae88f125c69b7d93504ea/src/encoding/json/encode_test.go#L52). Then test your own contract: must the key be present, and what do existing clients do with zero, null and absence? [Learning](skills/quality-first/references/learning.md) and opt-in [project memory](skills/quality-first/references/memory.md) can inform future reviews, not change policy or waive failures.
-
-## Reproduce the checks
-
-| Command from repository root | Exercise |
+| Question | Evidence |
 |---|---|
-| `python3 -IB pr_demo.py` | Two passing branches fail together; an unauthorized writer is caught separately |
-| `python3 -ISB skills/quality-first/examples/migration.py` | Detect a downgraded zero becoming null; verify new and old rows, a neighbor and transaction rollback |
-| `python3 -ISB skills/quality-first/examples/rollback.py` | Read a mix of old and new formats after fallback |
-| `python3 -IB proof_demo.py` | Detect duplicate writes, authorization errors and cross-tenant effects |
-| `python3 -IB live_demo.py` | Browser, API and SQLite observations; requires local Chrome, Node and Playwright |
-| `python3 -IB demo.py` | Pricing counterexamples, bypasses, conflicting writes and stale results |
-| `python3 -IB verify.py` | Check the toolkit's exact test inventory, including actual completions |
+| Who could be affected? | `relations` traces upstream and downstream hints per snapshot. `impactLinks` explains why a file entered scope. Neither proves runtime execution. |
+| What did the suite exercise? | `obligations[].projectReach` and `missingSites`. Line attribution currently covers the active thread of managed Python test methods. |
+| Which action failed? | `business.rules[].differences` identifies the case, step, channel and field. Without independent evidence the business result stays `unknown`. |
+| Could the tests detect this fault? | Compare independent `sensitivity` with `projectChallenge`. A failing variant still needs a cause check. |
+| Is the risk new? | `findings` separates origin and category. Source references and parameter bindings differ from embedded data. Inspect outgoing bytes separately. |
 
-[This repository's CI](.github/workflows/quality.yml) tests this toolkit, not your project. The older [offline adapter](skills/quality-first/references/offline.md) is separate and limited to flat Python examples. Use [protected native checks](skills/quality-first/references/native.md), [behavioral controls](skills/quality-first/references/proof.md), [cross-surface checks](skills/quality-first/references/surfaces.md) and [outgoing content inspection](skills/quality-first/references/privacy.md). Never run an unknown PR with secrets, personal data or release privileges. Check staged objects, outgoing history and actual artifacts separately. [Release guidance](skills/quality-first/references/release.md).
+[Review CLI](skills/quality-first/pr/review.py) exits: `0 SCOPED_CHECK` for completed scoped checks, `1 BLOCK` for a blocker, `2 UNVERIFIED` for missing evidence, `3 STALE` for a changed subject. Blockers can coexist with gaps. No exit code grants permission to merge, publish or share data.
+
+## Turn a lead into a test
+
+| Situation | Next step |
+|---|---|
+| Two branches pass separately and fail together | Pin a [native inventory](skills/quality-first/references/native.md) and run the base, head and two fresh integration copies. |
+| A save succeeds but a view or export is stale | [Find other readers](skills/quality-first/references/discovery.md) and check [visible output, responses and storage](skills/quality-first/references/surfaces.md) separately. |
+| A retry, cancellation or reordered action breaks the result | Generate draft cases from an explicit state model with [explore.py](skills/quality-first/pr/explore.py), then [observe each step](skills/quality-first/references/behavior.md). |
+| The original tests always pass | Use a [controlled fault](skills/quality-first/references/proof.md) to challenge the same assertion. A startup error doesn't count. |
+| The stack is unfamiliar | Read [pinned implementations and tests](skills/quality-first/references/catalog.md) and adapt the [testing method](skills/quality-first/references/learning.md) to your own contract. |
+
+Analysis depth varies across Go, Python, JS/TS, Vue, HTML/CSS and SQL. Java, Kotlin and Swift provide lexical hints about packages, types and calls. These cannot replace compilation, runtime dispatch checks or device testing. See the [cross-stack guide](skills/quality-first/references/stacks.md) and [Android guide](skills/quality-first/references/android.md).
+
+> **Before running code:** `--managed` executes project tests. `--exercise` runs an external observer that can execute the candidate. Use only reviewed code on an isolated, offline, resource-limited worker without credentials. Protect plans and observers outside the candidate. Temporary directories are not sandboxes. `--study` is a separate, opt-in network operation.
+
+## More experiments
+
+Run these from the repository root. The demos deliberately trigger failures; check the controls as well.
+
+| Command | What to look for |
+|---|---|
+| `python3 -IB stack_demo.py --native` | A zero lost between SQLite, Go, JS and Python. Requires Go and Node; omit `--native` for static analysis. |
+| `python3 -IB pr_demo.py` | A type conflict after integration and an unauthorized writer. |
+| `python3 -IB live_demo.py` | Browser, API and database checks. Requires Chrome, Node and Playwright. |
+| `python3 -IB proof_demo.py` | Duplicate writes, denied requests, cross-tenant effects and unrelated failures. |
+| `python3 -ISB skills/quality-first/examples/migration.py` | Zero, null and neighboring records after migration, downgrade and rollback. |
+| `python3 -IB assessment.py --demo` | Deliberately mixed predictions illustrate misses, false positives and attribution errors. This is not a benchmark. |
+| `python3 -IB verify.py` | Check actual completions against the toolkit's [test inventory](cases.txt). Missing, duplicate or skipped tests cannot pass. |
+
+[Architecture](skills/quality-first/references/architecture.md) · [Optional project memory](skills/quality-first/references/memory.md) · [Privacy and outgoing data](skills/quality-first/references/privacy.md) · [Delivery and rollback](skills/quality-first/references/release.md) · [Repository CI](.github/workflows/quality.yml)
 
 ## License
 
-Individuals may privately run and modify this version only for personal noncommercial study, research and experimentation. Organizational use, including internal evaluation, commercial AI use, paid work and redistribution require separate prior written permission. See the [binding Chinese terms](LICENSE). [Earlier releases](https://github.com/Junliu1066/quality-first/releases) retain their respective licenses; prior MIT grants are unaffected.
+**Source available, not open source.** Individuals may privately run and modify this version for personal noncommercial study, research and experimentation. Organizational use, commercial AI training or services, paid work and redistribution require separate prior written permission. See the [binding Chinese terms](LICENSE). Please share the [original repository link](https://github.com/Junliu1066/quality-first). [Earlier releases](https://github.com/Junliu1066/quality-first/releases) retain their respective licenses; prior MIT grants are unaffected.

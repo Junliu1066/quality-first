@@ -9,6 +9,7 @@ import database
 import frontend
 import golang
 import python_facts
+import relations
 from symbols import extract
 
 
@@ -77,6 +78,7 @@ def index(files, tools):
     golang.enrich(files, facts, tools.get('go'))
     frontend.enrich(files, facts, tools.get('node'), tools.get('typescript'))
     database.enrich(files, facts)
+    relations.enrich(files, facts)
     for path, item in facts.items():
         if 'node' in tools and not tools['node'] and item.engine == 'web-static':
             item.gaps.setdefault('WEB_NATIVE_UNAVAILABLE', 1)

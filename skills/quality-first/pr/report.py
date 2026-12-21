@@ -5,6 +5,7 @@ import json
 import re
 
 from outbound_files import private_path
+import outcomes
 from privacy import classify
 
 
@@ -73,6 +74,18 @@ ADVICE = {
     'PEER_OVERLAP': '另一个分支可能影响相同功能，核对双方的保留行为。',
     'SENSITIVE_PATH': '文件类别或名称需专门复核，未展示原值。',
     'SENSITIVE_CONTENT': '变更内容命中隐私规则，请在本地核查，暂停分享。',
+    'SENSITIVE_REMOVED': '旧内容已移除，另核查历史与实际外发对象。',
+    'UNSAFE_SNAPSHOT': '待执行的完整版本含敏感、不可读或缓存文件，未运行。先准备可审查的隔离副本。',
+    'SOURCE_REFERENCE': '识别为源码引用或参数占位；外发仍须单独审查。',
+    'RELATION_LIMIT': '调用关系过多，需按模块补齐证据。',
+    'RESULT_BYPASS': '原返回路径不再直接使用同一计算结果。用不同来源值从正式入口核实。',
+    'PROJECT_BLIND_SPOT': '独立观测能区分故障，但项目测试未发现它。请核对触达和断言。',
+    'INVALID_BEHAVIOR': '检查独立规则、三组对照、程序位置和摘要。',
+    'BEHAVIOR_STALE': '受测树或观测器已变化，重新核对规则和制品。',
+    'ENTRY_NOT_OBSERVED': '项目测试未充分观测相关路径，请用不同输入从正式入口补验。',
+    'RULE_UNVERIFIED': '规则依据或运行证据不足；查看分项缺口。',
+    'RULE_VIOLATION': '实际操作不符合受保护的业务预期，核对发生差异的步骤。',
+    'UNMAPPED_BEHAVIOR': '仍有受影响的代码未绑定业务规则。',
     'OPAQUE_CHANGE': '存在无法按文本检查的变更，请单独核查。',
     'NO_EXECUTION': '未验证运行行为。按项目必测清单核对改动、邻项和拒绝路径。',
     'RUN_NOT_PINNED': '只读检查后，确认独立清单和隔离条件并固定审查指纹。',
@@ -123,7 +136,8 @@ def finish(result, locations):
         result[field] = paths(result[field])
     for field in ('addedEdges', 'removedEdges'):
         result[field] = [paths(edge) for edge in result.get(field, [])]
-    for link in result.get('impactLinks', []):
+    outcomes.finish(result, path)
+    for link in result.get('impactLinks', []) + result.get('relations', []):
         for field in ('source', 'consumer'):
             link[field] = path(link[field])
     for peer in result['peers']:
@@ -136,7 +150,16 @@ def render(result, code, as_json):
     if as_json:
         return json.dumps(result, ensure_ascii=False, sort_keys=True)
     history = result.get('history')
-    lines = [f'Quality First 0.5 · {LABELS[code]}（不代表合并许可）']
+    lines = [f'Quality First 0.6 · {LABELS[code]}（不代表合并许可）']
+    axes = result['assessment']
+    lines.append(f"业务：{axes['business']} · 项目测试：{axes['execution']} · 源码隐私：{axes['privacy']} · 外发另核")
+    for rule in result.get('business', {}).get('rules', []):
+        lines.append(f"  {rule['id']} [{rule['basis']}] {rule['entry']}：{rule['state']} · "
+                     f"反例 {rule['sensitivity']} · 原测试 {rule['projectChallenge']['state']} · "
+                     f"缺口 {', '.join(rule['gaps']) or '无'}")
+        for delta in rule['differences'][:3]:
+            lines.append(f"    {delta['case']} 第 {delta['step']} 步 {delta['action']}："
+                         f"{delta['channel']}.{delta['field']} 不符（{delta['phase']}）")
     if history:
         lines.append(f"候选独有 {history['ahead']}，落后 {history['behind']}，"
                      + ('内容相同' if history['sameTree'] else '预合并冲突' if not result['tree'] else '预合并无文本冲突'))
@@ -179,7 +202,8 @@ def render(result, code, as_json):
         chain = ' → '.join([where, *row.get('related', [])[:6]]).strip(' →')
         n = grouped[row['code']]
         count = f'，共 {n} 处' if n > 1 else ''
-        lines.append(f"[{LEVEL[row['level']]}] {row['detail']} {chain} ({row['code']}{count})")
+        origin = f" · {row['origin']} {row['category']}" if 'origin' in row else ''
+        lines.append(f"[{LEVEL[row['level']]}] {row['detail']} {chain} ({row['code']}{origin}{count})")
     if len(result['findings']) > min(12, len(grouped)):
         lines.append('同类只列一处，请用 --json 查看完整清单。')
     if result.get('reviewTasks'):
