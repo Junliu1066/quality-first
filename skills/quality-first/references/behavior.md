@@ -24,6 +24,8 @@ tags: [behavior, state, coverage, mutation, evidence]
 
 ## 读懂实际测试范围
 
+涉及逐对象效果、时序或共享实例时，使用[组合审核](system.md)的 `schema:2`。原 `schema:1` 严格比较有序列表，不推断未声明的对象身份。受管 Node 增加套件级 `suite-observed`，不能据此指认某个用例或声称断言有效。
+
 `coverage` 是**分析器**范围。`--managed` 的 Python 审查另在测试方法执行期间收集当前线程的项目行号，不将导入时模块顶层、测试前后夹具、其他线程、子进程算入。`obligations[].projectReach` 报告合并和复测的观测：`unknown` 不足以判断；`not-observed` 没看到该文件；`partial` 两轮或变更点不齐；`file-only` 文件有执行但没看到变更点；`file-observed` 看到了文件中的执行，没有可比点；`line-observed` 两轮均看到列入计算的变更点。`changedSites`、两轮未共同触达的 `missingSites`、去重用例数 `testCount` 和匿名 `hits` 只覆盖部分语句，明细各最多 32 条，数量超出有截断标志。不能据此确认特定分支、断言或最终结果。Go 和 Node 的具名测试结果不冒充逐行追踪。
 
 ## 高风险：实跑三类对照
@@ -50,6 +52,28 @@ python3 -IB pr/review.py "$NEW" --before "$OLD" --behavior "$PLAN" --observer "$
 - `sensitivity=distinguished` 表示指定错版准确命中目标且未错伤对照；`wrong-fault` 和 `survived` 不能证明区分力。当前版任一有效观测不符记 `violated`，完整两轮和准确反例方可 `verified`。默认报告差异位置和类型，不外发真实读数。证据不全时列 `gaps`。可在提交模式同时提供外部 `--policy` 和 `--managed`：四轮均匹配时，针对可用的 Python 返回值变体额外复跑项目清单。`projectChallenge` 为 `survived`（触达仍绿）、`not-observed`（未观察到）、`failed-on-variant`（相关测试失败，仍要核实具体错因）、`unknown` 或 `not-run`。原生用例与独立观测分别计。
 
 已独立确认的不符不会被后续缺步抹掉。每条规则的 `differenceCount` 是已见差异数，`differences` 最多 512 项；`differencesTruncated` 或 `OBSERVER_INCOMPLETE` 出现时，虽须保留已见违反，不能把部分坐标送去作精确评分。评测中 `mapped` 表示建立映射，`coverage` 表示能明确判定，二者都不是代码覆盖率。
+
+## 仅验证已独立导出的子包
+
+父树中一个前端依赖缺失，不等于所有行为都能拆开验证。先看[组合审核的隔离判据](system.md)。只检查两版静止导出，不用于 Git、工作树、受管测试或原生深度解析。把两份**完整父导出**与两份**完整子包导出**放在四个互不重叠的真实目录。子包保留父树相对路径，例如 `api/panel.py`，不能只取入口、删掉未改文件或重设执行位。用两次普通双导出检查分别取得两组 `base`、`tree`。位置、行为计划、依据索引仍绑定完整父树；每条规则的入口、覆盖文件及反证路径须在同一子包内。
+
+审查方在四个目录之外独立保护下列 JSON。`parentBase,parentTree,scopeBase,scopeTree` 分别填父、子两次检查的旧新树摘要；`basis` 填受信依据索引的文件 SHA-256，`policy` 填独立策略文件 SHA-256，无策略用 null。`dependencies.before/after` 逐文件列出各版本直接依赖，没有也保留空列表；不能证明没有共享依赖时不要填空。首版仅接受一个完整顶层纯 Python 包，限函数定义、赋值、分支、返回、简单容器与算术比较等可检查的子集。两版任何文件含导入（含相对导入）、调用、属性访问、装饰器等未支持语法或非 Python 文件均不执行。需要这些能力时回到完整环境核验，不删减源码。条件必须对应真实、经独立检查的执行环境。
+
+两版顶层包名必须为规范化的 Python 标识符，不得与标准库模块同名（不区分大小写）。包根及包含模块的各级子目录都须有 `__init__.py`，不允许靠外部命名空间拼包。
+
+```json
+{"package":"api","parentBase":"父旧摘要","parentTree":"父新摘要","scopeBase":"子旧摘要","scopeTree":"子新摘要","basis":"索引摘要","policy":null,"environment":"offline-11","conditions":{"offline":true,"synthetic":true,"credentialFree":true,"bounded":true},"dependencies":{"before":{"api/__init__.py":[],"api/panel.py":[]},"after":{"api/__init__.py":[],"api/panel.py":[]},"shared":[]}}
+```
+
+由外部审查方或 CI 在模型权限之外预置 `QF_TRUSTED_ISOLATION_SHA256`（上述清单原始字节 SHA-256）、`QF_TRUSTED_BASIS_SHA256`（独立依据索引固定摘要）和 `QF_ISOLATION_ENVIRONMENT`（当前隔离环境 ID，须与清单一致）。这些值是信任前提，不证明环境本身已禁网或观察者诚实。模型不能按候选内容自行重算并授权；不得访问真实数据、联网或操作生产。以下命令先只读，审查方核对 `subject` 后才可在同一隔离条件下追加 `--exercise --expect "$PIN"`。
+
+```sh
+python3 -IB pr/review.py "$NEW" --before "$OLD" --json \
+  --scope-before "$SUB_OLD" --scope-after "$SUB_NEW" --isolation-plan "$ISOLATION" \
+  --scope-plan "$SCOPE" --basis-index "$INDEX" --behavior "$PLAN" --observer "$OBSERVER"
+```
+
+`isolated` 逐项列 `behaviorId,parentTree,scopeTree,state,blockedBy`。`verified` 仅指该子包内指定行为，不能替代父包、历史必测或集成结果。即使没有其他缺口，`ISOLATED_ONLY` 仍保持整体待核实；真实违反照常阻断。父树、子包、规则、工具或外部条件漂移后不得沿用之前的验证。
 
 ## 从状态模型生成可审查的操作
 

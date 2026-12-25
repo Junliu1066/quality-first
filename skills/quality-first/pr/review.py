@@ -1,4 +1,4 @@
-"""Quality First 0.6 — inspect a proposed integration, never approve a merge."""
+"""Quality First — inspect a proposed integration, never approve a merge."""
 import argparse
 import hashlib
 import json
@@ -12,14 +12,19 @@ SCRIPTS = HERE.parent / 'scripts'
 sys.path[:0] = [str(HERE), str(SCRIPTS)]
 import advisor  # noqa: E402
 import behavior  # noqa: E402
+import brief  # noqa: E402
 import contract  # noqa: E402
 import delivery  # noqa: E402
 from delivery_git import git  # noqa: E402
 import evidence  # noqa: E402
 import impact  # noqa: E402
+import isolation  # noqa: E402
 import outcomes  # noqa: E402
+from qf_version import RELEASE  # noqa: E402
+import reconcile  # noqa: E402
 import report  # noqa: E402
 import repository  # noqa: E402
+import scope08  # noqa: E402
 import stacks  # noqa: E402
 
 
@@ -43,6 +48,8 @@ def options():
     parser.add_argument('--typescript', type=Path, help='指定仓外受信 TypeScript 5.9.3 库文件，需 --deep')
     parser.add_argument('--study', action='store_true', help='通过 gh 核实固定公开上游的源码与测试，不发送项目内容')
     parser.add_argument('--expect', help='前次审查指纹；不符时拒绝执行')
+    parser.add_argument('--strict', action='store_true', help='要求位置覆盖与独立答卷核验，缺证不执行')
+    parser.add_argument('--reconcile', type=Path, help='仓外固定的独立证据及答卷清单')
     parser.add_argument('--managed', action='store_true', help='仅在外部已隔离的受信环境运行固定测试')
     parser.add_argument('--behavior', type=Path, help='仓外受保护的业务计划，默认只读')
     parser.add_argument('--observer', type=Path, help='计划固定的独立观测器，禁止指向候选')
@@ -52,11 +59,34 @@ def options():
     parser.add_argument('--pr', type=int, help='指定开放 PR 编号')
     parser.add_argument('--json', action='store_true', help='输出 JSON')
     parser.add_argument('--locations', action='store_true', help='在本地展示非敏感相对路径')
+    view = parser.add_mutually_exclusive_group()
+    view.add_argument('--brief', action='store_true', help='只读 JSON 分组摘要')
+    view.add_argument('--detail', help='按组 ID 展开只读 JSON，须 --expect')
+    view.add_argument('--sites', action='store_true', help='列出变更位置，供独立业务映射')
+    parser.add_argument('--scope-plan', type=Path, help='仓外行为与位置映射')
+    parser.add_argument('--basis-index', type=Path, help='由独立审查方保护的依据索引')
+    parser.add_argument('--isolation-plan', type=Path, help='独立审查方固定的子包、父树、依赖和隔离条件')
+    parser.add_argument('--scope-before', type=Path, help='保留父树相对路径的完整旧子包导出')
+    parser.add_argument('--scope-after', type=Path, help='保留父树相对路径的完整新子包导出')
     switches = [word.partition('=')[0] for word in sys.argv[1:] if word.startswith('--')]
     if (any(not word.strip() or word.endswith('=') and word.startswith('--') for word in sys.argv[1:])
             or any(switches.count(key) > 1 for key in set(switches) - {'--peer'})):
         raise ValueError('INVALID_INPUT')
     args = parser.parse_args()
+    if (args.strict or args.reconcile) and (not args.root or args.github or args.study or args.sites):
+        raise ValueError('INVALID_INPUT')
+    isolated = (args.isolation_plan, args.scope_before, args.scope_after)
+    if any(isolated) and not (all(isolated) and args.before and args.scope_plan and args.behavior and not args.deep):
+        raise ValueError('INVALID_INPUT')
+    if (args.scope_plan is None) != (args.basis_index is None):
+        raise ValueError('INVALID_INPUT')
+    if (args.scope_plan or args.sites) and (not args.root or not args.json or args.github or args.study
+            or args.detail or args.brief or args.sites and (args.exercise or args.managed or args.scope_plan)):
+        raise ValueError('INVALID_INPUT')
+    if (args.brief or args.detail is not None) and (
+            not args.json or not args.root or args.managed or args.exercise or args.study or args.github
+            or args.detail is not None and (not args.expect or not re.fullmatch('[a-f0-9]{24}', args.detail))):
+        raise ValueError('INVALID_INPUT')
     if (args.expect is not None and not re.fullmatch('[a-f0-9]{64}', args.expect)
             or len(args.peer) > 8 or len(set(args.peer)) != len(args.peer)
             or (args.github is None) != (args.target is None)
@@ -80,11 +110,20 @@ def _subject(result, digest, args):
                   result.get('behaviorPlan'),
                   args.github, args.target, args.pr, [p['head'] for p in result['peers']], args.deep,
                   {k: stacks.digest(p) if p else None for k, p in args.tools.items()}, result.get('coverage')]
-    fingerprint = hashlib.sha256(json.dumps(parameters).encode())
+    if 'scopeStamp' in result:
+        parameters.append(result['scopeStamp'])
+    if 'isolationStamp' in result:
+        parameters.append(result['isolationStamp'])
+    parameters.extend((result.get('local'), result.get('indexStamp'), args.strict, _build()))
+    return hashlib.sha256(json.dumps(parameters, sort_keys=True).encode()).hexdigest()
+
+
+def _build():
+    fingerprint = hashlib.sha256()
     for directory in (HERE, SCRIPTS):
         for file in sorted(directory.iterdir()):
             if file.suffix in {'.py', '.cjs', '.go'} and file.is_file():
-                fingerprint.update(file.name.encode() + b'\0' + hashlib.sha256(file.read_bytes()).digest())
+                fingerprint.update((directory.name + '/' + file.name).encode() + b'\0' + hashlib.sha256(file.read_bytes()).digest())
     return fingerprint.hexdigest()
 
 
@@ -107,7 +146,8 @@ def _local(root):
         findings.append(dict(code='INDEX_UNCERTAIN', level='gap'))
     return dict(base=tip, head=digest, tree=digest, before=old, after=new, conflicts=[],
                 executables={'base': executable, 'merged': modes},
-                modeChanges=modes ^ executable, findings=findings, local=counts)
+                modeChanges=modes ^ executable, findings=findings, local=counts,
+                indexStamp=hashlib.sha256(git(root, 'ls-files', '--stage', '-v', '-z')).hexdigest())
 
 
 def _history(result, pair, args):
@@ -155,14 +195,16 @@ def _remote(args, result):
             result['findings'].append(dict(code='GITHUB_STALE', level='stale'))
 
 
-def _execution(args, pair, policy, result, bundle):
+def _execution(args, pair, policy, result, bundle, child=None):
     findings = result['findings']
     allowed = bool(args.expect) and all(
         f['level'] == 'warn' or f['code'] in {'UNSUPPORTED_SOURCE', 'DYNAMIC_ACCESS', 'SQL_DYNAMIC',
                                               'WEB_TEMPLATE_STATIC', 'WEB_COMPILER_REQUIRED',
                                               'CONTRACT_SCAN_LIMIT', 'TEST_ANALYSIS_LIMITED'}
         for f in findings)
-    if allowed and (args.managed or args.exercise):
+    if child is not None:
+        allowed = bool(args.expect) and all(isolation.permits(item, child) for item in findings)
+    elif allowed and (args.managed or args.exercise):
         unsafe = evidence.unsafe_snapshot(pair, args.managed)
         if unsafe:
             findings.append(dict(code='UNSAFE_SNAPSHOT', level='block', snapshot=unsafe))
@@ -172,7 +214,7 @@ def _execution(args, pair, policy, result, bundle):
             findings.append(dict(code='RUN_NOT_PINNED', level='gap'))
         elif allowed:
             evidence.compare(pair, policy['checks'], result)
-    behavior.assess(bundle, pair, result, args.exercise and allowed, policy.get('checks'))
+    behavior.assess(bundle, child if child is not None else pair, result, args.exercise and allowed, policy.get('checks'))
     outcomes.obligations(result, pair)
     modes = pair['executables']
     documents = all(Path(name).suffix.lower() in ('.md', '.rst', '.adoc')
@@ -187,9 +229,10 @@ def inspect(args, result):
         result['scope'] = 'github_metadata_only'
         _remote(args, result)
         return
+    directories = isolation.roots(args) if args.isolation_plan else None
     root = args.root = args.root.resolve(strict=True)
     previous = args.before.resolve(strict=True) if args.before else None
-    roots = [root, previous] if previous else [root]
+    roots = directories or ([root, previous] if previous else [root])
     policy, digest = contract.read_policy(args.policy, roots)
     args.tools = stacks.tools(args, roots)
     policy['_tools'] = args.tools
@@ -197,7 +240,7 @@ def inspect(args, result):
                   policy=digest, intent=policy.get('intent'))
     if args.worktree:
         pair = _local(root)
-        result['local'] = pair['local']
+        result.update(local=pair['local'], indexStamp=pair['indexStamp'])
     elif previous:
         pair = contract.exports(previous, root)
     else:
@@ -212,47 +255,135 @@ def inspect(args, result):
         _peer(root, result, ref, policy)
     if args.github:
         _remote(args, result)
-    bundle = behavior.read(args, roots, pair['tree'])
+    scope = None
+    if args.sites or args.scope_plan:
+        result['sites'] = scope08.inventory(pair)
+    if args.scope_plan:
+        scope = scope08.read(args, roots, pair['tree'])
+        result['scopeStamp'] = scope[2]
+
+    def retain_names(plan):
+        if not scope:
+            return
+        trusted = scope08.prepare(scope, (plan,), result['sites'])
+        ids = {key: item['id'] for key, item in scope[0].items() if key in trusted}
+        result['_behaviorIds'] = ids
+        if directories:
+            result['isolated'] = [dict(behaviorId=name, parentTree=pair['tree'], scopeTree=None,
+                                       state='unresolved', blockedBy=[]) for name in ids.values()]
+
+    bundle = behavior.read(args, roots, pair['tree'], stale_names=retain_names)
     if bundle:
         result['behaviorPlan'] = bundle[1]
+    if scope:
+        result['_behaviorIds'] = {key: item['id'] for key, item in scope[0].items()}
+        trusted = scope08.prepare(scope, bundle, result['sites'])
+        result['_targets'] = scope08.direct_targets(scope, trusted, result['sites'])
+        if trusted != scope[0].keys():
+            result['findings'].append(dict(code='BASIS_UNVERIFIED', level='gap'))
+    child = isolation.prepare(args, roots, pair, policy, result, scope, bundle) if directories else None
     result['subject'] = _subject(result, digest, args)
-    result['reviewTasks'] = advisor.agenda(result)
+    result['timingLeads'] = [p for p in result['affected']
+                             if any(advisor.timing(p, (pair[version] or {}).get(p)) for version in ('after', 'before'))]
+    result['reviewTasks'] = advisor.agenda(result, {stacks.language(p) for p in result['timingLeads']})
     if args.expect and args.expect != result['subject']:
         result['findings'].append(dict(code='SUBJECT_CHANGED', level='stale'))
     elif args.study:
         advisor.study(result)
-    _execution(args, pair, policy, result, bundle)
+
+    def linked_receipt():
+        targets = scope08.expected_targets(scope, bundle) if args.strict else None
+        return reconcile.review(args.reconcile, result['subject'], roots=roots, targets=targets)
+
+    if args.strict and scope and bundle:
+        targets = result.get('_targets', {})
+        rules = bundle[0]['rules']
+        if ({s['siteId'] for s in targets.values()} != {s['siteId'] for s in result['sites']}
+                or any(rule['id'] not in targets or targets[rule['id']]['kind'] != 'definition'
+                       or targets[rule['id']]['path'] != rule['entry'] or rule['entry'] != rule['fault']['path']
+                       for rule in rules)):
+            result['findings'].append(dict(code='SCOPE_REQUIRED', level='gap'))
+    elif args.strict:
+        result['findings'].append(dict(code='SCOPE_REQUIRED', level='gap'))
+    if args.reconcile and not any(f['level'] == 'stale' for f in result['findings']):
+        verification = linked_receipt()
+        result['reconciliation'] = verification
+        if verification['status'] == 'BLOCK':
+            result['findings'].append(dict(code='RECONCILE_VIOLATION', level='block'))
+        if not verification.get('confirmed'):
+            result['findings'].append(dict(code='CLAIMS_UNVERIFIED', level='gap'))
+    elif args.strict:
+        result['findings'].append(dict(code='CLAIMS_UNVERIFIED', level='gap'))
+
+    def inputs_fresh():
+        return (('reconciliation' not in result or linked_receipt() == result['reconciliation'])
+                and contract.read_policy(args.policy, roots)[1] == digest
+                and (not scope or scope08.read(args, roots, pair['tree'])[2] == scope[2])
+                and (not bundle or behavior.read(args, roots, pair['tree'])[1] == bundle[1])
+                and result['subject'] == _subject(result, digest, args))
+
+    def isolated_fresh():
+        return (isolation.fresh(args, roots, child, result) and contract.directory(previous)[2] == pair['base']
+                and contract.directory(root)[2] == pair['head'] and inputs_fresh())
+
+    if child and args.exercise and not isolated_fresh():
+        raise ValueError('ISOLATION_STALE')
+    _execution(args, pair, policy, result, bundle, child)
+    if scope:
+        scope08.assess(scope, trusted, result['sites'], result)
+    if child:
+        if not isolated_fresh():
+            raise ValueError('ISOLATION_STALE')
+        return
     if args.worktree:
         second = _local(root)
-        fresh = all(second[k] == pair[k] for k in ('base', 'head', 'local', 'findings'))
+        fresh = all(second[k] == pair[k] for k in ('base', 'head', 'local', 'indexStamp', 'findings'))
     elif previous:
         fresh = contract.directory(previous)[2] == pair['base'] and contract.directory(root)[2] == pair['head']
     else:
         refs = [(args.base, pair['base']), (args.head or 'HEAD', pair['head'])]
         refs.extend((ref, peer['head']) for ref, peer in zip(args.peer, result['peers'], strict=True))
         fresh = all(repository.resolve(root, ref) == pinned for ref, pinned in refs)
-    if (not fresh or contract.read_policy(args.policy, roots)[1] != digest
-            or bundle and behavior.read(args, roots, pair['tree'])[1] != bundle[1]
-            or result['subject'] != _subject(result, digest, args)):
+    if not fresh or not inputs_fresh():
         result['findings'].append(dict(code='SUBJECT_CHANGED', level='stale'))
 
 
 def main():
-    result = dict(version='0.6', authorized=False, findings=[], runs=[], changed=[], affected=[],
+    # Keep the historical wire contract separate from the actual candidate identity.
+    result = dict(version='0.8.0-rc.1', release=RELEASE, build=None, authorized=False, findings=[], runs=[], changed=[], affected=[],
                   changedCount=0, affectedCount=0, peers=[], conflicts=[], complete=False,
                   reviewTasks=[], coverage=[], impactLinks=[], obligations=[], relations=[])
     args = None
     try:
+        result['build'] = _build()
         args = options()
+        if args.strict:
+            result['version'] = result['release']
         with warnings.catch_warnings():
             warnings.simplefilter('ignore', SyntaxWarning)
             inspect(args, result)
     except (OSError, TypeError, KeyError, ValueError, RuntimeError, OverflowError) as error:
         reason = str(error) if isinstance(error, ValueError) else ''
         reason = reason if re.fullmatch('[A-Z_]{3,64}', reason) else 'INSPECTION_INCOMPLETE'
-        stale = reason in ('GITHUB_STALE', 'BEHAVIOR_STALE') or 'subject' in result
-        result['findings'].append(dict(code=reason, level='stale' if stale else 'gap'))
+        stale = reason in ('GITHUB_STALE', 'BEHAVIOR_STALE', 'STALE_SCOPE_PLAN', 'ISOLATION_STALE') or 'subject' in result
+        level = 'block' if reason == 'UNSAFE_SNAPSHOT' else 'stale' if stale else 'gap'
+        result['findings'].append(dict(code=reason, level=level))
+    result.pop('_targets', None)
+    if args and args.strict and not any(f['level'] in {'gap', 'stale', 'block'} for f in result['findings']):
+        if result.get('scopeAssessment', {}).get('overall') != 'verified':
+            result['findings'].append(dict(code='SCOPE_REQUIRED', level='gap'))
+    if args and args.strict and result.get('reconciliation', {}).get('status') == 'MATCH' and any(
+            f['code'] == 'RULE_VIOLATION' for f in result['findings']):
+        result['reconciliation'].update(confirmed=False, status='UNVERIFIED')
+        result['findings'].append(dict(code='CLAIMS_UNVERIFIED', level='gap'))
+    if 'isolated' in result:
+        isolation.finish(result)
     code = report.finish(result, args and args.locations)
+    if args and (args.brief or args.detail):
+        result = brief.summarize(result, args.detail)
+        if 'error' in result and not code:
+            result['status'] = report.STATUS[2]
+            code = 2
     print(report.render(result, code, '--json' in sys.argv[1:]))
     return code
 

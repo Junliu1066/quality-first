@@ -38,8 +38,34 @@ def detect(root: Path) -> list[str]:
     return sorted(found)
 
 
-def select(cards, stacks, topic=None) -> list[dict]:
+def select(cards, stacks, topic=None, *, local=()) -> list[dict]:
+    """Keep stack discovery exhaustive; shortlist only for an explicit subject.
+
+    Local pairs are supplied in preference order by the reviewer, not inferred
+    from matching filenames or read from the candidate repository.
+    """
     if not stacks:
         return []
-    return [card for card in cards if card['stack'] in stacks
-            and (topic is None or card['topic'] == topic)]
+    if topic is None:
+        return [card for card in cards if card['stack'] in stacks]
+    for card in local:
+        if (card.get('stack') in stacks and card.get('topic') == topic
+                and all(isinstance(card.get(k), str) and card[k].strip() for k in ('source', 'test', 'avoid'))):
+            return [card]
+    hits = []
+    seen_ids, seen_pairs = set(), set()
+    for card in cards:
+        if card['stack'] not in stacks or card['topic'] != topic:
+            continue
+        identity = card.get('id')
+        pair = card.get('source'), card.get('test')
+        if identity in seen_ids or pair in seen_pairs:
+            continue
+        if identity:
+            seen_ids.add(identity)
+        if all(pair):
+            seen_pairs.add(pair)
+        hits.append(card)
+        if len(hits) == 2:
+            break
+    return hits

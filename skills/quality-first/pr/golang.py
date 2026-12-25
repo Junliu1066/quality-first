@@ -41,7 +41,7 @@ def _native(tool, sources):
 
 
 _LEXEME = re.compile(r'''//[^\n]*|/\*.*?(?:\*/|\Z)|`[^`]*`?|"(?:\\.|[^"\\])*+"?|'(?:\\.|[^'\\])*+'?|
-                       \w+|\+\+|--|[+*/%&|^-]=|==|\S''', re.X | re.S)
+                       \w+|\+\+|--|<<=|>>=|&\^=|[+*/%&|^-]=|==|\S''', re.X | re.S)
 
 
 def _lexical(data):
@@ -63,10 +63,15 @@ def _lexical(data):
     field_start = 0
     receiver_start = None
     method_name_index = None
+    groups = []
     for i, line in enumerate(lines):
         word, name, kind = words[i:i + 3]
         if not i or lines[i-1] != line or words[i-1] in (';', '{'):
             field_start = i
+        if word == '(':
+            groups.append(i)
+        elif word == ')' and groups:
+            groups.pop()
         if word == 'package':
             out['Package'] = name
         if word == 'import':
@@ -102,7 +107,17 @@ def _lexical(data):
         if word.isidentifier() and words[i-1] != '.' and i != method_name_index:
             out['Refs'].setdefault(word, line)
         if word == '.' and i and name.isidentifier():
-            write = kind in ('=', '++', '--', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=')
+            end = i + 2
+            for opening in reversed(groups):
+                if words[end] != ')':
+                    break
+                # In *lookup(s.Key) = value the selector is a read, not the target.
+                if opening and lines[opening - 1] == lines[opening] and (
+                        words[opening - 1].isidentifier() or words[opening - 1] in (')', ']')):
+                    break
+                end += 1
+            write = words[end] in ('=', '++', '--', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=',
+                                   '<<=', '>>=', '&^=')
             start = i - 1
             while (start >= 2 and i - start < 32 and words[start-1] == '.'
                    and words[start-2].isidentifier()):
@@ -137,6 +152,10 @@ def _record(path, facts, row):
     if path.endswith('_test.go'):
         for scope, line in row['Skips'].items():
             facts.signals['TEST_SKIPPED', scope] = line
+    elif row.get('Decisions'):
+        for decision in row['Decisions']:
+            key = (posixpath.dirname(path), row['Package'], decision['Shape'])
+            facts.decisions.setdefault(key, {}).setdefault(decision['Scope'], decision['Line'])
 
 
 def _module_root(folder, modules):

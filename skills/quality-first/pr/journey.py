@@ -3,6 +3,7 @@ import json
 import re
 
 from boundary import names, require
+import causal
 from contract import identifier, relative
 from privacy import classify
 from proof_contract import ROLES, equal, fields
@@ -26,14 +27,20 @@ def _effects(items):
         identifier(effect)
 
 
-def _scenario(case):
+def _scenario(case, physical=False):
     require(isinstance(case, dict) and set(case) == {'role', 'steps'} and case['role'] in ROLES)
     steps = case['steps']
     require(isinstance(steps, list) and 1 <= len(steps) <= 48)
     signature = []
     for step in steps:
         keys = {'action', 'input', 'expect', 'effects'}
-        require(isinstance(step, dict) and keys <= step.keys() <= keys | {'fault', 'faultEffects'})
+        optional = {'fault', 'faultEffects'}
+        if physical:
+            keys.add('trace')
+            optional.add('faultTrace')
+        require(isinstance(step, dict) and keys <= step.keys() <= keys | optional)
+        if physical:
+            causal.check_step(step, case['role'])
         identifier(step['action'])
         fields(step['input'], observation=False)
         signature.append((step['action'], step['input']))
@@ -49,11 +56,14 @@ def _scenario(case):
             _effects(step['faultEffects'])
             require(case['role'] == 'target' and step['faultEffects'] != step['effects'])
     if case['role'] == 'target':
-        require(any('fault' in s or 'faultEffects' in s for s in steps))
+        if physical:
+            require(any('faultTrace' in s for s in steps))
+        else:
+            require(any('fault' in s or 'faultEffects' in s for s in steps))
     return json.dumps(signature, sort_keys=True)
 
 
-def _rule(rule):
+def _rule(rule, physical):
     keys = {'id', 'basis', 'source', 'entry', 'covers', 'fault', 'cases'}
     require(isinstance(rule, dict) and keys <= rule.keys() <= keys | {'selection'})
     if 'selection' in rule:
@@ -83,29 +93,52 @@ def _rule(rule):
     names(list(cases))
     for key in cases:
         identifier(key)
-    require(len({_scenario(c) for c in cases.values()}) == len(cases))
+    require(len({_scenario(c, physical) for c in cases.values()}) == len(cases))
     require({c['role'] for c in cases.values()} == ROLES)
+    if physical:
+        causal.controls(cases)
     return len(cases)
 
 
 def conflicts(rules):
     """Only the same entry, initial state and complete input prefix are comparable."""
     seen = {}
+    orders = {}
+    bindings = {}
+    windows = {}
     disputed = set()
     for rule in rules:
         if rule['source'] not in CONFIRMED:
             continue
-        for case in rule['cases'].values():
+        for name, case in rule['cases'].items():
             history = ()
+            owner = rule['id'], name
             for step in case['steps']:
                 history += (json.dumps([step['action'], step['input']], sort_keys=True),)
                 facts = {(ch, k): v for ch, fields in step['expect'].items() for k, v in fields.items()}
                 facts['effects', 'sequence'] = step['effects']
+                if 'trace' in step:
+                    trace = step['trace']
+                    points, edges, layout = causal.signature(trace)
+                    facts['trace', trace['probe']] = points, layout
+                    window = rule['entry'], history, trace['probe']
+                    # Only comparable windows constrain the same pair of scenarios.
+                    peers = windows.setdefault(window, [])
+                    for peer, prior in peers:
+                        aliases = bindings.setdefault((peer, owner), ({}, {}))
+                        if not causal.compatible(prior, trace, aliases):
+                            disputed.update((peer[0], owner[0]))
+                    peers.append((owner, trace))
+                    if edges:
+                        orders.setdefault(window, []).append((rule['id'], edges))
                 for key, value in facts.items():
                     group = seen.setdefault((rule['entry'], history, key), {})
                     group.setdefault(json.dumps(value), set()).add(rule['id'])
                     if len(group) > 1:
                         disputed.update(*group.values())
+    for group in orders.values():
+        if len(group) > 1 and any(owner not in disputed for owner, _ in group):
+            disputed.update(causal.cycle_owners(group))
     return disputed
 
 
@@ -141,12 +174,12 @@ def contrast_gap(rule):
 
 def validate(plan):
     require(isinstance(plan, dict) and set(plan) == {'schema', 'tree', 'observer', 'rules'})
-    require(type(plan['schema']) is int and plan['schema'] == 1)
+    require(type(plan['schema']) is int and plan['schema'] in (1, 2))
     require(re.fullmatch(r'[a-f0-9]{40}(?:[a-f0-9]{24})?', plan['tree']))
     require(re.fullmatch(r'[a-f0-9]{64}', plan['observer']))
     rules = plan['rules']
     require(isinstance(rules, list) and 1 <= len(rules) <= 16)
-    require(sum(_rule(rule) for rule in rules) <= 64)
+    require(sum(_rule(rule, plan['schema'] == 2) for rule in rules) <= 64)
     require(len({rule['id'] for rule in rules}) == len(rules))
     # The plan is private and synthetic. Never print untrusted strings from an observation.
     require(not classify(json.dumps(rules, ensure_ascii=False)))
@@ -159,10 +192,13 @@ def compare(request, record, case, entry):
     require(isinstance(events, list))
     differences = []
     exact = True
+    capture = causal.Capture()
     pairs = zip(case['steps'], request['steps'], events)
     for index, (step, sent, event) in enumerate(pairs, 1):
         try:
-            require(isinstance(event, dict) and set(event) == {'ticket', 'action', 'entry', 'observed', 'effects'})
+            required = {'ticket', 'action', 'entry', 'observed', 'effects'}
+            allowed = required | {'trace'} if 'trace' in step else required
+            require(isinstance(event, dict) and required <= event.keys() <= allowed)
             require(event['action'] == step['action'] and event['ticket'] == sent['ticket'] and event['entry'] == entry)
             observed = event['observed']
             _mapping(observed)
@@ -184,5 +220,13 @@ def compare(request, record, case, entry):
             differences.append(dict(base, channel='effects', field='sequence',
                                     expectedCount=len(step['effects']), actualCount=len(event['effects'])))
         exact &= event['effects'] == step.get('faultEffects', step['effects'])
+        if 'trace' in step:
+            try:
+                window = capture.read(step['trace'], event['trace'], sent['ticket'])
+            except (ValueError, KeyError, TypeError):
+                return differences, False, index - 1
+            delta = causal.differences(step['trace'], window)
+            differences.extend(base | d for d in delta)
+            exact &= not (causal.differences(step['faultTrace'], window) if 'faultTrace' in step else delta)
     complete = len(events) == len(case['steps'])
     return differences, exact if complete else False, len(events)

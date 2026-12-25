@@ -2,14 +2,100 @@ name: Quality First
 on: [push, pull_request, merge_group]
 permissions:
   contents: read
+# Require this workflow from a protected source in repository rules. A PR's
+# own editable workflow or a push to an arbitrary branch cannot establish trust.
+env:
+  BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
 jobs:
-  verify:
-    name: quality-first
+  inventory:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      - name: Require an independent revision
+        run: '[[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: ${{ env.BASE_SHA }}
+          path: trusted
           persist-credentials: false
-      - run: python3 -IB verify.py
-      - run: python3 -IB demo.py
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Read-only protected test comparison (including legacy bases)
+        run: |
+          if [[ -f trusted/baseline_guard.py ]]; then
+            python3 -ISB trusted/baseline_guard.py trusted candidate
+            exit 0
+          fi
+          python3 -ISB - <<'PY'
+          from pathlib import Path
+          base, candidate = Path('trusted'), Path('candidate')
+          def ids(root):
+              path = root / 'cases.txt'
+              if path.is_symlink() or not path.is_file() or path.stat().st_size > 2097152:
+                  raise SystemExit('Invalid inventory')
+              names = path.read_text().splitlines()
+              if not names or len(names) != len(set(names)) or any(not n or n != n.strip() for n in names):
+                  raise SystemExit('Invalid required case')
+              return set(names)
+          if not ids(base) <= ids(candidate):
+              raise SystemExit('Required case missing')
+          paths = list((base / 'tests').rglob('*'))
+          if not paths or (candidate / 'tests').is_symlink():
+              raise SystemExit('Invalid test tree')
+          for old in paths:
+              new = candidate / old.relative_to(base)
+              if old.is_symlink() or new.is_symlink() or old.is_dir() != new.is_dir():
+                  raise SystemExit('Invalid test path')
+              if old.is_file() and (not new.is_file() or new.stat().st_size != old.stat().st_size
+                                    or new.read_bytes() != old.read_bytes()):
+                  raise SystemExit('Protected test changed')
+          PY
+  verify:
+    name: quality-first
+    needs: inventory
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - run: test '${{ needs.inventory.result }}' = success
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ vars.QF_TRUSTED_VERIFIER_SHA || env.BASE_SHA }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Execute offline in a disposable runner with no inherited credentials
+        timeout-minutes: 20
+        env:
+          TRUSTED_PIN: ${{ vars.QF_TRUSTED_VERIFIER_SHA || env.BASE_SHA }}
+        run: |
+          node --version | grep -E '^v24\.'
+          go version
+          mkdir -p "$RUNNER_TEMP/test-home"
+          # On first adoption an old base has no lifecycle guard. Supply a separately
+          # reviewed full commit via a protected repository variable, or stop.
+          [[ "$TRUSTED_PIN" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git -C trusted rev-parse HEAD)" = "$TRUSTED_PIN"
+          test -f trusted/baseline_guard.py
+          test -f trusted/skills/quality-first/scripts/lifecycle_guard.py
+          sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups --no-new-privs \
+            env -i HOME="$RUNNER_TEMP/test-home" PATH="$PATH" LANG=C.UTF-8 GOTOOLCHAIN=local GOPROXY=off \
+            bash -euo pipefail <<'OFFLINE'
+          cd candidate
+          python3 -IB ../trusted/verify.py --candidate .
+          python3 -IB tests/test_stack_go.py "$(command -v go)"
+          python3 -IB tests/test_fix_owner.py "$(command -v go)"
+          python3 -IB tests/test_081_signals.py "$(command -v go)"
+          python3 -IB system_demo.py
+          python3 -IB schedule_demo.py
+          python3 -IB paired.py --demo
+          python3 -IB demo.py
+          OFFLINE

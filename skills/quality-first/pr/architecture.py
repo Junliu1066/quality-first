@@ -2,7 +2,7 @@
 from collections import Counter, defaultdict, deque
 from fnmatch import fnmatchcase
 
-from symbols import Facts, extract
+from symbols import Facts, Threshold, extract
 
 
 def _issue(code, path, line, related=(), level='warn'):
@@ -61,6 +61,9 @@ def _impact(changed, old, new, connections):
                 seen.add(path)
         affected.update(seen)
     return affected, witnesses
+
+
+impact_paths = _impact
 
 
 def _components(snapshot, reverse):
@@ -130,9 +133,81 @@ def _dependencies(snapshot, modules, forbid, added):
                          'block' if certain else 'gap')
 
 
+def _decision_index(snapshot):
+    groups = defaultdict(dict)
+    thresholds = {}
+    for path, facts in snapshot.items():
+        for key, owners in facts.decisions.items():
+            for owner, line in owners.items():
+                site = path, owner
+                groups[key][site] = line
+                if isinstance(key, Threshold):
+                    # Multiple thresholds in a function have no unique counterpart.
+                    slot = site, key.shape
+                    thresholds[slot] = None if slot in thresholds else key
+    return groups, thresholds
+
+
+def _go_decisions(added, sites):
+    # Retain one warning per file, respecting package and receiver boundaries.
+    if len(sites) < 2:
+        return
+    paths = sorted({p for p, _ in sites})
+    first = {}
+    for site in added:
+        path, _ = site
+        first[path] = min(first.get(path, sites[site]), sites[site])
+    for path, line in first.items():
+        yield _issue('DUPLICATE_DECISION', path, line, [p for p in paths[:11] if p != path][:10])
+
+
+def _decision_hint(code, site, line, peers):
+    related = sorted(peers.keys() - {site})[:10]
+    row = _issue(code, site[0], line, [p for p, _ in related])
+    row['relatedLines'] = [peers[s] for s in related]
+    return row
+
+
+def _decision_changes(old, new, changed):
+    """Compare decision owners, not absolute lines. Never infer business identity."""
+    before, old_keys = _decision_index(old)
+    after, new_keys = _decision_index(new)
+    # Look up surviving lines in the new snapshot once per old threshold, even
+    # when several entries in the group move to different new values.
+    survivors = {}
+    for key, sites in after.items():
+        previous = before.get(key, {})
+        added = sorted(site for site in sites.keys() - previous.keys() if site[0] in changed)
+        if not added:
+            continue
+        if added[0][0].endswith('.go'):
+            yield from _go_decisions(added, sites)
+            continue
+        # An unrelated duplicate must not hide a split in a previous group.
+        origins = {}
+        for site in added:
+            slot = (site, key.shape) if isinstance(key, Threshold) else None
+            prior = old_keys.get(slot) if new_keys.get(slot) == key else None
+            origins.setdefault(prior, site)
+        duplicate = None
+        for prior, site in origins.items():
+            if prior is not None:
+                if prior not in survivors:
+                    retained = before[prior].keys() & after.get(prior, {}).keys()
+                    survivors[prior] = {s: after[prior][s] for s in sorted(retained)[:10]}
+                if survivors[prior]:
+                    yield _decision_hint('DECISION_DIVERGENCE', site, sites[site], survivors[prior])
+                    continue
+                if sites.keys() <= before[prior].keys():
+                    continue  # The same group moved together.
+            if duplicate is None and len(sites) > 1:
+                duplicate = site
+        if duplicate is not None:
+            yield _decision_hint('DUPLICATE_DECISION', duplicate, sites[duplicate], sites)
+
+
 def _changes(old, new, modules, owners, affected, changed):
     writers = _index(new, 'writes')
-    decisions = _index(new, 'decisions')
     for path in sorted(affected):
         prior = old.get(path, Facts())
         facts = new.get(path, Facts())
@@ -164,9 +239,6 @@ def _changes(old, new, modules, owners, affected, changed):
                     yield _issue('POSSIBLE_UNAUTHORIZED_WRITE', path, line, level='gap')
             if receiver and current.keys() - previous.keys() and (len(writers[key]) > 1 or len(current) > 1):
                 yield _issue('MULTIPLE_WRITERS', path, line, sorted(writers[key] - {path})[:10])
-        for key, line in facts.decisions.items():
-            if key not in prior.decisions and len(decisions[key]) > 1:
-                yield _issue('DUPLICATE_DECISION', path, line, sorted(decisions[key] - {path})[:10])
         for key, line in facts.mixed.items():
             if key not in prior.mixed:
                 yield _issue('MIXED_RESPONSIBILITY', path, line)
@@ -185,6 +257,7 @@ def analyze(before, after, changed, policy, connections=(None, None), *, indexes
     current = {(p, dep) for p, f in new.items() for dep in f.imports}
     added = current - previous
     findings = list(_changes(old, new, modules, policy.get('writers', {}), affected, changed))
+    findings.extend(_decision_changes(old, new, changed))
     findings.extend(_dependencies(new, modules, policy.get('forbid', ()), added))
     writers = defaultdict(set)
     for p, facts in new.items():

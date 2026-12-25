@@ -1,0 +1,27 @@
+{
+  "codes": {
+    "DECISION_DIVERGENCE": "architecture",
+    "UNAUTHORIZED_WRITE": "architecture",
+    "FORBIDDEN_DEPENDENCY": "architecture",
+    "DEPENDENCY_CYCLE": "architecture",
+    "MULTIPLE_WRITERS": "architecture",
+    "MIXED_RESPONSIBILITY": "architecture",
+    "DUPLICATE_DECISION": "architecture",
+    "POSSIBLE_FORBIDDEN_DEPENDENCY": "architecture",
+    "POSSIBLE_UNAUTHORIZED_WRITE": "architecture",
+    "PROJECT_BLIND_SPOT": "challenge",
+    "ASSERTION_REMOVED": "challenge",
+    "TEST_EARLY_RETURN": "challenge",
+    "TEST_BEHAVIOR_CHANGED": "challenge",
+    "INTEGRATION_REGRESSION": "pr",
+    "BASE_INTERACTION": "pr",
+    "MERGE_CONFLICT": "pr",
+    "PEER_CONFLICT": "pr",
+    "GO_TOOL_GAP": "native",
+    "WEB_NATIVE_UNAVAILABLE": "native",
+    "UNSUPPORTED_SOURCE": "native",
+    "REFERENCE_UNVERIFIED": "learning"
+  },
+  "domains": {"privacy": "privacy", "behavior": "behavior", "project-tests": "native"},
+  "stacks": {"python": "stacks", "go": "stacks", "sql": "stacks", "joint": "surfaces", "configuration": "engineering", "default": "stacks"}
+}

@@ -5,14 +5,19 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import selectors
 import shutil
+import signal
 import subprocess
 import sys
+import tempfile
+import time
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from boundary import require
 from native_results import go_cases, node_cases, python_cases
+import node_reach
 
 SCRIPTS = Path(__file__).resolve().parent
 REPORTER = r"""export default async function* (events) {
@@ -63,7 +68,62 @@ def original(raw):
     return {'base64': base64.b64encode(raw).decode(), 'sha256': hashlib.sha256(raw).hexdigest()}
 
 
+def bounded_run(command, *, cwd, env, timeout=120, max_bytes=8 * 1024 * 1024, input=None):
+    """Bound both streams and clean up the POSIX group, not an isolation boundary."""
+    require(os.name == 'posix' and 0 < timeout <= 120 and 0 < max_bytes <= 8 * 1024 * 1024)
+    deadline = time.monotonic() + timeout
+    stdout, stderr = bytearray(), bytearray()
+    request = memoryview(input) if input else None
+    stdin = subprocess.PIPE if request else subprocess.DEVNULL
+    with selectors.DefaultSelector() as pipes, subprocess.Popen(
+            command, cwd=cwd, env=env, stdin=stdin, start_new_session=True,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+        try:
+            if request:
+                os.set_blocking(proc.stdin.fileno(), False)
+                pipes.register(proc.stdin, selectors.EVENT_WRITE)
+            pipes.register(proc.stdout, selectors.EVENT_READ, stdout)
+            pipes.register(proc.stderr, selectors.EVENT_READ, stderr)
+            while pipes.get_map():
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(command, timeout)
+                for key, _ in pipes.select(remaining):
+                    if key.fileobj is proc.stdin:
+                        try:
+                            request = request[os.write(key.fd, request[:65536]):]
+                        except BlockingIOError:
+                            continue
+                        if not request:
+                            pipes.unregister(key.fd)
+                            proc.stdin.close()
+                        continue
+                    data = os.read(key.fd, min(65536, max_bytes + 1))
+                    if not data:
+                        pipes.unregister(key.fd)
+                        continue
+                    max_bytes -= len(data)
+                    require(max_bytes >= 0)
+                    key.data.extend(data)
+            code = proc.wait(timeout=deadline - time.monotonic())
+        finally:
+            # Descendants may retain a pipe even after the leader exited.
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+    return subprocess.CompletedProcess(command, code, bytes(stdout), bytes(stderr))
+
+
 def collect(args, report, *, execution=None):
+    if args.runner == 'node' and execution is not None:
+        execution.update(state='unavailable', cases={})
+        with tempfile.TemporaryDirectory(prefix='qf-node-') as directory:
+            return _inventory(args, report, execution, Path(directory).resolve())
+    return _inventory(args, report, execution, None)
+
+
+def _inventory(args, report, execution, coverage):
     required = args.require
     require(args.managed and required and len(required) == len(set(required)))
     require(all(name and name.strip() == name for name in required))
@@ -72,12 +132,15 @@ def collect(args, report, *, execution=None):
     command, env = invocation(args.runner, root)
     if execution is not None and args.runner == 'python':
         command.append('--execution')
-    proc = subprocess.run(command, cwd=root, env=env, stdin=subprocess.DEVNULL,
-                          capture_output=True, timeout=120, check=False)
+    if coverage is not None:
+        require(not coverage.is_relative_to(root))
+        env['NODE_V8_COVERAGE'] = str(coverage)
+    proc = bounded_run(command, cwd=root, env=env)
     report.update(exitCode=proc.returncode, stdout=original(proc.stdout), stderr=original(proc.stderr))
     report['after'] = snapshot(root)
     if args.runner == 'node':
-        cases = node_cases(proc.stdout, root)
+        test_files = set()
+        cases = node_cases(proc.stdout, root, test_files=test_files)
     elif args.runner == 'go':
         cases = go_cases(proc.stdout)
     else:
@@ -85,7 +148,16 @@ def collect(args, report, *, execution=None):
     report.update(cases=cases, missing=sorted(set(required) - cases.keys()),
                   extra=sorted(cases.keys() - set(required)))
     require(report['before'] == report['after'])
-    if 'fail' in cases.values():
+    failed = 'fail' in cases.values()
+    if (coverage is not None and not report['missing'] and not report['extra']
+            and proc.returncode == int(failed) and set(cases.values()) <= {'pass', 'fail'}):
+        try:
+            execution.update(node_reach.observe(coverage, root, test_files))
+        except (ValueError, TypeError, KeyError, OSError, RecursionError):
+            # Incomplete coverage cannot erase a confirmed test failure.
+            if not failed:
+                raise ValueError('incomplete Node coverage') from None
+    if failed:
         return 'BLOCK'
     require(proc.returncode == 0 and not report['missing'] and not report['extra'])
     require(all(status == 'pass' for status in cases.values()))

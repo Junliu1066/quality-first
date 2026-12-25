@@ -1,0 +1,17 @@
+{
+  "guava": {"tags":["guava"],"licensePath":"LICENSE","terms":["限流","限速","令牌桶","速率","rate limit","rate limiter","throttle","permit"],"ask":"迟到的请求是在排队、占用并发位，还是已经消耗了下一次令牌？"},
+  "react": {"tags":["react","web"],"licensePath":"LICENSE","terms":["列表重排","列表排序","列表项","列表状态","输入框串","稳定键","react key","list key","reorder","keyed list"],"ask":"筛选或插入一行后，局部编辑状态还属于原来的对象吗？"},
+  "vscode": {"tags":["vscode","desktop"],"licensePath":"LICENSE.txt","terms":["取消","插件卸载","重复取消","取消令牌","监听释放","dispose","cancellation","cancel","extension host"],"ask":"调用方取消自己的请求时，谁拥有监听和清理权限，其他调用者会被误伤吗？"},
+  "core": {"tags":["typescript","web"],"licensePath":"LICENSE","terms":["计算属性","派生状态","响应式","依赖追踪","重复计算","computed","reactivity","derived state"],"ask":"同一个值是独立事实还是上游状态的投影？变更后哪次读取负责刷新？"},
+  "pinia": {"tags":["pinia","typescript","web"],"licensePath":"LICENSE","terms":["状态管理","局部更新","嵌套状态","局部补丁","合并状态","pinia","store patch","nested state"],"ask":"局部更新会覆盖未编辑的兄弟字段吗？数组是整组替换还是按元素合并？"},
+  "node": {"tags":["node"],"licensePath":"LICENSE","terms":["管道","流取消","背压","流式传输","流错误","pipeline","abortsignal","backpressure","stream cancellation"],"ask":"下游失败后上游是否仍在写？后到的取消信号会淹没第一次失败吗？"},
+  "eslint": {"tags":["eslint","web"],"licensePath":"LICENSE","terms":["不可达","死代码","提前返回","控制流","断言失效","unreachable","dead code","control flow"],"ask":"声明还在，但分支提前返回时断言是否会真正执行？"},
+  "cpython": {"tags":["cpython"],"licensePath":"LICENSE","terms":["队列","消费者","后台任务","优雅停机","优雅退出","停止接单","shutdown","queue","drain"],"ask":"停机后已接收的任务和仍在等待的读者，会分别收到什么结果？"},
+  "django": {"tags":["django","sql"],"licensePath":"LICENSE","terms":["数据库事务","嵌套事务","事务","保存点","回滚","提交后","原子写","transaction","savepoint","atomic","rollback"],"ask":"内层步骤失败被捕获时，外层哪些写入仍可能提交？已发送的消息能撤回吗？"},
+  "fastapi": {"tags":["fastapi"],"licensePath":"LICENSE","terms":["依赖缓存","请求级缓存","请求缓存","依赖注入","依赖复用","dependency cache","dependency injection","request scope"],"ask":"本次请求的依赖结果能否复用？换租户、权限或请求后缓存键还成立吗？"},
+  "requests": {"tags":["requests","http"],"licensePath":"LICENSE","terms":["重定向","跨域跳转","跨主机","凭证泄露","redirect","cross-host","authorization header"],"ask":"地址跳转时主机、端口和协议变了，原身份信息还应随请求转发吗？"},
+  "go": {"tags":["csv"],"licensePath":"LICENSE","terms":["导出","写文件","缓冲区","刷盘","延迟写入","csv","flush","export","buffered write"],"ask":"写入缓冲区成功与接收端真正保存成功，分别由哪一步证明？"},
+  "kubernetes": {"tags":["kubernetes"],"licensePath":"LICENSE","terms":["队列去重","任务去重","工作队列","合并刷新","重复入队","重复触发","对账循环","workqueue","queue","coalesce","reconcile"],"ask":"处理期间同一对象再次变化，结束后是丢失更新、重复处理，还是恰好补一次？"},
+  "zap": {"tags":["zap"],"licensePath":"LICENSE","terms":["日志","多路写入","扇出","多目标","部分成功","logging","fan-out","multiwriter","tee"],"ask":"多个接收端部分成功时，谁保留各自失败，重试会重复写到哪里？"},
+  "archunit": {"tags":["archunit"],"licensePath":"LICENSE","terms":["架构","解耦","分层","循环依赖","跨层","依赖方向","拆分模块","重构","architecture","dependency cycle","decouple","layering"],"ask":"这次重构消掉了一条旧依赖，是否又从别处绕回同一层？比较边而不只看总数。"}
+}

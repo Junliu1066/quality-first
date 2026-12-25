@@ -2,7 +2,11 @@
 import hashlib
 import subprocess
 
-from benchmark import catalog
+from benchmark import catalog as catalog
+import ast
+import frontend
+from navigation import guide_for as guide_for, index
+from stacks import language
 
 
 # Only these exact, immutable source/test pairs are reachable over the network.
@@ -22,18 +26,8 @@ PAIRS = {
 }
 TOPICS = {'go': 'go-json', 'python': 'python-ast', 'typescript': 'ts-parser',
           'javascript': 'ts-parser', 'vue': 'ts-parser', 'sql': 'sqlite-alter'}
-PROBES = {
-    'html': '核实页面实际加载的资源，验证可见文本、键盘操作和异常状态。',
-    'css': '在实际页面核对不同尺寸、对比度、层叠顺序和相邻组件。',
-    'go': '核实包边界、错误与取消传播；序列化零值时比较实际键集和类型。',
-    'python': '从真实导入入口调用旧签名；复测异常、重复调用与共享状态。',
-    'javascript': '核对运行时输入、合法零值与迟到请求，实际观察界面。',
-    'typescript': '执行项目类型检查，再用缺字段、空值和零验证运行时边界。',
-    'vue': '检查属性、派生状态及模板绑定；切换后重开页面核对显示和写入。',
-    'sql': '同方言含旧数据的副本上验证升级、失败回滚和退版逐行读回。',
-    'configuration': '确认生效范围、默认值与回退，分别验证开启和关闭路径。',
-    'joint': '同一份输入贯穿所有读写端，核对旧消费者、相邻正常和拒绝路径。',
-}
+# Evidence requirements never depend on which reading pointers are installed.
+LOCAL_STACKS = {'html', 'css', 'go', 'python', 'javascript', 'typescript', 'vue', 'sql', 'configuration', 'joint'}
 
 
 def _reference(identity):
@@ -42,7 +36,23 @@ def _reference(identity):
     return dict(id=identity, source=f'{base}{source[0]}#L{source[1]}', test=f'{base}{test[0]}#L{test[1]}')
 
 
-def agenda(result):
+def timing(path, data):
+    """A scheduling lead, not a claim about reachability or a race."""
+    if not data or len(data) > 256 * 1024:
+        return False
+    try:
+        if path.endswith('.py'):
+            return any(isinstance(n, (ast.Await, ast.AsyncFor, ast.AsyncWith))
+                       for n in ast.walk(ast.parse(data.decode('utf-8-sig'))))
+        if language(path) in {'javascript', 'typescript'}:
+            tokens, _ = frontend._tokens(data.decode('utf-8-sig'), 1)
+            return bool({'await', 'Promise', 'Worker', 'setTimeout', 'setInterval'} & set(tokens))
+    except (SyntaxError, UnicodeError, RecursionError, OverflowError):
+        return False
+    return False
+
+
+def agenda(result, timing_stacks=()):
     codes = {f['code'] for f in result['findings']}
     names = {r['stack'] for r in result.get('coverage', [])}
     if any(code.startswith('SQL_') for code in codes):
@@ -50,16 +60,27 @@ def agenda(result):
     stacks = sorted(names)
     if not stacks:
         return []
-    cards = catalog()
+    similar = {language(f['path']) for f in result['findings']
+               if f['code'] == 'DUPLICATE_DECISION' and f.get('path')}
+    relevant = set()
+    if 'GO_JSON_OMIT' in codes:
+        relevant.add('go')
+    if 'SQL_DESTRUCTIVE' in codes:
+        relevant.add('sql')
     if len(set(stacks) - {'configuration'}) > 1:
         stacks.insert(0, 'joint')
+    guides = index()
     tasks = []
     for stack in stacks:
-        references = [_reference(TOPICS[stack])] if stack in TOPICS else []
-        # Thematic leads are optional. Do not treat a shared language as a recommendation.
-        choices = [{'id': c['id'], 'topic': c['topic']} for c in cards if c['stack'] == stack]
+        references = [_reference(TOPICS[stack])] if stack in relevant else []
         requires = ['contract', 'counterexample', 'neighbor', 'rejection', 'native']
-        if stack not in PROBES:
+        if stack in timing_stacks or stack == 'joint' and timing_stacks:
+            requires.extend(['object-trace', 'shared-and-separate', 'reverse-completion', 'late-failure'])
+        if result.get('runtimeLinks') and stack in {'javascript', 'typescript', 'joint'}:
+            requires.extend(['minimal-package', 'optional-dependency-failure'])
+        if codes & {'ASSERTION_REMOVED', 'TEST_EARLY_RETURN'} and stack in {'javascript', 'typescript'}:
+            requires.append('historical-fault-replay')
+        if stack not in LOCAL_STACKS:
             requires.append('upstream')
         if stack == 'joint':
             requires.extend(['old-consumer', 'independent-readback'])
@@ -72,9 +93,16 @@ def agenda(result):
             requires.extend(['zero', 'null', 'missing', 'wire-type'])
         if 'PY_SIGNATURE' in triggers:
             requires.append('previous-call-shape')
-        probe = PROBES.get(stack, '辨认实际工具链，核对官方实现和回归测试；用原生工具及相邻反例补证。')
+        guide = guides.get(('stacks', stack)) or guides.get(('stacks', 'default'))
+        probe = '可查项目约定、实际调用者和同类测试。'
+        if stack in similar and stack in {'go', 'python'}:
+            reason = '同包条件项和运算符分别匹配（忽略顺序）' if stack == 'go' else '不同入口的条件结构相似'
+            probe = f'{reason}不代表业务规则相同。'
+            guide = guides.get(('codes', 'DUPLICATE_DECISION'), guide)
+        if guide:
+            probe += f' 可参考 {guide}'
         tasks.append(dict(stack=stack, subject=result['subject'], state='pending', requires=requires,
-                          probe=probe, references=references, topics=choices, triggers=triggers))
+                          probe=probe, references=references, topics=[], triggers=triggers))
     return tasks
 
 
@@ -104,6 +132,9 @@ def _read(repo, revision, name):
 
 def study(result):
     identifiers = {r['id'] for task in result['reviewTasks'] for r in task['references']}
+    # Explicit study can still verify the stack tooling when no topical pair was selected.
+    if not identifiers:
+        identifiers = {TOPICS[t['stack']] for t in result['reviewTasks'] if t['stack'] in TOPICS}
     rows = [dict(id=key, status=verify_pair(PAIRS[key], _read)) for key in sorted(identifiers)]
     result['study'] = rows
     if not rows or any(row['status'] != 'matched' for row in rows):

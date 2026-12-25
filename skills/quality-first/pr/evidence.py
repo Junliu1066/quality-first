@@ -6,24 +6,23 @@ from types import SimpleNamespace
 
 from contract import relative
 from native_run import collect
-from outbound_files import private_path
-from privacy import classify
+from outbound_files import path_rules
 import source_privacy
 
 
 def unsafe(path, data):
     # Static findings cover changes; execution materializes the entire snapshot,
     # including old, unchanged, and head-only files. Never trust cached bytecode.
-    if private_path(path) or classify(path) or path.casefold().endswith(('.pyc', '.pyo')) or b'\0' in data:
+    if path_rules(path) or path.casefold().endswith(('.pyc', '.pyo')) or b'\0' in data:
         return True
     try:
-        return any(f['level'] == 'block' for f in source_privacy.analyze(path, None, data))
+        return any(f['level'] == 'block' for f in source_privacy.analyze_execution(path, None, data))
     except (UnicodeError, RecursionError, OverflowError):
         return True
 
 
-def unsafe_snapshot(pair, managed):
-    phases = ('before', 'headFiles', 'after') if managed else ('after',)
+def unsafe_snapshot(pair, managed, *, both=False):
+    phases = ('before', 'headFiles', 'after') if managed else ('before', 'after') if both else ('after',)
     checked = set()
     for phase in phases:
         for path, data in pair[phase].items():
@@ -38,6 +37,9 @@ def measure(phase, files, executable, spec):
     record, execution = {}, dict(state='unavailable', cases={})
     result['execution'] = dict(state='unavailable', cases={})
     try:
+        # A challenge can supply a new variant after the initial snapshot check.
+        if any(path_rules(name) for name in files):
+            raise ValueError('UNSAFE_SNAPSHOT')
         with tempfile.TemporaryDirectory(prefix='qf-check-') as folder:
             root = Path(folder).resolve()
             for name, data in files.items():

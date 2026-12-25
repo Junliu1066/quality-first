@@ -8,7 +8,6 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from benchmark_delta import delta  # noqa: E402
-from benchmark_match import detect, select  # noqa: E402
 from benchmark_rules import AXES as AXES, blank_axes, build_index, compare, validate  # noqa: E402
 from boundary import load, require  # noqa: E402
 
@@ -21,6 +20,21 @@ def catalog(path=CATALOG):
     data, digest = load(path)
     require(digest == PINNED)
     return data['cards']
+
+
+def _local_cards(args):
+    if args.local is None:
+        require(args.local_sha256 is None)
+        return []
+    path = args.local
+    require(args.topic and args.topic.strip() and path.is_file() and not path.is_symlink())
+    if args.project:
+        require(not path.resolve(strict=True).is_relative_to(args.project.resolve(strict=True)))
+    cards, digest = load(path)
+    require(args.local_sha256 is None or digest == args.local_sha256)
+    require(isinstance(cards, list) and all(isinstance(c, dict) for c in cards))
+    fields = ('id', 'stack', 'topic', 'source', 'test', 'avoid')
+    return [{k: card[k] for k in fields if isinstance(card.get(k), str)} for card in cards]
 
 
 def template(card, args):
@@ -41,6 +55,8 @@ def main():
     source.add_argument('--project', type=Path)
     source.add_argument('--stack', action='append')
     match.add_argument('--topic')
+    match.add_argument('--local', type=Path, help='trusted JSON list outside the project; requires --topic')
+    match.add_argument('--local-sha256', help='expected SHA-256 of the trusted list')
     for name in ('template', 'index', 'compare'):
         cmd = commands.add_parser(name)
         cmd.add_argument('id')
@@ -62,8 +78,10 @@ def main():
         report.update(policyHash=digest, base=args.base, head=args.head)
         return code, report
     if args.action == 'match':
+        from benchmark_match import detect, select
+
         stacks = detect(args.project) if args.project else args.stack
-        hits = select(cards, stacks, args.topic)
+        hits = select(cards, stacks, args.topic, local=_local_cards(args))
         return (0 if hits else 2), dict(advisory=True, stacks=stacks, references=hits,
                                         status='CANDIDATES' if hits else 'NO_REFERENCE')
     card = next((c for c in cards if c['id'] == args.id), None)

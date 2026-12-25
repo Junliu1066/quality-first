@@ -1,0 +1,167 @@
+[
+  {
+    "repo":"android/nowinandroid","ref":"2982e63cb691ad49cd009aab43dc206fee6699c2","license":"Apache-2.0","licensePath":"LICENSE","stacks":["android","kotlin","compose"],
+    "points":[
+      {"topic":"deep-link-consumption","terms":["深链","深度链接","通知跳转","重复打开","进程重建","deeplink","savedstatehandle"],"path":"feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModel.kt#L134","test":"feature/foryou/impl/src/test/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModelTest.kt#L436","ask":"点开通知后，迟到的旧页面回调会不会清掉新链接的待打开目标？","probe":"先后送达甲乙链接，延迟甲的打开回调；检查乙仍待处理，打开乙后重建页面不再跳转，并分别核对已读记录。","avoid":"清空待跳转标识不等于埋点或远端已读写入只发生一次。"},
+      {"topic":"onboarding-readiness","terms":["冷启动","空状态","新手引导","加载中","首次启动","stateflow","onboarding"],"path":"feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModel.kt#L99","test":"feature/foryou/impl/src/test/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModelTest.kt#L128","ask":"没有关注内容和主题列表尚未返回，是否被合成了同一个空页面？","probe":"订阅页面状态，先发空关注集合，延迟主题流；核对内容可为空而引导仍在加载，补发主题后再检查引导选项。","avoid":"示例的订阅保活时间不是产品启动时限。"},
+      {"topic":"follow-feed-projection","terms":["取消关注","订阅切换","信息流","主题选择","followed topics","viewmodel","取消订阅"],"path":"feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModel.kt#L116","test":"feature/foryou/impl/src/test/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModelTest.kt#L336","ask":"快速关注再取消后，选中标记和依赖该主题的内容是否一起更新？","probe":"令文章分别只属甲及同时属甲乙，保留乙并勾选再取消甲；核对关注集合、两处选中态和共享文章仍在。","avoid":"多标签交集还是并集由产品定义，不能一律移除含甲的内容。"},
+      {"topic":"bookmark-write","terms":["收藏文章","取消收藏","书签","收藏夹","bookmark","收藏状态"],"path":"feature/foryou/impl/src/main/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModel.kt#L122","test":"feature/foryou/impl/src/test/kotlin/com/google/samples/apps/nowinandroid/feature/foryou/impl/ForYouViewModelTest.kt#L485","ask":"收藏按钮传递目标状态还是翻转命令，重复送达会不会撤销收藏？","probe":"预置乙已收藏，给甲连送两次收藏再撤销一次；从仓储和收藏页分别读回，乙全程不变。","avoid":"内存仓储的即时可见性不能证明离线写入已同步。"}
+    ]
+  },
+  {
+    "repo":"android/compose-samples","ref":"HEAD","license":"Apache-2.0","licensePath":"LICENSE","stacks":["android","kotlin","compose"],
+    "points":[
+      {"topic":"compose-refresh-content","terms":["下拉刷新","刷新失败","保留旧数据","空白页","ui state","refresh","重组"],"path":"JetNews/app/src/main/java/com/example/jetnews/ui/home/HomeViewModel.kt#L131","test":"","ask":"列表首载失败和已有内容刷新失败，是否错误地共用清空数据的分支？","probe":"分别从无内容和已有收藏列表触发失败，检查加载结束、错误提示及后者旧内容；随后成功刷新应换成新列表。","avoid":"已失去访问权限的旧内容不能照常保留。"},
+      {"topic":"snackbar-consumption","terms":["错误提示","重复弹出","消息队列","重组","snackbar","errorShown"],"path":"JetNews/app/src/main/java/com/example/jetnews/ui/home/HomeViewModel.kt#L165","test":"","ask":"Compose 重组或提示关闭回调重复到达时，是否误删下一条同文错误？","probe":"连续产生两条同文不同标识的失败提示，重复确认第一条并旋转屏幕；第二条仍能展示，第一条不再出现。","avoid":"按标识消费提示不保证进程被杀后仍能续播。"},
+      {"topic":"cart-decrement","terms":["购物车数量","减到零","移除商品","数量步进器","订单行","decrement","cart"],"path":"Jetsnack/app/src/main/java/com/example/jetsnack/ui/home/cart/CartViewModel.kt#L52","test":"","ask":"数量从一减到零与普通减一是否分流，失败时会否误删商品？","probe":"用两行不同商品分别从二和一减量，另注入失败；检查目标行数量、移除结果、邻行与错误提示。","avoid":"样例在页面持有购物车且模拟失败，不是跨页面库存或订单事实源。"}
+    ]
+  },
+  {
+    "repo":"pointfreeco/swift-composable-architecture","ref":"HEAD","license":"MIT","licensePath":"LICENSE","stacks":["swift","swiftui","ios"],
+    "points":[
+      {"topic":"filtered-list-delete","terms":["侧滑删除","筛选列表","批量删除","列表索引","onDelete","IndexSet","identifiedarray"],"path":"Examples/Todos/Todos/Todos.swift#L60","test":"","ask":"在筛选后的 SwiftUI 列表多选删除时，第二个索引还指向原来的条目吗？","probe":"交错放置隐藏行和可见行，删除两条不相邻可见行；取消筛选，按原始标识检查余下集合与顺序。","avoid":"筛选前后索引不通用；异步删除还需处理期间列表变动。"},
+      {"topic":"filtered-list-move","terms":["拖动排序","列表重排","拖到末尾","筛选后排序","onMove","movefromoffsets"],"path":"Examples/Todos/Todos/Todos.swift#L67","test":"","ask":"过滤视图里拖动一行到末尾时，源位置与插入位置是否都映射回完整列表？","probe":"在仅显示已完成项时分别拖到第一项之前和最后一项之后，恢复全部视图核对可见项相对顺序及隐藏项是否丢失。","avoid":"按完成状态分组的规则并不适合任意手工排名。"},
+      {"topic":"completion-debounce","terms":["勾选完成","防抖排序","延迟排序","取消副作用","debounce","cancelinflight","reducer"],"path":"Examples/Todos/Todos/Todos.swift#L92","test":"","ask":"刚勾选完成又撤销，旧定时排序是否仍会抢在用户操作中移动行？","probe":"控制时钟，在首次延迟到期前撤销并勾选另一个项目；记录实际排序动作次数，检查最终顺序对应最新状态。","avoid":"可合并的整表排序不能照搬为按行保存的共享取消键。"}
+    ]
+  },
+  {
+    "repo":"onevcat/Kingfisher","ref":"8.0.0","license":"MIT","licensePath":"LICENSE","stacks":["swift","ios","kingfisher"],
+    "points":[
+      {"topic":"image-cache-only","terms":["离线图片","只读缓存","图片加载","禁止联网","onlyfromcache","image cache"],"path":"Sources/General/KingfisherManager.swift#L407","test":"","ask":"只允许缓存读取时，图片未命中会不会悄悄回退到下载？","probe":"用计数下载器分别读取命中、未命中的离线图片，再允许联网读取缺图；前两次网络计数为零，最后一次应有请求。","avoid":"强制刷新与只查缓存冲突时应另定优先级。"},
+      {"topic":"image-variant-eviction","terms":["图片缓存清理","头像更新","缩略图","磁盘缓存","内存缓存","processorIdentifier","removeimage"],"path":"Sources/Cache/ImageCache.swift#L520","test":"","ask":"删除某个头像尺寸时，缓存键是否包含处理器标识，并覆盖预期的内存和磁盘层？","probe":"同源保存原图和两种缩略图，等待删除一种的完成回调，再清内存重读磁盘，核对目标缺失且其余尺寸仍可用。","avoid":"登出清除私有图片时只删一个尺寸不够。"},
+      {"topic":"image-fallback-chain","terms":["图片重试","备用图源","图片回退","加载失败","retrystrategy","alternativesources"],"path":"Sources/General/KingfisherManager.swift#L358","test":"","ask":"单源重试和备用图源切换叠加后，会不会反复请求同一坏地址？","probe":"让主源持续失败、备用源成功，再让全部失败；比较请求顺序、每源次数上限以及最终回调次数。","avoid":"私有图片不得自动切换到不同信任域的公共图源。"}
+    ]
+  },
+  {
+    "repo":"flutter/flutter","ref":"3.29.0","license":"BSD-3-Clause","licensePath":"LICENSE","stacks":["dart","flutter","android","ios"],
+    "points":[
+      {"topic":"restoration-defaults","terms":["状态恢复","进程被杀","表单恢复","草稿恢复","restorationid","restorableproperty","restorationmixin"],"path":"packages/flutter/lib/src/widgets/restoration.dart#L772","test":"","ask":"恢复表单时，保存过的空值与从未保存的字段会不会都变成默认值？","probe":"把可空字段主动清空，另一字段不写；模拟系统恢复后分别核对空值与默认值，并检查同名字段在不同恢复域互不串写。","avoid":"系统临时恢复数据不是持久草稿，也不承诺卸载后保留。"},
+      {"topic":"restoration-unregister","terms":["清空草稿","状态注销","恢复桶","撤销表单","unregisterfromrestoration","restorationbucket"],"path":"packages/flutter/lib/src/widgets/restoration.dart#L832","test":"","ask":"用户明确丢弃的条件字段，会不会在系统恢复页面后重新出现？","probe":"输入附加字段后选择丢弃，重建恢复树再启用该字段；检查旧值不复现且未丢弃字段仍恢复。","avoid":"暂时隐藏控件并不一定表示用户要求删除草稿。"},
+      {"topic":"async-back-navigation","terms":["返回拦截","返回确认","路由栈","重复返回","maybepop","popscope","navigator"],"path":"packages/flutter/lib/src/widgets/navigator.dart#L5526","test":"","ask":"等待异步返回确认时栈顶已变，旧确认还能弹掉新页面吗？","probe":"挂起原路由的返回判断，再推入新路由后放行；检查新页仍在。另测禁止返回和根路由冒泡，区分已处理与已出栈。","avoid":"返回处理结果为真并不能证明页面实际退出。"}
+    ]
+  },
+  {
+    "repo":"facebook/react-native","ref":"v0.78.0","license":"MIT","licensePath":"LICENSE","stacks":["react-native","javascript","android","ios"],
+    "points":[
+      {"topic":"native-appstate-race","terms":["前后台切换","回到前台","应用生命周期","退后台","appstate","currentstate","react native"],"path":"packages/react-native/Libraries/AppState/AppState.js#L60","test":"","ask":"原生初始状态异步返回前已发生前后台切换，旧快照会覆盖实时事件吗？","probe":"让后台事件先到，再返回旧前台快照，检查不会误启动刷新；对照无事件时能取得初态。","avoid":"失焦与进入后台不是同一个事件，不能统一触发退出登录。"},
+      {"topic":"hardware-back-handler","terms":["安卓返回键","物理返回键","双击退出","返回监听","backhandler","hardwarebackpress"],"path":"packages/react-native/Libraries/Utilities/BackHandler.android.js#L22","test":"","ask":"嵌套页面的返回监听是由最上层消费，还是同时触发页面退出和应用退出？","probe":"注册页面和浮层处理器，先由浮层消费一次，移除后再返回；检查父级调用顺序和无人处理时的默认行为。","avoid":"该路径针对 Android 硬件返回，不能推断 iOS 手势或原生模态框行为。"},
+      {"topic":"native-link-entry","terms":["唤起应用","冷启动链接","热启动链接","通用链接","linking","getinitialurl","universal link"],"path":"packages/react-native/Libraries/Linking/Linking.js#L96","test":"","ask":"应用从关闭状态被链接唤起和运行中收到链接，是否都交给了正确的导航入口？","probe":"分别通过启动参数与运行中事件发送同一路径，记录落地页面；再传无链接启动，确认不误跳到上次目标。","avoid":"拿到链接不是访问资源的许可，也不能假定两入口必然互斥。"}
+    ]
+  },
+  {
+    "repo":"electron/electron","ref":"v35.0.0","license":"MIT","licensePath":"LICENSE","stacks":["electron","javascript","typescript","desktop"],
+    "points":[
+      {"topic":"preload-bridge-isolation","terms":["预加载脚本","上下文隔离","插件隔离","渲染进程","contextbridge","preload","contextisolation","ipcrenderer"],"path":"docs/tutorial/context-isolation.md#L55","test":"","ask":"开启上下文隔离后，桥接接口是否仍让页面任意选择主进程通道？","probe":"在隔离页面枚举公开方法，以合法偏好读取和未声明通道为对照，检查后者无法到达主进程处理器。","avoid":"窄接口仍要检查参数与调用来源，不能靠隐藏通道名授权。"},
+      {"topic":"ipc-frame-authority","terms":["进程通信","主进程权限","子框架","消息来源","ipc","senderframe","ipcmain"],"path":"docs/tutorial/security.md#L730","test":"","ask":"只核对窗口身份时，同窗口内的非信任子框架能否获得主进程私有数据？","probe":"用合成偏好数据，让授权主框架和无权子框架请求相同操作；核对后者没有拿到数据也没有触发写入。","avoid":"站点相同不保证当前账号、页面及操作均获授权。"},
+      {"topic":"desktop-navigation-policy","terms":["桌面外链","打开新窗口","网页跳转","导航限制","will-navigate","setwindowopenhandler","webcontents"],"path":"docs/tutorial/security.md#L605","test":"","ask":"当前页跳转与弹出新窗口是否绕过彼此的目的地限制？","probe":"让受信地址与未授权地址分别走原窗口和新窗口入口；观察最终文档来源、额外窗口数和外部打开请求。","avoid":"内部跳转白名单不能直接当作系统外部协议许可。"},
+      {"topic":"session-permissions","terms":["设备权限","麦克风权限","会话隔离","摄像头授权","session partition","setpermissionrequesthandler"],"path":"docs/tutorial/security.md#L288","test":"","ask":"桌面应用新增隔离会话后，远端内容的设备权限还受原策略约束吗？","probe":"在默认和独立分区模拟同一权限请求，分别核准允许与拒绝来源，记录回调次数及实际授权范围。","avoid":"会话级决定不能替代操作系统许可和用户撤回。"}
+    ]
+  },
+  {
+    "repo":"tauri-apps/tauri","ref":"tauri-v2.0.0","license":"MIT","licensePath":"LICENSE_MIT","stacks":["tauri","rust","desktop"],
+    "points":[
+      {"topic":"plugin-command-scope","terms":["插件权限","插件隔离","命令授权","窗口权限","能力范围","capabilities","webview","invoke"],"path":"crates/tauri/src/ipc/authority.rs#L563","test":"","ask":"给窗口开放插件命令时，是否无意中也给了嵌入该窗口的其他视图？","probe":"同一命令分别从授权视图、同窗其他视图和远端来源发起，按策略核对可到达的处理器和文件范围。","avoid":"窗口或视图任一匹配的规则不能代替要求两者同时满足的策略。"},
+      {"topic":"plugin-replacement","terms":["插件卸载","热替换","重复注册","插件生命周期","on_drop","unregister","plugin registry"],"path":"crates/tauri/src/plugin.rs#L785","test":"","ask":"同名插件替换后，旧实例的后台监听和资源是否继续存活？","probe":"注册两代同名插件并保留异名插件，发送一次事件后卸载；统计每代回调和资源释放次数，异名插件仍可接收。","avoid":"从注册表移除不证明插件派生的任务已终止。"},
+      {"topic":"navigation-veto","terms":["导航钩子","插件冲突","跳转拦截","插件链","on_navigation","navigation veto"],"path":"crates/tauri/src/plugin.rs#L849","test":"","ask":"多个插件同时审查跳转时，一个拒绝是否可能被后续同意覆盖？","probe":"交换允许和拒绝插件的注册顺序，检查两次都不发生跳转；全允许时正常到达，并记录哪些钩子被短路。","avoid":"不能依赖拒绝之后的钩子必定执行审计或清理。"}
+    ]
+  },
+  {
+    "repo":"mawie81/electron-window-state","ref":"v5.0.3","license":"MIT","licensePath":"license","stacks":["electron","javascript","desktop"],
+    "points":[
+      {"topic":"display-bounds-restore","terms":["多显示器","外接屏","窗口跑到屏幕外","窗口位置","副屏","display bounds","窗口恢复"],"path":"index.js#L57","test":"","ask":"拔掉副屏后重开应用，保存的窗口位置还在可操作区域吗？","probe":"分别保存负坐标副屏位置和主屏位置，断开副屏后重启；核对标题栏可触达且有效主屏布局未被重置。","avoid":"部分跨屏可见可能是用户故意布局，不宜一律重置。"},
+      {"topic":"window-normal-geometry","terms":["最大化","全屏退出","窗口尺寸","还原窗口","ismaximized","fullscreen","getbounds"],"path":"index.js#L89","test":"","ask":"保存全屏或最大化标志时，是否覆盖了还原所需的普通窗口尺寸？","probe":"设定非默认尺寸后最大化退出，重开并还原；分别核对启动模式和还原尺寸，对照普通窗口退出。","avoid":"不同平台的全屏切换可能异步完成，单次读取不能代表最终状态。"},
+      {"topic":"window-close-flush","terms":["关闭窗口","窗口拖动","窗口状态保存","最后一次调整","resize","closed","unmanage"],"path":"index.js#L116","test":"","ask":"拖动后立刻关窗，延时采样是否遗漏最终坐标或污染下一扇窗口？","probe":"在防抖期内改变尺寸并关闭，重开后推进旧计时器，检查末次尺寸、持久化次数和旧窗口监听数。","avoid":"正常关闭保存不了崩溃前尚未落盘的变化。"}
+    ]
+  },
+  {
+    "repo":"sindresorhus/electron-store","ref":"v10.0.0","license":"MIT","licensePath":"license","stacks":["electron","javascript","desktop"],
+    "points":[
+      {"topic":"settings-ipc-init","terms":["桌面配置","多窗口初始化","重复监听","主进程初始化","initrenderer","electron-store"],"path":"index.js#L14","test":"","ask":"多个窗口同时读取设置时，主进程是否重复注册配置通道，或在首个请求后才完成初始化？","probe":"分开测试未初始化和重复初始化，再开两个窗口；核对错误可见、监听数量及各端获取的版本是否一致。","avoid":"同步配置查询不适用于耗时读盘，也不建议向任意页面开放。"},
+      {"topic":"settings-directory","terms":["用户数据目录","配置路径","配置分离","多实例配置","userdata","configName","cwd"],"path":"index.js#L63","test":"","ask":"相对配置目录究竟以用户数据目录还是当前工作目录为基准？","probe":"从不同目录启动同一应用，用相对目录写入再读取；对照显式绝对目录及另一个配置名，核对文件落点与数据隔离。","avoid":"路径拼接不是目录授权，不能直接接受不可信的绝对路径。"},
+      {"topic":"settings-open-error","terms":["打开配置文件","默认编辑器","打开失败","桌面设置","openineditor","openpath"],"path":"index.js#L79","test":"","ask":"调用系统编辑器的异步操作正常返回但内容是错误信息，界面会不会仍提示成功？","probe":"替换系统打开器，分别返回空串、非空错误和拒绝；核对失败反馈、调用目标与无额外配置写入。","avoid":"打开请求被接受不代表用户已编辑并保存配置。"}
+    ]
+  },
+  {
+    "repo":"openai/openai-agents-python","ref":"d518626445100047f77616743c2a4943ec6ab3d7","license":"MIT","licensePath":"LICENSE","stacks":["python","openai","openai-agents","ai"],
+    "points":[
+      {"topic":"model-request-cost","terms":["模型费用","按次计费","用量统计","重复扣费","token 成本","token usage","request_usage_entries","模型计费"],"path":"src/agents/usage.py#L371","test":"tests/test_usage.py#L335","ask":"一次响应同时给出总量和逐次明细时，费用计算会不会合成第二笔或漏掉缓存命中量？","probe":"模拟总量和明细并存，检查明细仅一笔且保留缓存与推理量；再合并两笔跨价格梯度的请求，按逐次金额对账。","avoid":"此处仅收集用量，价格梯度、币种和舍入按实际计费契约核定。"},
+      {"topic":"cache-write-pricing","terms":["提示缓存","缓存写入","缓存计费","缓存时长","prompt caching","cache_write_tokens","ttl"],"path":"src/agents/usage.py#L124","test":"tests/test_usage.py#L705","ask":"缓存写入总数已知，但只有部分请求提供期限拆分，能否仍按期限给出精确账单？","probe":"合并完整分桶、零写入和非零但缺桶的记录；核对总数准确，最后一种使拆分不可用，后续完整记录也不能补齐旧缺口。","avoid":"不要把未知时长默认成最便宜的档位，也不要把读缓存算作写缓存。"},
+      {"topic":"raw-usage-snapshot","terms":["用量快照","用量缺失","原始用量","用量回执","raw usage","provider metric"],"path":"src/agents/usage.py#L26","test":"tests/test_usage.py#L35","ask":"适配器做默认值填充或复用对象后，还能区分供应商没报、报空和明确报零吗？","probe":"分别输入缺字段、空值、零值，留取快照后更改原嵌套对象；复查字段存在性、类型和值是否仍对应原响应。","avoid":"诊断快照不是结算凭据，也不应无筛选地保存供应商原文。"},
+      {"topic":"usage-resume-compatibility","terms":["恢复对话用量","历史用量","旧快照","令牌明细","deserialize_usage","cached_tokens"],"path":"src/agents/usage.py#L168","test":"tests/test_usage.py#L609","ask":"旧会话缺少新增的缓存写入字段，恢复时会否连带丢掉已有读取量？","probe":"载入只有缓存读取数的旧版总量和逐次明细，再合并新版请求并往返序列化，比较新旧字段及明细数量。","avoid":"兼容反序列化所用零值不代表供应商确认过历史写入为零。"}
+    ]
+  },
+  {
+    "repo":"anthropics/anthropic-sdk-python","ref":"v0.49.0","license":"MIT","licensePath":"LICENSE","stacks":["python","anthropic","claude","ai"],
+    "points":[
+      {"topic":"stream-tool-arguments","terms":["流式工具调用","参数分片","增量 JSON","半截参数","function calling","input_json_delta","tool_use","流式输出"],"path":"src/anthropic/lib/streaming/_messages.py#L427","test":"","ask":"流式工具参数尚未结束但已能部分解析，是否会提前触发工具或混入另一调用的片段？","probe":"交错回放两个内容块的参数片段，在其中一个结束前截断；检查已完整且通过校验的调用只执行一次，截断项无副作用。","avoid":"可预览的部分对象不能直接当作最终参数或用户授权。"},
+      {"topic":"stream-message-order","terms":["流式回复","流式输出","事件乱序","首包","sse","message_start","content_block_delta"],"path":"src/anthropic/lib/streaming/_messages.py#L408","test":"","ask":"消息开始事件丢失时，后续增量会不会接到上一轮回复末尾？","probe":"先回放完整一轮，再让下一轮首包缺失直接发文本增量；核对异常显式可见、前一条不变，正常新轮仍独立显示。","avoid":"开始事件存在也不能证明所有块已收齐或连接正常结束。"},
+      {"topic":"stop-streaming","terms":["停止生成","中断生成","取消流式输出","关闭连接","停止回答","async stream","aclose"],"path":"src/anthropic/lib/streaming/_messages.py#L198","test":"","ask":"用户停止生成后，是只停止界面打字，还是也退出异步读取并释放响应？","probe":"让模拟流先交付一段再阻塞，分别触发用户取消和消费异常；记录底层关闭次数、后续文本与下一请求能否复用连接池。","avoid":"本地关闭连接不能证明服务端立即停止推理或不再计费。"},
+      {"topic":"provider-retry-policy","terms":["模型限流","上游过载","请求重试","供应商故障","429","retry-after","x-should-retry"],"path":"src/anthropic/_base_client.py#L747","test":"","ask":"请求遇到限流或服务故障时，显式禁止重试的响应头能否压过通用状态码策略？","probe":"模拟普通限流、禁止重试的服务错误及无授权响应，按虚拟时钟核对真实请求数、等待时长和最终错误。","avoid":"模型请求的重试策略不可直接用于已经执行写操作的工具。"}
+    ]
+  },
+  {
+    "repo":"ollama/ollama","ref":"v0.6.0","license":"MIT","licensePath":"LICENSE","stacks":["go","ollama","ai"],
+    "points":[
+      {"topic":"inference-queue-pressure","terms":["本地模型","推理队列","排队上限","模型过载","队列已满","errmaxqueue","inference"],"path":"server/sched.go#L96","test":"","ask":"本地推理队列已满时，新请求能否得到可识别的拒绝，而不是长期无响应？","probe":"用受控执行器占满队列，再提交一条并记录拒绝与实际启动次数；释放一个位置后，新请求应能进入。","avoid":"入口排队容量不是显存上限，也不能单独保证不同用户的公平性。"},
+      {"topic":"runner-idle-eviction","terms":["模型卸载","显存释放","保活时间","并行推理","keep_alive","runner","vram"],"path":"server/sched.go#L330","test":"","ask":"共享模型的一条会话结束或空闲计时器到期时，会不会卸载另一条仍在生成的模型？","probe":"两请求共享执行器，先结束其一并推进过期时钟；核对另一请求持续产出，最后一个退出后再检查卸载次数。","avoid":"卸载事件不等于驱动已经归还全部显存。"},
+      {"topic":"multimodal-context","terms":["上下文窗口","图片令牌","多模态","提示词截断","系统提示词","num_ctx","vision model"],"path":"server/prompt.go#L41","test":"","ask":"旧消息被截断时，图片、工具声明和系统指令的占用是否一起计入模型窗口？","probe":"给同一对话逐步加入图片和工具定义，截获模板渲染结果及图片编号；核对最新问题和必要指令仍在，旧图不再错配。","avoid":"图片令牌开销依赖模型和投影器，不能把示例估算当作所有模型常数。"}
+    ]
+  },
+  {
+    "repo":"huggingface/smolagents","ref":"v1.13.0","license":"Apache-2.0","licensePath":"LICENSE","stacks":["python","smolagents","ai"],
+    "points":[
+      {"topic":"agent-tool-names","terms":["多智能体","工具重名","子代理","工具注册","managed agents","tool name","工具路由"],"path":"src/smolagents/agents.py#L262","test":"","ask":"工具与子代理同名时，路由表会不会静默覆盖其中一个执行者？","probe":"分别构造工具间重名、工具与子代理重名及全异名配置；检查冲突在模型调用前报告，正常配置能按名分派。","avoid":"名称唯一不代表描述足够区分用途，更不表示代理可以继承全部权限。"},
+      {"topic":"agent-step-exhaustion","terms":["智能体死循环","最大步数","循环调用工具","兜底回答","max_steps","agent loop","步数耗尽"],"path":"src/smolagents/agents.py#L397","test":"","ask":"智能体到达步数上限后生成的兜底说明，会不会被调用端记录成任务完成？","probe":"用脚本化模型持续返回中间步骤，核对步数耗尽状态、额外总结调用和业务写入；对照最后一步正常完成。","avoid":"限制动作步数不能替代总费用和墙钟时间预算。"},
+      {"topic":"agent-final-check","terms":["最终回答校验","答案验证","代理输出","结果审查","final_answer_checks","final answer"],"path":"src/smolagents/agents.py#L374","test":"","ask":"模型提出最终答案时，校验失败和校验器本身异常是否都会阻止未经证实的结果被采纳？","probe":"固定回答，分别让检查返回真、假或抛错，对比对外结果与步骤记录；另让流程走步数耗尽分支确认检查没有被绕开。","avoid":"语言级断言可能被优化移除，不能充当不可跳过的发布许可。"}
+    ]
+  },
+  {
+    "repo":"run-llama/llama_index","ref":"v0.12.25","license":"MIT","licensePath":"LICENSE","stacks":["python","llama-index","rag","ai"],
+    "points":[
+      {"topic":"chat-history-trimming","terms":["对话历史","上下文裁剪","聊天记忆","截断消息","工具消息","chatmemorybuffer","token_limit"],"path":"llama-index-core/llama_index/core/memory/chat_memory_buffer.py#L123","test":"","ask":"裁短多轮对话时，会不会仅留下失去调用上下文的工具结果或助手回复？","probe":"构造用户、助手工具调用、工具结果和下一轮用户消息，把预算边界移到工具结果前后；核对保留的轮次完整且未改原记录。","avoid":"不同提供商允许的起始角色和工具配对规则可能不同。"},
+      {"topic":"citation-numbering","terms":["知识库引用","引用溯源","来源编号","引用错位","检索增强","citation","rag","source nodes"],"path":"llama-index-core/llama_index/core/query_engine/citation_query_engine.py#L214","test":"","ask":"一篇检索文档再次切成多段后，答案引用编号还能指到那一段原文吗？","probe":"让首篇拆成两段、次篇只一段，保留各自唯一标记；检查提示中的编号、返回节点和界面跳转逐一对应。","avoid":"编号能定位并不能证明原文支持模型给出的结论。"},
+      {"topic":"retrieval-postprocess-parity","terms":["检索后处理","文档重排","异步检索","结果过滤","rerank","aretrieve","postprocessor"],"path":"llama-index-core/llama_index/core/query_engine/citation_query_engine.py#L233","test":"","ask":"新增异步问答入口后，召回结果是否仍按相同顺序经过过滤和重排？","probe":"用固定召回列表与两个不可交换的后处理器，分别跑同步和异步入口，检查最终节点顺序及被排除片段未进入提示。","avoid":"检索后的过滤不能替代数据源自身的租户隔离。"}
+    ]
+  },
+  {
+    "repo":"mem0ai/mem0","ref":"HEAD","license":"Apache-2.0","licensePath":"LICENSE","stacks":["python","mem0","ai"],
+    "points":[
+      {"topic":"memory-scope","terms":["长期记忆","跨用户记忆","记忆隔离","记忆检索","会话串线","user_id","agent_id","memory scope"],"path":"mem0/memory/main.py#L1457","test":"","ask":"叠加复杂检索条件时，用户、代理和会话的记忆范围是否仍被保留？","probe":"让两个用户存入近似偏好，用相同关键词和组合条件检索；检查返回标识及实际进入提示的片段，漏传范围时不能退成全局搜索。","avoid":"调用者提供的标识不等于可信身份，必须与已授权会话绑定。"},
+      {"topic":"memory-expiration","terms":["记忆过期","记忆保留期","过期日期","跨日失效","expiration_date","memory ttl"],"path":"mem0/memory/main.py#L442","test":"","ask":"记忆到期日当天和次日的边界按哪个时区计算，无效日期会被如何处理？","probe":"固定同一时刻的本地日期与 UTC 日期不同，注入昨日、当日和格式异常的到期值，分别检查默认召回及显式历史查询。","avoid":"不再召回不等于已物理删除，日期精度也不适合按秒撤权。"},
+      {"topic":"forget-memory-batches","terms":["清空记忆","批量遗忘","删除全部记忆","向量库分页","delete_all","memory deletion"],"path":"mem0/memory/main.py#L1932","test":"","ask":"清空用户记忆时，向量库单页返回上限会不会让后续记录残留？","probe":"用超过两个批次的合成记忆和另一用户作对照，清空后重新分页读回；再让存储反复返回同一页，检查不会假报完成或无限循环。","avoid":"批次之间可能有新写入，应先明确删除的时间范围。"},
+      {"topic":"memory-linked-cleanup","terms":["遗忘偏好","删除记忆","实体关联","记忆历史","entity store","vector store","记忆残留"],"path":"mem0/memory/main.py#L2126","test":"","ask":"删除向量记录后，实体关联或历史表是否还会暴露用户要求遗忘的内容？","probe":"构造两条共享实体的记忆，删除一条并模拟关联清理失败；分别核对向量搜索、实体反查、历史可见范围和剩余记忆。","avoid":"带旧值的删除历史不符合所有擦除要求，保留策略必须单独核定。"}
+    ]
+  },
+  {
+    "repo":"pydantic/pydantic-ai","ref":"v0.0.43","license":"MIT","licensePath":"LICENSE","stacks":["python","pydantic-ai","ai"],
+    "points":[
+      {"topic":"tool-call-validation","terms":["工具调用","函数调用","参数校验","工具参数","结构化参数","function calling","tool call","schema"],"path":"pydantic_ai_slim/pydantic_ai/tools.py#L288","test":"","ask":"模型以 JSON 字符串或对象提交工具参数时，是否经过一致校验再进入实际函数？","probe":"向无副作用的计数工具分别提交合法参数、缺必填字段及损坏 JSON，对照两种传参入口，检查非法输入零执行且可定位原因。","avoid":"符合参数结构不意味允许针对指定资源执行。"},
+      {"topic":"tool-retry-budget","terms":["工具重试","参数纠错","重试上限","模型重试","modelretry","max_retries","retry prompt"],"path":"pydantic_ai_slim/pydantic_ai/tools.py#L341","test":"","ask":"工具要求模型重写参数时，重试上限是否按预期消耗，成功后又是否重置？","probe":"模拟连续无效参数、最后一次纠正成功以及再错一次三条序列；核对反馈轮次、工具进入次数和下一次正常调用的预算。","avoid":"工具内部已经写入后再请求重试，仍需独立防止重复写入。"},
+      {"topic":"model-usage-limits","terms":["费用上限","模型预算","token 限额","请求次数限制","用量限制","usagelimits","token budget"],"path":"pydantic_ai_slim/pydantic_ai/usage.py#L102","test":"","ask":"请求数可在调用前拒绝，但令牌量在回答后才知道，预算用尽时还能产生多少额外消耗？","probe":"设置请求次数和输出量的不同上限，分别模拟恰好用尽与单次越界，核对请求实际发出数、已用令牌及下一轮拒绝时点。","avoid":"响应后的超额检查不能保证硬性金额封顶。"}
+    ]
+  },
+  {
+    "repo":"deepset-ai/haystack","ref":"v2.9.0","license":"Apache-2.0","licensePath":"LICENSE","stacks":["python","haystack","rag","ai"],
+    "points":[
+      {"topic":"hybrid-rank-fusion","terms":["混合检索","向量检索","关键词召回","排序融合","知识库检索","rrf","bm25","reciprocal rank fusion"],"path":"haystack/components/joiners/document_joiner.py#L201","test":"","ask":"关键词和向量匹配的分数尺度不同，同篇文档被两路召回后如何参与最终排名？","probe":"固定两路名次，仅把一路原分数扩大百倍，再交换一路权重；对照融合排序、重复文档数和截断前后名单。","avoid":"按名次融合并不适用于必须满足绝对相似度门槛的场景。"},
+      {"topic":"chunk-overlap-provenance","terms":["文档切块","段落重叠","分块偏移","来源页码","知识库分片","split_overlap","document splitter"],"path":"haystack/components/preprocessors/document_splitter.py#L328","test":"","ask":"重叠分块跨页时，起始页码和原文偏移是否仍可还原对应文字？","probe":"在分页符两侧放入不同标记，分别使用无重叠与有重叠切分；按元数据回切原文，检查两块对重叠区域的记录一致。","avoid":"字符位置不能直接当作字节偏移，清洗过的文本还需原件映射。"},
+      {"topic":"retrieval-cutoff","terms":["检索条数","召回上限","结果截断","缺失分数","top_k","document joiner"],"path":"haystack/components/joiners/document_joiner.py#L150","test":"","ask":"合并多路候选时，未评分文档会不会在截取前挤掉真正高分的结果？","probe":"混合缺分、负分与正分文档，设置调用级上限小于默认上限，检查排序后截取的数量与标识；对照不覆盖上限。","avoid":"未评分未必等于不相关，精确命中与人工置顶应另定规则。"}
+    ]
+  },
+  {
+    "repo":"langchain-ai/langgraph","ref":"0.2.70","license":"MIT","licensePath":"LICENSE","stacks":["python","langgraph","langchain","ai"],
+    "points":[
+      {"topic":"chat-message-merge","terms":["对话消息","编辑消息","重复回复","历史合并","消息去重","add_messages","removemessage"],"path":"libs/langgraph/langgraph/graph/message.py#L183","test":"","ask":"对话恢复后同一条消息被更正，合并器按标识替换还是又追加了一份？","probe":"对同一消息先重放再更正，追加同文不同标识的消息，随后只删除前者；核对每步的顺序与保留内容。","avoid":"文本相同不是同一条消息，跨对话也不能共用无范围的标识。"},
+      {"topic":"tool-result-correlation","terms":["并行工具调用","工具结果","调用标识","回包错位","tool_call_id","toolmessage","toolnode"],"path":"libs/langgraph/langgraph/prebuilt/tool_node.py#L588","test":"","ask":"同一轮并行调用两个同名工具时，返回的更新是否包含与本次调用匹配的结果消息？","probe":"逆序返回两次调用结果，再分别给出缺标识和错标识的更新；检查每个结果关联的请求及错误分支是否拒绝错误归并。","avoid":"关联标识只解决配对，不保证工具的外部副作用只执行一次。"},
+      {"topic":"agent-interrupt-propagation","terms":["人工确认","中断恢复","工具异常","图中断","graphinterrupt","handle_tool_errors","human in the loop"],"path":"libs/langgraph/langgraph/prebuilt/tool_node.py#L309","test":"","ask":"统一捕获工具错误时，等待人工确认的中断会不会也被包装成普通失败交给模型继续执行？","probe":"分别模拟可恢复参数错、待确认中断及未声明异常；核对反馈消息、暂停位置和下一工具调用次数，恢复前不得推进受控动作。","avoid":"中断传播并不自动提供持久检查点或恢复授权。"}
+    ]
+  },
+  {
+    "repo":"Aider-AI/aider","ref":"v0.75.0","license":"Apache-2.0","licensePath":"LICENSE.txt","stacks":["python","aider","ai"],
+    "points":[
+      {"topic":"chat-summary-boundary","terms":["历史压缩","对话摘要","上下文压缩","长对话","聊天记录总结","chat summary","summarize"],"path":"aider/history.py#L46","test":"","ask":"压缩长对话时，最新更正是否仍按原顺序保留，还是被早先摘要里的旧要求覆盖？","probe":"准备含互相修正指令的多轮消息，以固定摘要器压缩旧段；核对末轮原文、角色边界及拼接后重新计算的实际令牌数。","avoid":"摘要属于派生内容，不能当作用户新授权或替换原始约定。"},
+      {"topic":"summary-model-fallback","terms":["摘要失败","模型降级","备用模型","模型切换","summarizer","model fallback"],"path":"aider/history.py#L114","test":"","ask":"摘要模型无结果或异常时，备用路径能否区分有效摘要与所有模型都失败？","probe":"使用离线替身依次返回空结果、异常和有效摘要，核对切换顺序与早停；全部失败时检查原对话仍可恢复。","avoid":"备用服务也需满足相同的数据授权和费用约束，不能因故障自动外发。"},
+      {"topic":"repository-context-refresh","terms":["仓库地图","代码检索","代码上下文","刷新索引","repo map","repomap","force_refresh"],"path":"aider/repomap.py#L527","test":"","ask":"当前对话关注的文件或标识符变化后，助手是否仍拿到上次生成的仓库地图？","probe":"固定源码分别改变对话文件集合、提及符号和预算，用强制重算作对照，逐项核对进入提示的符号及缓存命中条件。","avoid":"仓库地图用于导航，未出现在摘要中的符号不能据此判为没有调用者。"}
+    ]
+  }
+]

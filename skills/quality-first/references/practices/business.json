@@ -1,0 +1,1061 @@
+[
+  {
+    "repo": "saleor/saleor",
+    "ref": "30e96205b5ec2045a8f298aea62f831a296eecfe",
+    "license": "BSD-3-Clause",
+    "licensePath": "LICENSE",
+    "stacks": [
+      "python",
+      "django",
+      "commerce"
+    ],
+    "points": [
+      {
+        "topic": "stock-allocation",
+        "terms": [
+          "库存", "预占", "库存扣减", "超卖", "锁库存", "库存释放", "库存预留",
+          "stock",
+          "allocation",
+          "warehouse",
+          "reserve"
+        ],
+        "path": "saleor/warehouse/management.py#L91",
+        "test": "",
+        "ask": "订单并发扣减时，预留与可售数量是否分开且可回滚？",
+        "probe": "并发下单后核对预留、可售和取消释放三者总量。",
+        "avoid": "不要把展示库存当作扣减锁。"
+      },
+      {
+        "topic": "order-lines",
+        "terms": [
+          "订单行", "部分发货", "拆单", "分批发货", "履约",
+          "order line",
+          "quantity",
+          "fulfillment",
+          "split"
+        ],
+        "path": "saleor/order/models.py#L766",
+        "test": "",
+        "ask": "拆分履约后原订单行数量和发货状态是否仍可追溯？",
+        "probe": "一行拆两次发货，检查剩余量、重复发货和取消路径。",
+        "avoid": "不要以最后一次履约覆盖历史数量。"
+      },
+      {
+        "topic": "discount-vouchers",
+        "terms": [
+          "优惠券", "优惠门槛", "满减", "会员优惠", "折扣", "最低消费", "返券", "补券",
+          "voucher",
+          "discount",
+          "promotion",
+          "minimum spend"
+        ],
+        "path": "saleor/discount/models.py#L204",
+        "test": "",
+        "ask": "预览与结算是否在同一渠道和币种上判断最低消费？历史订单按哪个时点的承诺？",
+        "probe": "改变新单门槛，对照恰好达标、差一分和旧单售后两次回放，核对优惠和运费各自变化。",
+        "avoid": "上游只提供门槛校验的参照，不能替项目决定旧单资格或包邮规则。"
+      },
+      {"topic":"voucher-cap","terms":["限次","用券次数","最后一张","领券","重复领券","usage limit","voucher limit"],"path":"saleor/discount/models.py#L87","test":"","ask":"同一张券的最后一个名额能否被两个结算入口同时占用？","probe":"只剩一次时同步发起两次兑换，再取消胜出的订单，核对已使用记录、余额和其他券。","avoid":"查询可用列表并不等于并发兑换已有原子保护。"},
+      {"topic":"checkout-discount-lines","terms":["折扣分摊","优惠分摊","订单级优惠","商品行","结算金额","订单结算","行小计","order promotion","line total"],"path":"saleor/checkout/calculations.py#L814","test":"saleor/checkout/tests/test_calculations.py#L534","ask":"订单级优惠下放到商品行后，结算会不会再扣一次？","probe":"同一张两行订单开关活动，独立计算行合计、配送费和总额，核对取消一行后的重算差额。","avoid":"这里的零税基价路径不规定其他地区的税费、退款或尾差分摊。"},
+      {"topic":"checkout-tax-exemption","terms":["税率","含税","免税","运费","配送费","税费","税额","shipping tax","tax exemption"],"path":"saleor/checkout/calculations.py#L423","test":"saleor/checkout/tests/test_calculations.py#L607","ask":"含税价遇到免税用户时，运费和商品行能否同步去税且不改变数量？","probe":"相同商品和配送地址下切换免税资格，检查行税率、运费税率、行小计和最终应付，单独核对非免税邻单。","avoid":"上游价格模式不是当地税法，不直接迁移税率或舍入规则。"},
+      {"topic":"checkout-offline-prices","terms":["价格缓存","预览价格","税费计算","价格过期","禁止外呼","税务接口","tax app","sync webhooks"],"path":"saleor/checkout/calculations.py#L395","test":"saleor/checkout/tests/test_calculations.py#L820","ask":"价格已经过期但本次不允许同步外呼时，预览会不会悄悄改写原报价？","probe":"用已过期报价对照允许和禁止调用税务服务两次，记录外呼次数，另读行小计、配送费和税率。","avoid":"允许查看旧报价并不意味着可以按旧价扣款。"},
+      {"topic":"promotion-expiry","terms":["促销过期","活动到期","优惠失效","折扣过期","活动结束","优惠缓存","promotion end","price ttl"],"path":"saleor/checkout/calculations.py#L545","test":"","ask":"活动结束早于报价缓存到期时，是否还沿用过期活动？","probe":"固定时间跨过第一个活动截止点，比较强制刷新、普通读取和另一场仍有效活动。","avoid":"只观测缓存时间不能证明已支付订单应重新计价。"},
+      {"topic":"stock-release","terms":["取消订单","释放预占","归还库存","回补库存","重复取消","deallocate","stock release"],"path":"saleor/warehouse/management.py#L359","test":"","ask":"一笔订单分两仓预占，只取消部分行时是否释放了另一仓或另一张订单？","probe":"两单共用一个 SKU，取消其中一行两次；按仓核对预留、可售量和仍待发货的行。","avoid":"释放尚未发货的预留与实物退货入库是不同动作。"}
+    ]
+  },
+  {
+    "repo": "zulip/zulip",
+    "ref": "430daf048804d0c2007fb2e5aed28ef3d80f1a09",
+    "license": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "stacks": [
+      "python",
+      "django",
+      "messaging"
+    ],
+    "points": [
+      {
+        "topic": "unread-batch",
+        "terms": [
+          "未读",
+          "unread",
+          "mark read",
+          "batch",
+          "timeout"
+        ],
+        "path": "zerver/actions/message_flags.py#L29",
+        "test": "zerver/tests/test_message_flags.py#L1083",
+        "ask": "批量标记超时是否返回未完成且不假报全部成功？",
+        "probe": "固定时钟触发超时，核对complete字段与已更新条数。",
+        "avoid": "不要把部分批处理当作全量完成。"
+      },
+      {
+        "topic": "topic-read-events",
+        "terms": [
+          "主题已读", "群聊已读", "已读回执", "未读数", "消息已读",
+          "topic read",
+          "read event",
+          "stream messages",
+          "message flags"
+        ],
+        "path": "zerver/actions/message_flags.py#L97",
+        "test": "zerver/tests/test_message_flags.py#L726",
+        "ask": "标记主题已读是否只影响目标主题并发出精确消息事件？",
+        "probe": "同流不同主题对照 flags 与 event messages 列表。",
+        "avoid": "不要用全流刷新掩盖越界更新。"
+      },
+      {
+        "topic": "mobile-push-clear",
+        "terms": [
+          "移动端推送",
+          "push notification",
+          "clear",
+          "device",
+          "sync"
+        ],
+        "path": "zerver/actions/message_flags.py#L219",
+        "test": "",
+        "ask": "已读操作清理推送时是否只清理对应消息和设备？",
+        "probe": "多设备各有未读，逐设备核对清理集合。",
+        "avoid": "不要清空用户全部推送作为快捷方案。"
+      }
+    ]
+  },
+  {
+    "repo": "odoo/odoo",
+    "ref": "HEAD",
+    "license": "LGPL-3.0-only",
+    "licensePath": "LICENSE",
+    "stacks": [
+      "python",
+      "erp",
+      "commerce"
+    ],
+    "points": [
+      {
+        "topic": "pricelist-uom",
+        "terms": [
+          "价格表",
+          "pricelist",
+          "uom",
+          "quantity",
+          "price rule"
+        ],
+        "path": "addons/product/models/product_pricelist.py#L243",
+        "test": "",
+        "ask": "不同计量单位和数量阶梯是否按规则单位换算后再定价？",
+        "probe": "同商品以箱和件查询，核对最低数量与价格。",
+        "avoid": "不要把展示单位直接当规则单位。"
+      },
+      {
+        "topic": "company-price-isolation",
+        "terms": [
+          "公司隔离",
+          "company",
+          "pricelist",
+          "multi-company",
+          "tenant"
+        ],
+        "path": "addons/product/models/product_pricelist.py#L381",
+        "test": "",
+        "ask": "多公司价格表查询是否不能泄漏另一公司的默认价格？",
+        "probe": "切换公司与无公司规则分别核对命中记录。",
+        "avoid": "不要以全局缓存共享公司价格。"
+      },
+      {
+        "topic": "date-price-window",
+        "terms": [
+          "生效日期",
+          "date range",
+          "price validity",
+          "start date",
+          "end date"
+        ],
+        "path": "addons/product/models/product_pricelist.py#L338",
+        "test": "",
+        "ask": "价格起止日期边界是否包含当天且互斥过期规则？",
+        "probe": "在开始、结束及相邻日期查询同一商品。",
+        "avoid": "不要按服务器时区隐式改变日期。"
+      }
+    ]
+  },
+  {
+    "repo": "killbill/killbill",
+    "ref": "HEAD",
+    "license": "Apache-2.0",
+    "licensePath": "LICENSE",
+    "stacks": [
+      "java",
+      "billing",
+      "subscription"
+    ],
+    "points": [
+      {
+        "topic": "invoice-target-date",
+        "terms": [
+          "账单日期",
+          "invoice",
+          "target date",
+          "future limit",
+          "billing"
+        ],
+        "path": "invoice/src/main/java/org/killbill/billing/invoice/generator/DefaultInvoiceGenerator.java#L120",
+        "test": "",
+        "ask": "预生成账单日期是否限制未来范围并返回明确错误？",
+        "probe": "刚好达到和超过月份上限分别调用并核对错误码。",
+        "avoid": "不要静默截断用户指定日期。"
+      },
+      {
+        "topic": "invoice-existing-items",
+        "terms": [
+          "已有账单",
+          "existing invoice",
+          "recurring",
+          "usage",
+          "invoice items"
+        ],
+        "path": "invoice/src/main/java/org/killbill/billing/invoice/generator/DefaultInvoiceGenerator.java#L128",
+        "test": "",
+        "ask": "重算账单是否保留已有周期和用量项目而不重复计费？",
+        "probe": "含usage与空账单两组重算，比较项目与tracking ids。",
+        "avoid": "不要按金额去重替代项目身份。"
+      },
+      {
+        "topic": "subscription-state",
+        "terms": [
+          "订阅状态", "会员到期", "续费", "取消订阅", "恢复购买", "会员权益", "自动续期",
+          "subscription",
+          "renewal",
+          "cancel renewal",
+          "subscription cancellation"
+        ],
+        "path": "subscription/src/main/java/org/killbill/billing/subscription/api/user/DefaultSubscriptionBaseApiService.java#L319",
+        "test": "",
+        "ask": "取消尚未生效时用户续费或撤销取消，旧的到期事件还会收回新权益吗？",
+        "probe": "对照立即取消、期末取消后撤销、下一期续费三条时间线，跨设备重读有效期和应付账单。",
+        "avoid": "不要用当前状态覆盖历史事件。"
+      }
+    ]
+  },
+  {
+    "repo": "keycloak/keycloak",
+    "ref": "HEAD",
+    "license": "Apache-2.0",
+    "licensePath": "LICENSE.txt",
+    "stacks": [
+      "java",
+      "identity",
+      "oidc"
+    ],
+    "points": [
+      {
+        "topic": "logout-client-binding",
+        "terms": [
+          "登出",
+          "logout",
+          "client_id",
+          "id token",
+          "binding"
+        ],
+        "path": "services/src/main/java/org/keycloak/protocol/oidc/endpoints/LogoutEndpoint.java#L235",
+        "test": "",
+        "ask": "client_id 与 ID token受众不一致时是否拒绝登出请求？",
+        "probe": "交叉 client_id 与 token 逐组检查400和事件原因。",
+        "avoid": "不要相信调用方传来的 client_id。"
+      },
+      {
+        "topic": "logout-redirect-allowlist",
+        "terms": [
+          "登出重定向",
+          "redirect uri",
+          "allowlist",
+          "OIDC",
+          "post logout"
+        ],
+        "path": "services/src/main/java/org/keycloak/protocol/oidc/endpoints/LogoutEndpoint.java#L260",
+        "test": "",
+        "ask": "登出后的重定向是否经过客户端白名单和参数校验？",
+        "probe": "合法、未登记和带禁参数URI分别请求。",
+        "avoid": "不要把根URL前缀匹配当白名单。"
+      },
+      {
+        "topic": "disabled-client",
+        "terms": [
+          "禁用客户端",
+          "disabled client",
+          "authentication",
+          "realm",
+          "client"
+        ],
+        "path": "services/src/main/java/org/keycloak/protocol/oidc/endpoints/LogoutEndpoint.java#L250",
+        "test": "",
+        "ask": "禁用客户端是否在流程中止而非继续清理旁路？",
+        "probe": "禁用前后同一登出请求核对错误和会话状态。",
+        "avoid": "不要只在管理页面隐藏禁用状态。"
+      }
+    ]
+  },
+  {
+    "repo": "nextcloud/server",
+    "ref": "HEAD",
+    "license": "AGPL-3.0-or-later",
+    "licensePath": "COPYING",
+    "stacks": [
+      "php",
+      "files",
+      "permissions"
+    ],
+    "points": [
+      {
+        "topic": "share-expiration",
+        "terms": [
+          "共享过期",
+          "share expiration",
+          "link share",
+          "expiry",
+          "file share"
+        ],
+        "path": "lib/private/Share20/Manager.php#L285",
+        "test": "",
+        "ask": "共享链接过期是否按实例时区和默认策略拒绝访问？",
+        "probe": "到期前后及默认到期设置分别读取共享。",
+        "avoid": "不要只在创建时检查过期。"
+      },
+      {
+        "topic": "share-permission-scope",
+        "terms": [
+          "共享权限",
+          "share permissions",
+          "read write",
+          "permissions",
+          "isolation"
+        ],
+        "path": "lib/private/Share20/Manager.php#L228",
+        "test": "",
+        "ask": "更新共享权限时是否区分内部共享与链接共享边界？",
+        "probe": "分别修改两类共享，检查越权权限是否被拒绝。",
+        "avoid": "不要把所有共享映射成同一权限位。"
+      },
+      {
+        "topic": "share-expiration-update",
+        "terms": [
+          "修改过期",
+          "expiration update",
+          "validation",
+          "share edit",
+          "access"
+        ],
+        "path": "lib/private/Share20/Manager.php#L694",
+        "test": "",
+        "ask": "共享编辑改过期时间是否重新执行与创建相同的验证？",
+        "probe": "把有效共享改为过去时间及无过期设置。",
+        "avoid": "不要绕过更新路径的验证。"
+      }
+    ]
+  },
+  {
+    "repo": "element-hq/synapse",
+    "ref": "HEAD",
+    "license": "review",
+    "licensePath": "README.rst#L109",
+    "stacks": [
+      "python",
+      "matrix",
+      "messaging"
+    ],
+    "points": [
+      {
+        "topic": "incremental-sync-cursor",
+        "terms": [
+          "同步令牌", "增量同步", "离线重连", "断网重连", "多端同步", "消息同步", "同步冲突", "同步游标",
+          "since token",
+          "sync",
+          "incremental",
+          "full state"
+        ],
+        "path": "synapse/handlers/sync.py#L701",
+        "test": "",
+        "ask": "无since令牌是否返回完整状态，增量同步是否严格按令牌？",
+        "probe": "冷启动、旧令牌和当前令牌分别对比房间集合。",
+        "avoid": "不要把增量结果当完整快照缓存。"
+      },
+      {
+        "topic": "device-list-updates",
+        "terms": [
+          "设备列表",
+          "device list",
+          "cross-device",
+          "sync updates",
+          "to-device"
+        ],
+        "path": "synapse/handlers/sync.py#L2326",
+        "test": "",
+        "ask": "跨设备密钥更新是否只在令牌允许时包含且不丢失？",
+        "probe": "设备更新前后轮询不同since令牌核对更新集合。",
+        "avoid": "不要因无房间事件而跳过设备更新。"
+      },
+      {
+        "topic": "room-unread-counts",
+        "terms": [
+          "房间未读", "未读计数", "未读数", "消息未读", "聊天记录", "会话列表",
+          "unread count",
+          "thread notifications",
+          "highlight",
+          "sync"
+        ],
+        "path": "synapse/handlers/sync.py#L4070",
+        "test": "",
+        "ask": "线程未读与主时间线合并时是否避免重复计数？",
+        "probe": "有线程和无线程两组消息对比三种计数。",
+        "avoid": "不要把通知数当消息未读数。"
+      }
+    ]
+  },
+  {
+    "repo": "frappe/erpnext",
+    "ref": "HEAD",
+    "license": "GPL-3.0-only",
+    "licensePath": "license.txt",
+    "stacks": [
+      "python",
+      "erp",
+      "accounting"
+    ],
+    "points": [
+      {
+        "topic": "ledger-merge",
+        "terms": [
+          "总账合并",
+          "general ledger",
+          "merge entries",
+          "debit credit",
+          "dimensions"
+        ],
+        "path": "erpnext/accounts/general_ledger.py#L265",
+        "test": "",
+        "ask": "同一合并键借贷金额是否精确累加且保留维度？",
+        "probe": "相同和不同维度分组后核对借贷总额。",
+        "avoid": "不要按账户名粗略合并。"
+      },
+      {
+        "topic": "ledger-zero-filter",
+        "terms": [
+          "零金额",
+          "zero debit",
+          "zero credit",
+          "precision",
+          "exchange gain"
+        ],
+        "path": "erpnext/accounts/general_ledger.py#L305",
+        "test": "",
+        "ask": "精度舍入后零金额过滤是否保留汇兑损益例外？",
+        "probe": "临界精度金额与汇兑损益分别过账。",
+        "avoid": "不要在舍入前删除业务行。"
+      },
+      {
+        "topic": "ledger-reversal",
+        "terms": [
+          "冲销",
+          "reverse ledger",
+          "cancel voucher",
+          "immutable ledger",
+          "posting date"
+        ],
+        "path": "erpnext/accounts/general_ledger.py#L651",
+        "test": "",
+        "ask": "不可变总账冲销是否按取消日生成反向分录并锁原记录？",
+        "probe": "普通与不可变模式取消同一凭证并核对日期和借贷交换。",
+        "avoid": "不要编辑原分录伪造冲销。"
+      }
+    ]
+  },
+  {
+    "repo": "solidusio/solidus",
+    "ref": "HEAD",
+    "license": "BSD-3-Clause",
+    "licensePath": "LICENSE",
+    "stacks": [
+      "ruby",
+      "rails",
+      "commerce"
+    ],
+    "points": [
+      {
+        "topic": "refund-record",
+        "terms": [
+          "退款",
+          "refund",
+          "refund credit",
+          "order refund",
+          "line item"
+        ],
+        "path": "core/app/models/spree/refund.rb#L17",
+        "test": "",
+        "ask": "退款记录是否关联原付款并支持部分金额而不超额？",
+        "probe": "部分退款、重复退款和超过余额分别执行。",
+        "avoid": "不要以订单总额替代可退款余额。"
+      },
+      {
+        "topic": "inventory-units",
+        "terms": [
+          "库存单位",
+          "inventory units",
+          "shipment",
+          "shipment state",
+          "stock"
+        ],
+        "path": "core/app/models/spree/inventory_unit.rb#L27",
+        "test": "",
+        "ask": "履约和退货状态变化是否各自记录库存单位历史？",
+        "probe": "发货、退货、取消顺序对照单位状态。",
+        "avoid": "不要直接改数量跳过状态机。"
+      },
+      {
+        "topic": "promotion-rules",
+        "terms": [
+          "促销规则",
+          "promotion rules",
+          "eligibility",
+          "coupon",
+          "usage limit"
+        ],
+        "path": "legacy_promotions/app/models/spree/promotion.rb#L149",
+        "test": "",
+        "ask": "促销资格和使用次数是否在结算写入时再次核验？",
+        "probe": "并发使用最后一次优惠额度。",
+        "avoid": "不要只在购物车阶段锁定资格。"
+      }
+    ]
+  },
+  {
+    "repo": "pretix/pretix",
+    "ref": "HEAD",
+    "license": "review",
+    "licensePath": "LICENSE",
+    "stacks": [
+      "python",
+      "django",
+      "ticketing"
+    ],
+    "points": [
+      {
+        "topic": "order-payment-state",
+        "terms": [
+          "订单支付",
+          "order payment",
+          "未付余额", "待支付", "实付金额", "补差价",
+          "payment sum",
+          "ticketing"
+        ],
+        "path": "src/pretix/base/services/orders.py#L2952",
+        "test": "",
+        "ask": "变更已支付订单时，已确认与尚在处理的付款会不会被一起算作已付？",
+        "probe": "部分付款、一笔挂起和足额支付分别调整票价，核对缺口、应退差额与实际付款流水。",
+        "avoid": "不要仅依据页面状态决定能否发票或退款。"
+      },
+      {
+        "topic": "quota-reservation",
+        "terms": [
+          "配额预留",
+          "quota",
+          "reservation",
+          "tickets",
+          "capacity"
+        ],
+        "path": "src/pretix/base/services/orders.py#L218",
+        "test": "",
+        "ask": "已取消订单重新激活时，旧配额是否已被其他买家占用？",
+        "probe": "取消最后一张票，另一人购走后再尝试恢复；与仍有余额对照，核对两人的票和剩余配额。",
+        "avoid": "不要把库存释放与退款混为一事。"
+      },
+      {
+        "topic": "order-refund",
+        "terms": [
+          "订单退款",
+          "refund order",
+          "cancellation",
+          "fee",
+          "payment"
+        ],
+        "path": "src/pretix/base/services/orders.py#L3290",
+        "test": "",
+        "ask": "退款金额是否遵守可退余额并保留手续费规则？",
+        "probe": "部分退款后再次退款，核对余额和手续费。",
+        "avoid": "不要由前端传入可退上限。"
+      }
+    ]
+  },
+  {
+    "repo": "woocommerce/woocommerce",
+    "ref": "HEAD",
+    "license": "review",
+    "licensePath": "",
+    "stacks": [
+      "php",
+      "wordpress",
+      "commerce"
+    ],
+    "points": [
+      {
+        "topic": "discounts-coupon",
+        "terms": [
+          "优惠券",
+          "coupon discount",
+          "cart discount",
+          "usage limit",
+          "subtotal"
+        ],
+        "path": "plugins/woocommerce/includes/class-wc-discounts.php#L249",
+        "test": "",
+        "ask": "优惠券校验是否区分购物车小计、商品排除和使用次数？",
+        "probe": "排除商品、最低金额和最后一次使用并列验证。",
+        "avoid": "不要把展示折扣直接写成订单折扣。"
+      },
+      {
+        "topic": "discount-rounding",
+        "terms": [
+          "折扣舍入", "四舍五入", "尾差", "金额精度", "分摊误差",
+          "discount rounding",
+          "rounding",
+          "totals",
+          "currency"
+        ],
+        "path": "plugins/woocommerce/includes/class-wc-discounts.php#L402",
+        "test": "",
+        "ask": "逐行与总额舍入策略是否固定且避免重复舍入？",
+        "probe": "给三笔分币价格同一百分比折扣，比较各行优惠之和与券总额，检查末行调整没有重复。",
+        "avoid": "不要混用两种货币精度。"
+      },
+      {
+        "topic": "order-refund",
+        "terms": [
+          "退款",
+          "refund",
+          "order item",
+          "stock restore",
+          "payment"
+        ],
+        "path": "plugins/woocommerce/includes/wc-order-functions.php#L726",
+        "test": "",
+        "ask": "仅退差价与实物退货是否错误共用一条回补库存的路径？",
+        "probe": "同一商品分别仅退款和退货退款，检查退款余额、各仓数量及订单状态，重复通知不多入库。",
+        "avoid": "退款成功不证明实物已经回仓；是否回补要按业务规则。"
+      }
+    ]
+  },
+  {
+    "repo": "discourse/discourse",
+    "ref": "HEAD",
+    "license": "GPL-2.0-only",
+    "licensePath": "LICENSE.txt",
+    "stacks": [
+      "ruby",
+      "rails",
+      "forum"
+    ],
+    "points": [
+      {
+        "topic": "topic-unread",
+        "terms": [
+          "主题未读",
+          "topic unread",
+          "read tracking",
+          "last read",
+          "notifications"
+        ],
+        "path": "app/models/topic_user.rb#L329",
+        "test": "",
+        "ask": "主题已读位置是否按用户保存且不影响他人？",
+        "probe": "两用户交错阅读同主题，核对未读计数。",
+        "avoid": "不要把主题全局已读状态存一份。"
+      },
+      {
+        "topic": "visibility-at-commit",
+        "terms": [
+          "提交后通知", "权限变更", "权限撤销", "消息可见性", "越权通知",
+          "after commit",
+          "permissions",
+          "group",
+          "moderation"
+        ],
+        "path": "app/models/topic_user.rb#L407",
+        "test": "",
+        "ask": "事务内安排通知后又撤销用户查看权限，提交时还会发给原用户吗？",
+        "probe": "同一事务内先订阅再移出私密主题，检查提交后无推送；保留权限的邻居仍收到，回滚时都不发。",
+        "avoid": "提交前的检查无法证明发送时仍有权限。"
+      },
+      {
+        "topic": "notification-preferences",
+        "terms": [
+          "通知偏好",
+          "notification preference",
+          "watch",
+          "mute",
+          "user preferences"
+        ],
+        "path": "app/models/topic_user.rb#L152",
+        "test": "",
+        "ask": "静音、关注和未读状态是否有明确优先级？",
+        "probe": "同主题同时设置关注和静音，检查通知与未读。",
+        "avoid": "不要按写入顺序偶然决定优先级。"
+      }
+    ]
+  },
+  {
+    "repo": "mattermost/mattermost",
+    "ref": "HEAD",
+    "license": "review",
+    "licensePath": "LICENSE.txt",
+    "stacks": [
+      "go",
+      "messaging",
+      "enterprise"
+    ],
+    "points": [
+      {
+        "topic": "notification-fanout",
+        "terms": [
+          "通知扇出",
+          "notification",
+          "fanout",
+          "mentions",
+          "multi-device"
+        ],
+        "path": "server/channels/app/notification.go#L53",
+        "test": "",
+        "ask": "多端通知扇出失败时是否保留其他设备的结果与错误？",
+        "probe": "一设备模拟失败，核对其他设备送达和错误记录。",
+        "avoid": "不要因一端失败重发所有端。"
+      },
+      {
+        "topic": "channel-membership",
+        "terms": [
+          "频道成员",
+          "channel membership",
+          "private channel",
+          "permission",
+          "access"
+        ],
+        "path": "server/channels/app/channel.go#L3339",
+        "test": "",
+        "ask": "私有频道成员变更是否同时影响可见性和通知？",
+        "probe": "移除成员后读取历史、发消息和通知三项。",
+        "avoid": "不要仅删除成员表记录。"
+      },
+      {
+        "topic": "post-edit-history",
+        "terms": [
+          "消息编辑",
+          "post edit",
+          "history",
+          "audit",
+          "permissions"
+        ],
+        "path": "server/channels/app/post.go#L965",
+        "test": "",
+        "ask": "编辑权限与审计历史是否分开保护且可追溯？",
+        "probe": "作者、管理员和普通成员分别编辑后查历史。",
+        "avoid": "不要以当前正文覆盖审计版本。"
+      }
+    ]
+  },
+  {
+    "repo": "redmine/redmine",
+    "ref": "HEAD",
+    "license": "review",
+    "licensePath": "doc/COPYING",
+    "stacks": [
+      "ruby",
+      "rails",
+      "project-management"
+    ],
+    "points": [
+      {
+        "topic": "issue-status",
+        "terms": [
+          "问题状态",
+          "issue status",
+          "workflow",
+          "transition",
+          "role"
+        ],
+        "path": "app/models/issue.rb#L1111",
+        "test": "",
+        "ask": "工作流状态转换是否按角色和当前状态双重限制？",
+        "probe": "同角色尝试合法、逆向和跳跃转换。",
+        "avoid": "不要只校验目标状态存在。"
+      },
+      {
+        "topic": "time-entry",
+        "terms": [
+          "工时",
+          "time entry",
+          "spent time",
+          "工时登记",
+          "project permission"
+        ],
+        "path": "app/models/time_entry.rb#L188",
+        "test": "",
+        "ask": "工时归属项目和用户权限是否在写入时复核？",
+        "probe": "跨项目提交与编辑历史工时对照。",
+        "avoid": "不要信任表单中的项目ID。"
+      },
+      {
+        "topic": "issue-visibility",
+        "terms": [
+          "问题可见性",
+          "issue visibility",
+          "private",
+          "role",
+          "watchers"
+        ],
+        "path": "app/models/issue.rb#L182",
+        "test": "",
+        "ask": "私有问题的观察者与项目角色是否分别决定可见？",
+        "probe": "不同角色读取私有问题及通知内容。",
+        "avoid": "不要用观察者列表替代访问控制。"
+      }
+    ]
+  },
+  {
+    "repo": "go-gitea/gitea",
+    "ref": "HEAD",
+    "license": "MIT",
+    "licensePath": "LICENSE",
+    "stacks": [
+      "go",
+      "git",
+      "collaboration"
+    ],
+    "points": [
+      {
+        "topic": "merge-recovery",
+        "terms": [
+          "合并恢复", "合并失败", "合并重试", "中途失败",
+          "pull merge",
+          "merge intent",
+          "auto merge"
+        ],
+        "path": "services/pull/merge.go#L237",
+        "test": "",
+        "ask": "记录合并意图后执行失败，自动合并任务重试能区分已写入和未完成吗？",
+        "probe": "隔离仓库中在更新引用前后各中断一次，再恢复任务，独立核对目标引用与合并记录。",
+        "avoid": "记录意图不证明实际目标分支已更新。"
+      },
+      {
+        "topic": "merge-commit",
+        "terms": [
+          "合并提交",
+          "merge commit",
+          "head sha",
+          "conflict",
+          "merge status"
+        ],
+        "path": "services/pull/merge.go#L473",
+        "test": "",
+        "ask": "合并前是否固定目标HEAD并在变化时停止？",
+        "probe": "检查后改变HEAD再合并，核对拒绝和无写入。",
+        "avoid": "不要在陈旧HEAD上盲目重试。"
+      },
+      {
+        "topic": "repository-access",
+        "terms": [
+          "仓库权限",
+          "repository access",
+          "private repo",
+          "team",
+          "organization"
+        ],
+        "path": "models/perm/access/access.go#L183",
+        "test": "",
+        "ask": "组织团队权限与仓库私有性组合是否按最小权限计算？",
+        "probe": "团队移除后立即读取和推送同仓库。",
+        "avoid": "不要把组织成员默认当仓库成员。"
+      }
+    ]
+  },
+  {
+    "repo": "paperless-ngx/paperless-ngx",
+    "ref": "HEAD",
+    "license": "GPL-3.0-only",
+    "licensePath": "LICENSE",
+    "stacks": [
+      "python",
+      "django",
+      "documents"
+    ],
+    "points": [
+      {
+        "topic": "document-consumer",
+        "terms": [
+          "文档入库",
+          "document consumer",
+          "inbox",
+          "duplicate",
+          "metadata"
+        ],
+        "path": "src/documents/consumer.py#L1202",
+        "test": "",
+        "ask": "消费文件失败时是否保留原文件并避免重复导入？",
+        "probe": "同文件两次消费及解析失败分别检查状态。",
+        "avoid": "不要失败后删除唯一原件。"
+      },
+      {
+        "topic": "tag-permissions",
+        "terms": [
+          "标签权限",
+          "tags",
+          "document permissions",
+          "owner",
+          "sharing"
+        ],
+        "path": "src/documents/models.py#L1980",
+        "test": "",
+        "ask": "文档标签与权限变更是否不意外扩大共享范围？",
+        "probe": "先私有后共享再移除共享，检查标签可见性。",
+        "avoid": "不要把标签可见当文件可见。"
+      },
+      {
+        "topic": "correspondent-match",
+        "terms": [
+          "文档归档",
+          "correspondent",
+          "matching",
+          "rules",
+          "metadata"
+        ],
+        "path": "src/documents/matching.py#L47",
+        "test": "",
+        "ask": "自动匹配规则冲突时是否稳定选择且保留人工覆盖？",
+        "probe": "两条同分规则与人工设置交错导入。",
+        "avoid": "不要依赖规则文件顺序产生偶然结果。"
+      }
+    ]
+  },
+  {
+    "repo": "getlago/lago-api",
+    "ref": "HEAD",
+    "license": "AGPL-3.0-only",
+    "licensePath": "LICENSE",
+    "stacks": [
+      "ruby",
+      "billing",
+      "subscription"
+    ],
+    "points": [
+      {
+        "topic": "subscription-termination",
+        "terms": [
+          "订阅终止",
+          "subscription terminate",
+          "billing period",
+          "cancel",
+          "grace"
+        ],
+        "path": "app/services/subscriptions/terminate_service.rb#L41",
+        "test": "",
+        "ask": "立即终止和周期末终止是否产生不同账单与访问结果？",
+        "probe": "两种终止时间分别查询下次账单和功能权限。",
+        "avoid": "不要把取消请求时间当实际终止时间。"
+      },
+      {
+        "topic": "upgrade-billing",
+        "terms": [
+          "套餐升级", "订阅升级", "会员升级", "用量计费", "双重扣费", "重复计费",
+          "usage billing",
+          "upgrade",
+          "invoice"
+        ],
+        "path": "app/services/subscriptions/terminate_service.rb#L68",
+        "test": "",
+        "ask": "套餐升级同时终止旧订阅和开通新订阅，两个流程会重复开账单吗？",
+        "probe": "对照单纯取消与升级，分别核对截止时点、已计费用量和新订阅首张账单，再重试升级。",
+        "avoid": "合并开票不等于把两段服务按同一单价重算。"
+      },
+      {
+        "topic": "credit-note",
+        "terms": [
+          "贷项通知",
+          "credit note",
+          "refund",
+          "invoice adjustment",
+          "balance"
+        ],
+        "path": "app/services/credit_notes/create_service.rb#L25",
+        "test": "",
+        "ask": "账单调整是否保留原账单并改变余额而非直接改历史？",
+        "probe": "部分调整、全额调整后核对发票历史和余额。",
+        "avoid": "不要覆盖已出具发票金额。"
+      }
+    ]
+  },
+  {
+    "repo": "matomo-org/matomo",
+    "ref": "HEAD",
+    "license": "GPL-3.0-or-later",
+    "licensePath": "LICENSE",
+    "stacks": [
+      "php",
+      "analytics",
+      "privacy"
+    ],
+    "points": [
+      {
+        "topic": "visit-attribution",
+        "terms": [
+          "访问归因",
+          "visit attribution",
+          "visitor",
+          "campaign",
+          "analytics"
+        ],
+        "path": "core/Tracker/Visit.php#L195",
+        "test": "",
+        "ask": "同一访问的来源归因是否在回访与新会话间有明确边界？",
+        "probe": "超时前后带不同campaign访问并比较归因。",
+        "avoid": "不要把所有设备访问合并为一访客。"
+      },
+      {
+        "topic": "privacy-consent",
+        "terms": [
+          "隐私同意",
+          "consent",
+          "tracking",
+          "anonymize",
+          "privacy"
+        ],
+        "path": "core/Tracker/Visit.php#L117",
+        "test": "",
+        "ask": "拒绝追踪时是否仍避免写入可识别访问信息？",
+        "probe": "同一请求切换同意状态，比较保存字段。",
+        "avoid": "不要只隐藏报表而继续采集原值。"
+      },
+      {
+        "topic": "goal-conversion",
+        "terms": [
+          "目标转化",
+          "goal conversion",
+          "revenue",
+          "visit",
+          "statistics"
+        ],
+        "path": "core/Tracker/GoalManager.php#L803",
+        "test": "",
+        "ask": "转化收入是否与访问ID关联且防止重复记录？",
+        "probe": "同一订单重复上报与不同访问订单对照。",
+        "avoid": "不要以页面刷新次数计收入。"
+      }
+    ]
+  },
+  {
+    "repo":"stripe/stripe-python","ref":"HEAD","license":"MIT","licensePath":"LICENSE","stacks":["python","stripe","payments"],
+    "points":[
+      {"topic":"payment-idempotency","terms":["支付幂等","扣款","重复支付","重复提交","重复扣款","支付重试","幂等键","支付超时","idempotency key","duplicate charge","payment retry","payment"],"path":"stripe/_api_requestor.py#L715","test":"","ask":"扣款已提交而响应丢失时，客户端重发会沿用原操作号，还是重新产生一笔扣款？","probe":"合成接收端记录请求键。丢失首次响应后跨进程重试，再做一笔同额新单；检查旧单一次、新单一次，变更金额不得套旧键。","avoid":"单次调用内部生成的请求键不保证重启后业务幂等；要核对服务端约束和保留期。"},
+      {"topic":"webhook-delivery","terms":["支付回调","重复回调","回调通知","回调重放","回调乱序","重复通知","回调验签","通知验签","webhook","webhooks","payment callback","event delivery"],"path":"stripe/_webhook.py#L86","test":"tests/test_webhook.py#L167","ask":"进入业务处理的是经过验证的那份事件内容吗？同一真实事件再次投递会不会重复入账？","probe":"在隔离夹具中比较未更改与被改写的事件，再重复交付一份合法事件；检查只落一笔、无效事件零写入和邻单不变。","avoid":"验证来源和内容不等于业务去重，也不决定迟到事件的处理顺序。"},
+      {"topic":"payment-capture","terms":["预授权","部分扣款","授权冻结","请款","确认扣款","支付状态","capture","payment intent","authorization hold"],"path":"stripe/_payment_intent.py#L4642","test":"","ask":"已预授权与已收款是否在发货和退款入口被当成同一状态？","probe":"模拟预授权未完成、部分请款、撤销和全额请款，分开核对可发货与可退上限。","avoid":"接口的可用状态不是商家的发货规则。"},
+      {"topic":"partial-refunds","terms":["部分退款","超额退款","多次退款","退款幂等","退款重试","重复退款","可退余额","partial refund","refund amount","chargeback"],"path":"stripe/_refund.py#L663","test":"","ask":"部分退款后再退余额，重试和并发提交会不会把可退金额算重？","probe":"已付一百，先退六十，重放原操作，再申请四十一和四十；按原支付对象独立核对成功金额及失败记录。","avoid":"示例不包含汇兑和手续费，接口受理也不等于银行侧已经到账。"},
+      {"topic":"retry-budget","terms":["网络重试","重试次数","重试上限","退避","请求超时","限流响应","网络错误","retry budget","network retries","backoff"],"path":"stripe/_http_client.py#L120","test":"","ask":"调用端与 SDK 都在重试时，实际尝试次数和总时长还在用户等待预算内吗？","probe":"合成连续瞬时失败、不可恢复拒绝和一次失败后成功三组响应，记录每层尝试数和最终原因。","avoid":"重试策略依赖接口语义，不能让无保护的写入自动重发。"},
+      {"topic":"retry-jitter","terms":["指数退避","随机抖动","重试风暴","退避上限","同时重连","jitter","exponential backoff"],"path":"stripe/_http_client.py#L167","test":"","ask":"同一时刻失败的一批客户端会在下一个固定时间点一起重试吗？","probe":"用受控时钟和固定随机序列记录首轮和多轮等待分布，验证上限、最小等待和取消后不再尝试。","avoid":"退避只能分散短时负载，不能替代总请求预算或操作幂等。"}
+    ]
+  }
+]

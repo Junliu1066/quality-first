@@ -8,7 +8,9 @@ import (
 	"go/token"
 	"os"
 	"reflect"
+	"sort"
 	"strconv"
+	"strings"
 )
 
 type access struct {
@@ -27,7 +29,94 @@ type facts struct {
 	Imports, Defs, Refs, Skips map[string]int
 	Fields                     []field
 	Access                     []access
+	Decisions                  []decision
 	Dynamic                    int
+}
+
+type decision struct {
+	Shape, Scope string
+	Line         int
+}
+
+// A similarity hint, not boolean equivalence: short-circuit order and grouping
+// may differ. Only compare simple predicates over fields of one object.
+type guard struct {
+	base   string
+	fields map[string]bool
+	terms  []string
+}
+
+func (g *guard) operand(expr ast.Expr) string {
+	switch e := expr.(type) {
+	case *ast.BasicLit:
+		if e.Kind == token.INT {
+			return e.Value
+		}
+	case *ast.SelectorExpr:
+		id, ok := e.X.(*ast.Ident)
+		if ok && (g.base == "" || g.base == id.Name) {
+			g.base = id.Name
+			g.fields[e.Sel.Name] = true
+			return "." + e.Sel.Name
+		}
+	}
+	return ""
+}
+
+func (g *guard) collect(expr ast.Expr, depth int) bool {
+	if depth > 16 || len(g.terms) >= 24 {
+		return false
+	}
+	switch e := expr.(type) {
+	case *ast.ParenExpr:
+		return g.collect(e.X, depth+1)
+	case *ast.BinaryExpr:
+		if e.Op == token.LAND || e.Op == token.LOR {
+			g.terms = append(g.terms, e.Op.String())
+			return g.collect(e.X, depth+1) && g.collect(e.Y, depth+1)
+		}
+		a, b := g.operand(e.X), g.operand(e.Y)
+		switch e.Op {
+		case token.EQL, token.NEQ, token.LSS, token.GTR, token.LEQ, token.GEQ:
+		default:
+			return false
+		}
+		if a == "" || b == "" {
+			return false
+		}
+		if (e.Op == token.EQL || e.Op == token.NEQ) && a > b {
+			a, b = b, a
+		}
+		g.terms = append(g.terms, a+e.Op.String()+b)
+	default:
+		prefix := ""
+		if u, ok := expr.(*ast.UnaryExpr); ok && u.Op == token.NOT {
+			prefix, expr = "!", u.X
+		}
+		call, ok := expr.(*ast.CallExpr)
+		if !ok || len(call.Args) != 1 || call.Ellipsis.IsValid() {
+			return false
+		}
+		fn, ok := call.Fun.(*ast.Ident)
+		arg := g.operand(call.Args[0])
+		if !ok || arg == "" {
+			return false
+		}
+		g.terms = append(g.terms, prefix+fn.Name+"("+arg+")")
+	}
+	return true
+}
+
+func (out *facts) condition(expr ast.Expr, scope string, line int) {
+	if scope == "" || expr.End()-expr.Pos() > 1024 {
+		return
+	}
+	g := guard{fields: make(map[string]bool)}
+	// Three predicates (plus two connectives) avoid routine nil and error checks.
+	if g.collect(expr, 0) && len(g.terms) >= 5 && len(g.fields) >= 2 {
+		sort.Strings(g.terms)
+		out.Decisions = append(out.Decisions, decision{strings.Join(g.terms, " "), scope, line})
+	}
 }
 
 func receiver(expr ast.Expr, depth int) string {
@@ -105,6 +194,7 @@ func parse(src []byte) *facts {
 		if expr == nil {
 			return
 		}
+		expr = ast.Unparen(expr)
 		writes[expr] = true
 		switch expr.(type) {
 		case *ast.IndexExpr, *ast.StarExpr:
@@ -122,6 +212,8 @@ func parse(src []byte) *facts {
 		}
 		ast.Inspect(decl, func(node ast.Node) bool {
 			switch n := node.(type) {
+			case *ast.IfStmt:
+				out.condition(n.Cond, scope, line(n))
 			case *ast.TypeSpec:
 				out.structFields(n, line)
 			case *ast.AssignStmt:

@@ -41,14 +41,25 @@ class Stale(ValueError):
     pass
 
 
-def private_path(name):
-    normalized = unicodedata.normalize('NFKC', name).casefold()
-    parts = normalized.split('/')
-    filename = parts[-1]
-    return (any(part in PRIVATE_DIRS for part in parts) or filename in PRIVATE_NAMES
+def _private_component(filename):
+    return (filename in PRIVATE_DIRS or filename in PRIVATE_NAMES
             or filename.startswith(('.env.', '.dev.vars.', 'service-account-', 'firebase-adminsdk-'))
             or PRIVATE_STEM.match(filename) is not None
             or PRIVATE_SUFFIX.search(filename) is not None)
+
+
+def private_path(name):
+    return any(_private_component(part) for part in unicodedata.normalize('NFKC', name).casefold().split('/'))
+
+
+def path_rules(name):
+    rules = classify(name)
+    if '/' in name:
+        for part in name.split('/'):
+            rules.update(classify(part))
+    if private_path(name):
+        rules.add('PRIVATE_FILE')
+    return rules
 
 
 def safe_name(name):
@@ -124,9 +135,7 @@ class Scan:
             self.issues.append(dict(location, rules=sorted(codes)))
 
     def inspect(self, name, data, location, *, allow_zip=True):
-        rules = classify(name)
-        if private_path(name):
-            rules.add('PRIVATE_FILE')
+        rules = path_rules(name)
         self.flag(rules, location)
         if name.casefold().endswith('.zip'):
             require(allow_zip and len(data) <= TOTAL_LIMIT)
@@ -151,12 +160,23 @@ class Scan:
             self.unknown.append(location)
 
 
+class PrivateFile(ValueError):
+    def __init__(self, rules):
+        super().__init__('PRIVATE_FILE')
+        self.rules = rules
+
+
 def read_file(path):
-    require('..' not in path.parts)
     supplied = path.absolute()
+    # Check both spellings: cwd can hide a private ancestor, and an alias can hide its target.
+    if rules := path_rules(supplied.as_posix()):
+        raise PrivateFile(rules)
+    require('..' not in path.parts)
     supplied_stat = supplied.lstat()
     require(stat.S_ISREG(supplied_stat.st_mode) and supplied_stat.st_nlink == 1)
     path = supplied.resolve(strict=True)
+    if path != supplied and (rules := path_rules(path.as_posix())):
+        raise PrivateFile(rules)
     before = path.lstat()
     require(os.path.samestat(supplied_stat, before) and before.st_size <= TOTAL_LIMIT)
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
@@ -170,18 +190,19 @@ def read_file(path):
 
 def files(scan, paths):
     require(0 < len(paths) <= ITEM_LIMIT)
+    paths = [path.absolute() for path in paths]
     hashes = {}
     scope = hashlib.sha256(b'files\0')
     for number, path in enumerate(paths, 1):
-        path = path.absolute()
         require(path not in hashes)
         safe_name(path.name)
-        label = path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path
         location = {'item': number}
-        if private_path(label.as_posix()):
-            scan.flag({'PRIVATE_FILE'}, location)
+        try:
+            data = read_file(path)
+        except PrivateFile as exc:
+            scan.flag(exc.rules, location)
             continue
-        data = read_file(path)
+        label = path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path
         scan.inspect(label.as_posix(), data, location)
         hashes[path] = hashlib.sha256(data).digest()
         scope.update(os.fsencode(path) + b'\0' + hashes[path])
@@ -189,6 +210,9 @@ def files(scan, paths):
         try:
             if hashlib.sha256(read_file(path)).digest() != digest:
                 raise Stale()
+        except PrivateFile as exc:
+            scan.flag(exc.rules, {'item': paths.index(path) + 1})
+            raise Stale() from exc
         except (OSError, ValueError) as exc:
             raise Stale() from exc
     single = next(iter(hashes.values())).hex() if len(hashes) == 1 else None

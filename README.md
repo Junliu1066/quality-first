@@ -1,10 +1,62 @@
 # Quality First
 
-**让 AI 审查代码时，沿着用户的实际操作，查清哪一步出了错、哪些功能没受影响、还有什么没测到。**
+**首批业务定标准，中途按需复核，交付独立验收。开发和资料检索交给你正在使用的 AI。**
+
+四阶段源码入口：[前期定标](skills/quality-first/references/foundation/index.md) · [中期守护](skills/quality-first/references/guardrails/index.md) · [后期验收](skills/quality-first/references/acceptance/index.md) · [长期演进](skills/quality-first/references/learning/index.md) · [多端接入](skills/quality-first/adapters/README.md)。普通开发由项目规范和原生测试守护。下文已制候选与新源码分开核对。
 
 [English](README.en.md) · [快速试用](#快速试用) · [审查自己的项目](#审查自己的项目) · [读懂报告](#读懂报告) · [许可](#许可)
 
+### 工作区新增入口（按需选用）
+
+直接让 Codex 等宿主查阅[工程经验与代码范例](skills/quality-first/references/experience.md)。首批真实业务形成后，让它沿用你的规范或参照[项目标准模板](skills/quality-first/references/QUALITY.md)交你审核。验收以原有工具的真实结果为准。复发时补回归，必要时维护一份[项目经验](skills/quality-first/references/PROJECT-NOTES.md)。阅读无需 Python 或独立索引。
+
+需要补证时才在 `skills/quality-first/` 用 Python 3.11+：`pr/standard.py` 核实授权范围内的客观线索，`scripts/drift.py` 对照已有架构事实，`scripts/verdict.py` 核对独立记录。维护资料用 `python3 -IB scripts/experience.py --audit`。旧查询参数仅供已有调用兼容，检索排名不作为产品验收条件。
+
 Quality First 是一套给 AI 编程助手使用的 [Agent Skill](skills/quality-first/SKILL.md) 和本地命令行工具。你可以从一次未提交的修改、两份源码目录或一条 PR 开始，不必先为整个项目编写规则。
+
+## 1.1.0-rc.1 本地候选：日常开发和项目体检
+
+| 你可以这样说 | 助手应该做什么 |
+| --- | --- |
+| “修这个问题，做完再复核。” | 日常开发先修复并验证，再从实际差异复核调用者、受影响的旧入口和不应变化的行为。不要求额外复核时不附长报告。 |
+| “只看这两支能否合到一起。” | 仍是日常复核。比较两边和隔离预演，必要时核对真实合并提交；不代为合并。 |
+| “给整个项目做一次体检。” | 明确要求才检查存量，从关键流程找风险；即使今天没有改动也能检查。列明未检查的部分，不自动重构。 |
+
+从可信源码包根目录可直接运行：
+
+```sh
+python3 -IB skills/quality-first/pr/assess.py daily "$repo" --worktree
+python3 -IB skills/quality-first/pr/assess.py checkup "$project" --locations
+python3 -IB resilience_demo.py
+```
+
+前两条只取本地静态线索，不执行项目或批准合并。第三条用离线打印队列演示：保护触发后，没有新任务，谁负责接手？真实环境仍须复验。见[适用范围与回退](docs/v1-1-release.md)、[合并前后、两份导出与报告](skills/quality-first/references/inspection.md)。
+
+## 按需查经验：从用户结果找反例
+
+可以直接对开发助手说：
+
+> Swift 工具提示 CSV 导出成功，但偶尔少最后一行。请只读检查项目里的写入、刷新和成功提示。参考工程经验里的缓冲输出范例，说明怎样证明最后一行确实写入，指出还缺哪些证据。
+
+可对照 Go 的 `encoding/csv.Writer` 和配套 `TestError`。借鉴的是**刷新失败也要传给调用者**。先让表头成功，故意让末行在刷新时被拒写，核对是否仍报成功；正常组逐字节对照。它不证明远端磁盘已经持久化。[复现实验](skills/quality-first/references/transfer.md) · [查来源与许可](docs/sources.md)
+
+内置 **108 个上游、318 个参考点**，包括 274 条导航、42 条固定实现和测试的静态对读、2 条另有本地迁移实验的参照。三类互斥；核读不代表执行了上游测试。没有合适材料就说明缺口。无需数据库、联网或模型密钥。见[历史候选说明](docs/v1-release.md)。
+
+另有 **199 个本地设计的故障对照**，不计入上游数量，也不算实测。例如“Android 转屏后发出两次请求”，可以核对加载任务由谁持有、如何区分界面重建和进程退出。验证必须回到项目代码与实际行为。
+
+预览和结算都减 8 元，可能必须共用优惠判断；运费和优惠碰巧都从 100 元起，却不一定应该共用门槛。告诉助手“只审核本次调整”，它应找出第二个入口、给出能区分两种解释的样例，说明**为什么改或不改**。只读审查不执行重构。
+
+从[经验导航](skills/quality-first/references/experience.md)按问题找规范和先例。报告的 `quality` 提示查证出处，`DECISION_DIVERGENCE` 指向原本相同、后来分开的阈值。它们不是合并指令，不改变业务判定。既要检查漏改，也要避免为了重复数或行数增加抽象。参见[解耦实例](skills/quality-first/references/architecture.md)及[历史三组维护成本对照](docs/quality-trial.md)。
+
+高风险核验请按[严格模式](skills/quality-first/references/pr.md)执行。`release` 与 `build` 标识本次检查器，默认 `version` 是旧版兼容协议；业务范围读 `assessment.coverage` 而非单个 verified。参见[四组首答对比](docs/trials.md)、[原测试保护、打包和回退](docs/candidate.md)。
+
+写前先选同项目实现和对应测试，说明哪些限制不能照搬。已有代码可以直接审核。只读初筛加 `--json --brief`；查漏用 `--json --sites`，再把变化关联到独立确认的规则和实际观测。见[审核参数与范围](skills/quality-first/references/pr.md)。
+
+两个规则可以对同一组结果提出不同强度的先后要求。没有矛盾时分别核验；约束成环则列出争议，不按规则数量投票。某个子包能运行不代表整个组合已验；受信子包验证的环境前提见[组合行为](skills/quality-first/references/system.md)。工作区、导出目录以及旧主线上的结果都不能替代最新集成树复验。
+
+**离线比较三组首答。** `python3 -IB paired.py --trials FILE --trials-sha256 SHA256` 读取由独立评估者冻结的 JSON。`arms` 数组依次为原生、上版、候选，每组含不同的 `version` 摘要、相同的 `conditions` 摘要和非空 `items`。每行包含唯一 `id`、题面摘要 `workload`、`phase`（`first`、`change`、`merge`、`audit`）、布尔值 `highRisk`、`correct`、`falsePositive`、`unsafePass` 和非负整数或 `null` 的 `elapsedMs`、`tokens`、`rework`。摘要均为小写 SHA-256。追加需求另设行，不拿第二次的结果覆盖首版。
+
+仅比较同题同阶段，成本只统计双方都有记录的题目。缺测不填零；`losses`、`highRiskLosses` 和 `unsafePass` 必须单看。评分器不运行答卷，不能证明评分来源、保护措施或授权。退出 0 只表示成功汇总。
 
 ## 测试全绿，为什么用户还是看到 4？
 
@@ -47,13 +99,13 @@ python3 -IB behavior_demo.py
 
 ### 交给 AI 编程助手
 
-把完整的 [skills/quality-first](skills/quality-first) 目录放到客户端支持的技能目录，保留所有子目录；也可以让助手直接阅读 [SKILL.md](skills/quality-first/SKILL.md)。第一次可以这样说：
+先独立校验包摘要。技能包解压后使用整个 `quality-first/`，源码包则选 [skills/quality-first](skills/quality-first)。在新的独立目录试用，不覆盖旧版；也可以让助手直接阅读 [SKILL.md](skills/quality-first/SKILL.md)。首次开启新会话，核对实际加载的版本。第一次可以这样说：
 
 > 用 Quality First 只读审查这次修改。从用户操作开始，找到决定结果的代码和其他读取同一数据的入口。挑一个能让错误实现露馅的输入，再检查一个相邻正常场景和一个应拒绝的操作。告诉我原测试发现了什么、你另外验证了什么、哪些还不知道。不要修改项目或提交代码。
 
 助手负责从需求、示例和已确认的历史约定中提取规则。工具负责追踪改动、记录执行范围、比对实际结果。**单独运行命令行不会启动 AI，也不会自动理解产品需求。**
 
-![从确认规则到寻找反例，再到实际验证](docs/images/workflow.jpg)
+确认规则 → 构造反例 → 实测故障版与当前版 → 核对相邻行为和副作用。
 
 ### 直接运行只读检查
 
@@ -103,6 +155,8 @@ python3 -IB "$QF/pr/review.py" "$R" --base refs/heads/main --head HEAD --json
 
 ## 从静态线索到实际验证
 
+**合计正确，逐项也正确吗？** 运行 `python3 -IB system_demo.py`。两个对象交换目的地，次数不变，观察器仍能指出 `trace.x` 与 `trace.y`。合法换序通过；如果只用少发一次的故障作对照，结果保持未知。新版[组合审核](skills/quality-first/references/system.md)还会从 `runtimeLinks` 反查运行资源、用 `timingLeads` 提示共享状态和时序验证。静态线索不等于发现业务错误。
+
 | 遇到的情况 | 下一步 |
 |---|---|
 | 两个分支各自正常，合在一起出错 | [固定测试清单](skills/quality-first/references/native.md)，分别检查基线、候选及两次干净的合并结果。 |
@@ -121,13 +175,16 @@ Go、Python、JS/TS、Vue、HTML/CSS 和 SQL 的分析深度不同。Java、Kotl
 
 | 命令 | 验证内容 |
 |---|---|
+| `python3 -IB schedule_demo.py` | 两轮实际异步屏障，比较共享与分离实例、旧结果覆盖和过度丢弃；用独立进程核实 SQLite 提交、回滚和异常退出。 |
+| `python3 -IB paired.py --demo` | 按故障族比较两份固定报告；新增命中不能抵销旧能力退化。正式输入格式见 `--help`。 |
 | `python3 -IB stack_demo.py --native` | SQLite → Go → JS 和 Python：零值是否在序列化时丢失。需 Go 和 Node；去掉 `--native` 可只看静态线索。 |
 | `python3 -IB pr_demo.py` | 两个分支合并后出现类型冲突，以及越权写入。 |
 | `python3 -IB live_demo.py` | 浏览器、接口与数据库联调。需 Chrome、Node 和 Playwright。 |
 | `python3 -IB proof_demo.py` | 重复写入、权限拒绝、跨对象误伤与无关失败。 |
 | `python3 -ISB skills/quality-first/examples/migration.py` | 升级、回退及事务失败后，逐行验证零值、空值和其他表。 |
 | `python3 -IB assessment.py --demo` | 用故意混合的对错答案演示漏检、误报和错误归因，不是准确率基准。 |
-| `python3 -IB verify.py` | 对照[具名清单](cases.txt)检查工具自身的测试是否全部完成；跳过、重复和漏跑均不能通过。 |
+| `python3 -IB verify.py` | 对照[具名清单](cases.txt)检查工具自身的测试是否全部完成；跳过、重复和漏跑均不能通过。全套包含本地 Node 运行测试（实测 Node 24）。 |
+| `python3 -IB verify_parallel.py --workers 10` | 可选的 POSIX 并行复验。每个工作进程核对全量发现，只执行分配的完整模块。默认总预算 120 秒；超时失败，不替代原串行校验或 CI。 |
 
 [架构审查](skills/quality-first/references/architecture.md) · [项目记忆（可选）](skills/quality-first/references/memory.md) · [数据保护与出站检查](skills/quality-first/references/privacy.md) · [版本核对与回退](skills/quality-first/references/release.md) · [仓库 CI](.github/workflows/quality.yml)
 

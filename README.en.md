@@ -1,10 +1,49 @@
 # Quality First
 
+Start with the first real workflow and [draft a project standard](skills/quality-first/references/QUALITY.md). Your coding assistant searches the [library](skills/quality-first/references/experience.md) itself and uses the project's existing tools. [Review changes](skills/quality-first/references/guardrails/index.md) only on request, [verify delivery](skills/quality-first/references/acceptance/index.md) against actual outcomes, and keep [project notes](skills/quality-first/references/PROJECT-NOTES.md) when helpful. [Agent integration](skills/quality-first/adapters/README.md) needs no additional service.
+
 **Ask your coding assistant to follow a change all the way to the user. Find out what broke, what still works, and what nobody tested.**
 
 [中文](README.md) · [Try the demo](#try-the-demo) · [Review your project](#review-your-project) · [Read the report](#read-the-report) · [License](#license)
 
 Quality First combines an [Agent Skill](skills/quality-first/SKILL.md) with local command-line tools. Start with uncommitted changes, two source exports, or a pull request. You don't need a project-wide policy to start a read-only review.
+
+## 1.1.0-rc.1 local candidate: two scopes, not two standards
+
+**Daily development** follows the change and its consumers. Ask for a separate review after implementation if you want one. A branch review belongs here too: compare both sides, the isolated preview and, if available, the actual two-parent result. None of these actions merges a branch.
+
+**Project checkup** is opt-in. It inspects the current project, including unchanged files, and names coverage gaps. An empty diff is not a clean bill of health. Neither mode automatically refactors the project.
+
+```sh
+python3 -IB skills/quality-first/pr/assess.py daily "$repo" --worktree
+python3 -IB skills/quality-first/pr/assess.py daily "$repo" --base "$base" --head "$topic" --json
+python3 -IB skills/quality-first/pr/assess.py checkup "$project" --locations
+python3 -IB resilience_demo.py
+```
+
+Run from the trusted source archive. The first three commands collect local static leads, not runtime proof or approval. The last exercises an offline print queue: what happens when work stops arriving? [Scope, limits and rollback](docs/v1-1-release.md) · [Review examples](skills/quality-first/references/inspection.md) (Chinese)
+
+## Optional references: find the failure before writing the fix
+
+A Swift utility reports a successful CSV export, but the last row sometimes disappears. Ask your assistant to trace writes, flushes and the success notification, then read the buffered output example in the [engineering library](skills/quality-first/references/experience.md). The Markdown and source cards are directly readable without Python. Maintainers can run `python3 -IB skills/quality-first/scripts/experience.py --audit` to check local material. Old query flags are for compatibility only.
+
+Go’s `encoding/csv.Writer` and `TestError` illustrate the distinction between accepting bytes and finishing a write. Accept a header, refuse the final flush and check the success message. Compare the entire output on a normal run. This does not establish durability on a network volume. [Local experiments](skills/quality-first/references/transfer.md) · [Sources and licenses](docs/sources.md)
+
+The library covers **318 practices from 108 repositories**: 274 navigation pointers, 42 static readings of pinned code and tests, and 2 pinned readings with separate local experiments. The counts are exclusive. No upstream test execution is implied. There is no model key, server or database requirement. References cannot change an audit verdict.
+
+Separately, **199 locally authored comparisons** describe failure scenarios and possible checks. They are not additional upstream findings or executed tests. For example, “Android sends two requests after rotation” raises a question about the lifetime of the loading task. Check it across screen recreation and process death separately.
+
+**Install or roll back.** Verify the supplied SHA-256 values independently. Unpack to a new directory and select `quality-first/` from the skill ZIP or `quality-first/skills/quality-first/` from the source ZIP. Keep all subdirectories, including the evidence index. Select one copy in the client and check the loaded version in a new session. To roll back, select the complete previous copy, restart the session and rerun checks; never overlay packages or reuse receipts. For local discovery use Python 3.11+ on macOS or Linux. Project detection uses bounded filename and manifest hints, not execution. Pass only a short, sanitized task and an approved module path. CLI messages and practice notes are primarily in Chinese. [Scope and limitations](docs/v1-release.md)
+
+Preview and checkout may need the same discount rule. Shipping and discounts may merely share a threshold today. Ask the assistant to trace both callers and show an input that distinguishes the interpretations, not to merge similar code automatically. Review-only work never authorizes a refactor.
+
+Use the [reference map](skills/quality-first/references/route.md) as needed. The optional `quality` list points to local reading; `DECISION_DIVERGENCE` highlights a previously matching threshold that changed on one side. Neither defines business intent or grants approval. See the [maintenance examples](skills/quality-first/references/architecture.md) and [three-arm quality trial](docs/quality-trial.md).
+
+Follow the [strict review guide](skills/quality-first/references/pr.md) for high-risk changes. `release` and `build` identify the inspector; `version` is the legacy wire contract unless `--strict` is selected. Check `assessment.coverage` separately from scenario results. See [paired trials](docs/trials.md) and [packaging](docs/candidate.md).
+
+For new work, start with an implementation and its test in the same project. Review existing work directly. Use `--json --brief` for triage and `--json --sites` to identify changes for independently confirmed rules. See the [review guide](skills/quality-first/references/pr.md). Compatible ordering requirements are checked separately. A successful isolated component check is not a system pass. Recheck the latest integration tree, not a working copy or an earlier base.
+
+`python3 -IB paired.py --trials FILE --trials-sha256 SHA256` summarizes externally graded JSON. Supply `arms` in native, previous, candidate order, each with a distinct `version`, the same `conditions` and nonempty `items`. Each row contains a unique `id`, `workload`, `phase` (`first`, `change`, `merge`, `audit`), booleans `highRisk`, `correct`, `falsePositive`, `unsafePass`, and nonnegative integers or null for `elapsedMs`, `tokens`, `rework`. Use lowercase SHA-256 for versions, conditions, workloads and file pins. Record new requirements separately. Only matched observations contribute to cost deltas. Inspect losses and unsafe passes separately. Exit 0 means scored, never approved.
 
 ## All tests passed. Why does the user still see 4?
 
@@ -99,6 +138,8 @@ The overall result is still `UNVERIFIED`. Likewise, a privacy block is not a bus
 
 ## Turn a lead into a test
 
+**Correct totals, wrong recipients?** Run `python3 -IB system_demo.py`. Swapping two destinations without changing totals yields `trace.x` and `trace.y`. Either legal order passes. A control that only drops one delivery leaves the rule unverified. The optional [physical trace protocol](skills/quality-first/references/system.md) checks per-object receipts, required precedence, capture windows and instance identity. Static `runtimeLinks` and `timingLeads` are prompts for investigation, not observed failures.
+
 | Situation | Next step |
 |---|---|
 | Two branches pass separately and fail together | Pin a [native inventory](skills/quality-first/references/native.md) and run the base, head and two fresh integration copies. |
@@ -117,6 +158,8 @@ Run these from the repository root. The demos deliberately trigger failures; che
 
 | Command | What to look for |
 |---|---|
+| `python3 -IB schedule_demo.py` | Two rounds of controlled interleavings, shared and separate instances, stale writes and excessive rejection, then SQLite rollback and crash recovery in separate processes. |
+| `python3 -IB paired.py --demo` | Compare two pinned reports by fault family without cancelling out regressions. See `--help` for the input format. The full verification suite also needs Node (tested with Node 24). |
 | `python3 -IB stack_demo.py --native` | A zero lost between SQLite, Go, JS and Python. Requires Go and Node; omit `--native` for static analysis. |
 | `python3 -IB pr_demo.py` | A type conflict after integration and an unauthorized writer. |
 | `python3 -IB live_demo.py` | Browser, API and database checks. Requires Chrome, Node and Playwright. |
@@ -124,6 +167,7 @@ Run these from the repository root. The demos deliberately trigger failures; che
 | `python3 -ISB skills/quality-first/examples/migration.py` | Zero, null and neighboring records after migration, downgrade and rollback. |
 | `python3 -IB assessment.py --demo` | Deliberately mixed predictions illustrate misses, false positives and attribution errors. This is not a benchmark. |
 | `python3 -IB verify.py` | Check actual completions against the toolkit's [test inventory](cases.txt). Missing, duplicate or skipped tests cannot pass. |
+| `python3 -IB verify_parallel.py --workers 10` | Optional POSIX recheck with full discovery in each worker, whole-module assignment and a 120-second shared worker budget. It does not replace serial verification or CI. |
 
 [Architecture](skills/quality-first/references/architecture.md) · [Optional project memory](skills/quality-first/references/memory.md) · [Privacy and outgoing data](skills/quality-first/references/privacy.md) · [Delivery and rollback](skills/quality-first/references/release.md) · [Repository CI](.github/workflows/quality.yml)
 

@@ -31,7 +31,33 @@ def _complete_expression(text, end):
     return following == len(text) or text[following] not in '+-*/%|?&.([`^<>!='
 
 
-def _python_values(text):
+# Only recognize closed questions about state, never arbitrary text ending in '?'.
+_STATE = (r'(?:已|已经|仍|还|被)?(?:为空|有效|正确|一致|过期|存在|可用|可见|启用|配置|设置|填写|'
+          r'保存|泄露|安全|绑定|运行|登录|锁定|激活|失效|正常|需要重置)')
+_QUESTION = re.compile(rf'''(?:是什么|(?:为什么|是否){_STATE}(?:(?:并且?|且|或){_STATE}){{0,3}})
+                           [ \t]*(?=[？?。！，,；;！!"'`\n]|$)''', re.X)
+_NAME = r'[a-zA-Z_$][\w$]*+(?:(?:\?\.|\.)[a-zA-Z_$][\w$]*+)*+'
+_ARM = rf'''(?:{_NAME}|""|'')'''
+_CHOICE = re.compile(rf'''(?:{_NAME}\s*\?\s*{_ARM}\s*:\s*{_ARM}|{_ARM}\s*(?:\?\?|\|\|)\s*{_ARM}|""|'')
+                         (?=[ \t]*(?:[;,}}\]]|//|$|\n))''', re.X)
+
+
+def _selection(node):
+    pending = [node]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, ast.IfExp):
+            pending.extend((value.test, value.body, value.orelse))
+        elif isinstance(value, ast.BoolOp):
+            pending.extend(value.values)
+        elif isinstance(value, ast.Constant) and value.value in (None, ''):
+            continue
+        elif not _reference(value):
+            return False
+    return True
+
+
+def _python_values(text, static):
     # AST positions are UTF-8 byte offsets. Only complete RHS expressions may
     # qualify: accepting a reference prefix would hide a literal fallback.
     with warnings.catch_warnings():
@@ -43,6 +69,7 @@ def _python_values(text):
     raw = text.encode()
     offsets = [0] + [m.end() for m in re.finditer(b'\n', raw)]
     values = {}
+    is_reference = _selection if static else _reference
     for node in ast.walk(tree):
         if isinstance(node, (ast.arg, ast.AnnAssign)) and node.annotation:
             annotation = node.annotation
@@ -57,7 +84,7 @@ def _python_values(text):
         else:
             continue
         for value in candidates:
-            if _reference(value):
+            if is_reference(value):
                 start = offsets[value.lineno - 1] + value.col_offset
                 end = offsets[value.end_lineno - 1] + value.end_col_offset
                 values[start] = raw[start:end].decode()
@@ -94,10 +121,10 @@ _CONTINUE = re.compile(r'(?:\\\n\s*|\(\s*)*')
 _UNQUOTED = re.compile(r'[^\n,;]*')
 
 
-def _contexts(path, text):
+def _contexts(path, text, static):
     refs, sql = {}, set()
     if path.endswith('.py'):
-        values = _python_values(text)
+        values = _python_values(text, static)
         cursor = byte_offset = 0
         for field in privacy.FIELD.finditer(text):
             op = _OP.match(text, field.end())
@@ -140,24 +167,34 @@ def _contexts(path, text):
                     annotation = _TYPE.match(text, start)
                     if annotation and '=' in annotation[0]:
                         start = annotation.end()
-                expr = _EXPR.match(text, start)
+                expr = None
+                if static and path.endswith(JS + ('.java', '.swift')):
+                    expr = _CHOICE.match(text, start)
+                if not expr:
+                    expr = _EXPR.match(text, start)
                 if expr and _complete_expression(text, expr.end()):
                     refs[op.end()] = expr[0]
     return refs, sql
 
 
-def _occurrences(path, data):
+def _occurrences(path, data, static):
     if data is None:
         return []
     # Match Python's universal-newline parser before computing byte/line offsets.
     text = data.decode('utf-8-sig').replace('\r\n', '\n').replace('\r', '\n')
-    refs, sql = _contexts(path, text)
+    refs, sql = _contexts(path, text, static)
+    prompts = set()
     breaks = [i for i, ch in enumerate(text) if ch == '\n']
     rows, parts = [], []
     cursor = 0
     for field in privacy.FIELD.finditer(text):
         op = _OP.match(text, field.end())
-        if not op or op.end() == len(text):
+        if not op or (not static and op.end() == len(text)):
+            continue
+        if static and _QUESTION.match(text, field.end()):
+            prompts.add(field.lastgroup)
+            parts.extend((text[cursor:field.start()], ' '))
+            cursor = field.end()
             continue
         start = op.end()
         annotation = _TYPE.match(text, start) if path.endswith('.py') and ':' in op[0] else None
@@ -173,8 +210,11 @@ def _occurrences(path, data):
             kind, value = 'reference', env[0]
         else:
             kind, value = 'uncertain', _UNQUOTED.match(text, start)[0]
-        if value in ('', "''", '""', '``'):
-            continue
+        if value in ('', "''", '""', '``') and kind != 'reference':
+            if not static or not path.endswith(_HOST_LANGUAGES):
+                continue
+            # An empty prefix can precede an unsafe default or concatenation.
+            kind, value = 'uncertain', _UNQUOTED.match(text, start)[0]
         rows.append((1 + bisect_right(breaks, field.start()), (field.lastgroup, kind, value)))
         # Remove only the classified label, never its value or the rest of a
         # line: independent signatures and normalized data must still block.
@@ -182,7 +222,7 @@ def _occurrences(path, data):
         cursor = field.end()
     parts.append(text[cursor:])
     rest = ''.join(parts)
-    residual = privacy.classify(rest) | (privacy.classify(text) - {key[0] for _, key in rows})
+    residual = privacy.classify(rest) | (privacy.classify(text) - prompts - {key[0] for _, key in rows})
     if residual:
         located = set()
         for number, line in enumerate(rest.split('\n'), 1):
@@ -204,10 +244,19 @@ def _occurrences(path, data):
 
 
 def analyze(path: str, before: bytes | None, after: bytes | None) -> list[dict]:
-    old = _occurrences(path, before)
+    return _analyze(path, before, after, static=True)
+
+
+def analyze_execution(path: str, before: bytes | None, after: bytes | None) -> list[dict]:
+    """Snapshot checks must not inherit PR-only reductions in severity."""
+    return _analyze(path, before, after, static=False)
+
+
+def _analyze(path, before, after, *, static):
+    old = _occurrences(path, before, static)
     remaining = Counter(key for _, key in old)
     findings = []
-    for line, key in _occurrences(path, after):
+    for line, key in _occurrences(path, after, static):
         category, kind, _ = key
         origin = 'introduced'
         if remaining[key]:

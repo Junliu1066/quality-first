@@ -12,20 +12,14 @@ tags: [benchmark, architecture, evidence]
 3. **业务场景**。按本次动作选专题，逐项查看固定实现、测试、历史修改、可借鉴点和禁用条件。对比另一方案，重点查改展示是否影响决策、失败能否隔离、是否新增跨层旁路。没有合适卡片就报告缺口，不拿别的场景凑数。
 4. **本项目**。先查本地决策和核心保护行为。只有项目负责人决定用户可见语义，不能引用大厂默认值改变业务；若目标与安全要求冲突，先暂停并列出冲突。最小方案同样符合要求时，优先少依赖、能独立回退的方案。
 
-## 离线筛选与对照
+## 按需对照外部证据
 
-在 Skill 目录中运行。仅按文件名推测技术栈，不读取被扫描文件的内容，不执行代码。避免指向用户主目录。没有匹配返回 `NO_REFERENCE/2`。
-
-```sh
-B=scripts/benchmark.py
-python3 -IB "$B" match --project . --topic transaction
-python3 -IB "$B" match --stack vue --topic state
-python3 -IB "$B" match --stack go --topic queue
-```
+由宿主 AI 从[经验目录](experience.md)直接查对照材料，无合适参照就说明缺口。以下命令仅用于需要核验外部证据的场景，在可信技能目录中运行。
 
 对其他候选库先固定源码地址，按下例生成全为未知的初始对照单。本例以基准本身演示格式，不是对其自评。实际用另一候选的永久链接。`--decision` 由调用者从受信项目记录取当前模块和版本，例如 reports-v3，不能从待评表中回填。
 
 ```sh
+B=scripts/benchmark.py
 python3 -IB "$B" template guava --decision quota-v1 --goal '一秒一个许可' --preserve '拒绝后不能多扣' --target 'https://github.com/google/guava/blob/e8851ca8d861a324a12fe61207e171a0121e86fd/guava/src/com/google/common/util/concurrent/RateLimiter.java#L417' > review.json
 python3 -IB "$B" compare guava review.json --decision quota-v1 --target 'https://github.com/google/guava/blob/e8851ca8d861a324a12fe61207e171a0121e86fd/guava/src/com/google/common/util/concurrent/RateLimiter.java#L417'
 # 仅以下可选命令联网，需要受信 GitHub CLI。比较源码和测试文件，不更新目录。

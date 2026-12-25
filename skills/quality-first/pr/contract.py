@@ -9,6 +9,9 @@ from boundary import load, require
 from privacy import classify
 
 
+EXPORT_LIMITS = dict(files=4000, entries=6000, bytes=32 * 1024**2, largestBytes=2 * 1024**2)
+
+
 def identifier(value):
     require(isinstance(value, str) and re.fullmatch(r'[\w][\w.:-]{0,95}', value) and not classify(value))
 
@@ -112,7 +115,7 @@ def _walk(root):
             name = item.relative_to(root).as_posix()
             relative(name)
             info = item.lstat()
-            if count > 6000:
+            if count > EXPORT_LIMITS['entries']:
                 raise ValueError('SNAPSHOT_LIMIT')
             if stat.S_ISDIR(info.st_mode):
                 entries.append(item)
@@ -140,7 +143,8 @@ def directory(root, selected=None):
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
             raise ValueError('UNSAFE_WORKTREE')
         size += info.st_size
-        if info.st_size > 2 * 1024**2 or size > 32 * 1024**2 or len(files) >= 4000:
+        if (info.st_size > EXPORT_LIMITS['largestBytes'] or size > EXPORT_LIMITS['bytes']
+                or len(files) >= EXPORT_LIMITS['files']):
             raise ValueError('SNAPSHOT_LIMIT')
         with os.fdopen(os.open(item, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
             require(os.path.samestat(os.fstat(stream.fileno()), info))

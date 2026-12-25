@@ -6,7 +6,7 @@ from pathlib import PurePosixPath
 import re
 import tomllib
 
-import assertions
+import testguard
 
 
 _DEPENDENCIES = ('package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock',
@@ -30,6 +30,18 @@ def _is_test(file):
     return (file.suffix == '.py' and file.name.startswith('test')
             or bool({'test', 'tests', '__tests__', 'spec'} & set(file.parts[:-1]))
             or bool(re.search(r'(^test(?:_|$)|[._](?:test|spec)$|Tests?$|Spec$)', file.stem)))
+
+
+def business_exempt(file: PurePosixPath, data: bytes) -> bool:
+    """Broad test discovery alone cannot remove an affected business path."""
+    if not _is_test(file):
+        return False
+    if file.suffix == '.py':
+        return testguard.python_suite(data)
+    if file.suffix == '.go':
+        return file.name.endswith('_test.go')
+    # A directory named tests/spec can contain production modules too.
+    return bool(re.search(r'[._](?:test|spec)$|Tests?$|Spec$', file.stem))
 
 
 def _embedded_rules(name, data):
@@ -98,17 +110,14 @@ def analyze(before, after, changed, policy):
         base, candidate = before.get(path, b''), after.get(path, b'')
         for row in _controls(path, base, candidate, policy.get('protected', [])):
             findings.append(dict(path=path, **row))
-        if not _is_test(file):
+        if not (_is_test(file) or testguard.supplemental_path(file, file.suffix in _JS)):
             continue
         touched.append(path)
         if path not in after:
             findings.append(dict(path=path, code='TEST_REMOVED', level='gap',
                                  detail='测试文件被移除，需核对迁移和替代证据'))
             continue
-        if file.suffix == '.py':
-            rows = assertions.python_delta(base, candidate)
-        else:
-            rows = assertions.other_delta(base, candidate, file.suffix in _JS)
+        rows = testguard.delta(file, base, candidate, file.suffix in _JS, existed=path in before)
         findings.extend(dict(path=path, **row) for row in rows)
     return dict(findings=findings, removedCases=removed,
                 addedCases=sorted(new - old) if valid_old and valid_new else [], touchedTests=touched)

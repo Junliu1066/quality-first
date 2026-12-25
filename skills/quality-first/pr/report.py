@@ -4,15 +4,39 @@ import hashlib
 import json
 import re
 
-from outbound_files import private_path
+from outbound_files import path_rules
+import navigation
 import outcomes
-from privacy import classify
 
 
 STATUS = ('SCOPED_CHECK', 'BLOCK', 'UNVERIFIED', 'STALE')
 LABELS = ('限定检查完成', '阻断', '待核实', '证据已过期')
 LEVEL = {'block': '阻断', 'stale': '过期', 'gap': '待核实', 'warn': '提醒'}
 ADVICE = {
+    'SITE_NOT_PROVEN': '每个变更函数需独立反证，核对目标输入、调用记录和实际返回值。',
+    'SCOPE_REQUIRED': '高风险检查需要外部固定的位置、行为与预期。',
+    'CLAIMS_UNVERIFIED': '核对独立来源、当前对象、答案方向和完整性。',
+    'RECONCILE_VIOLATION': '独立记录存在确定差异；检查对应步骤，不用缺证项抵消。',
+    'TEST_COMMENT_REVIEW': '测试注释发生变化；核实工具指令、构建和用例发现没有改变。',
+    'TEST_ADDITION_REVIEW': '核实新增用例不影响已有夹具、注册顺序和原有断言。',
+    'SCOPE_LIMIT': '位置超过预算。按独立依赖闭包拆批，另核跨批接口，不合并为整体通过。',
+    'TREE_LIMIT': '快照超限。清点依赖后用受控导出审查各批，未覆盖范围保持待核实。',
+    'ISOLATED_ONLY': '只核验了局部范围；恢复完整依赖后，在父快照重验。',
+    'INVALID_ISOLATION': '核对仓外隔离计划及其字段。',
+    'ISOLATION_UNTRUSTED': '由独立审查方重新固定隔离范围和清单。',
+    'ISOLATION_ENVIRONMENT': '先准备受信的隔离环境，再执行该行为。',
+    'ISOLATION_DEPENDENCY': '补齐该子包的依赖并核对完整清单。',
+    'ISOLATION_BOUNDARY': '先查清共享依赖和子包边界，不裁剪必需文件。',
+    'ISOLATION_STALE': '重新核对子包与父快照，固定新指纹。',
+    'BASIS_UNVERIFIED': '外部依据未固定或映射与规则不一致，未执行。',
+    'BEHAVIOR_SCOPE_UNRESOLVED': '核对未映射位置和缺少实际观测的行为。',
+    'INVALID_SCOPE': '请核对仓外计划、依据索引及各自的字段。',
+    'STALE_SCOPE_PLAN': '计划与当前受测树不符，请重新核对范围。',
+    'RUNTIME_RESOURCE_MISSING': '运行时资源在候选包中缺失。核对真实加载路径、生成步骤和裁剪包。',
+    'RUNTIME_RESOURCE_UNKNOWN': '不能确定运行资源路径，补查实际打包与条件加载。',
+    'RUNTIME_RESOURCE_LIMIT': '资源关系超出静态预算，核对受影响入口的实际资源清单。',
+    'ASSERTION_REMOVED': '原测试的断言可能消失。用相同故障验证替代测试仍会失败。',
+    'TEST_EARLY_RETURN': '原断言前可能提前退出，核对实际执行与故障敏感性。',
     'UNTRUSTED_TOOL': '解析器不符合受信路径或版本要求。请使用项目外已核对的工具。',
     'BASE_ANALYSIS_GAP': '老版本存在未解析路径，请核对已消失的使用方，不能推断都已迁移。',
     'AMBIGUOUS_IMPORT': '有同名的导入候选，按实际构建路径确认。',
@@ -55,7 +79,6 @@ ADVICE = {
     'POSSIBLE_UNAUTHORIZED_WRITE': '发现疑似跨模块写入，请核对运行时所有者。',
     'INVALID_REF': '需要完整提交号或完整分支引用，不能用短名猜测。',
     'NO_COMMON_ANCESTOR': '历史没有共同祖先，先核对仓库来源。',
-    'TREE_LIMIT': '快照超出容量限制，改用完整受控环境或分范围审查。',
     'SHALLOW_REPOSITORY': '浅克隆无法证明历史关系，需完整副本。',
     'UNSUPPORTED_TREE_ENTRY': '快照包含符号链接或子模块，需单独核对。',
     'SUBJECT_CHANGED': '版本、工具或规则变化，先前结论失效。',
@@ -64,7 +87,9 @@ ADVICE = {
     'UNAUTHORIZED_WRITE': '新增写入不属于约定模块。改用所有者的入口，复测拒绝时零写入。',
     'FORBIDDEN_DEPENDENCY': '新增依赖穿过禁止的边界。沿调用链移回正确职责。',
     'MULTIPLE_WRITERS': '可能有第二个写入入口。核实对象是否相同及迟到写入。',
-    'DUPLICATE_DECISION': '多个位置重复判断。用同一边界输入核对结果和决策归属。',
+    'DUPLICATE_DECISION': '判断结构或条件项相似，不代表语义相同。核对分组、短路顺序和边界输入。',
+    'DECISION_DIVERGENCE': '原先相同的阈值有一处仍在使用旧值。核对两处是否应同步变化，或本就是独立规则。',
+    'TEST_BEHAVIOR_CHANGED': '原测试或夹具发生变化。对照旧输入、执行路径和断言，独立重放历史故障。',
     'DEPENDENCY_CYCLE': '新依赖形成环，核对变化方向，避免双方读取内部实现。',
     'MIXED_RESPONSIBILITY': '判断、状态修改和外部动作混在一起，检查是否应分开。',
     'RELATED_CONSUMERS': '还有共享字段、接口或声明契约的消费者，补测相邻功能。',
@@ -111,9 +136,39 @@ ADVICE = {
 }
 
 
+RECOVERY = {
+    'STALE': '重新核对版本、规则和工具指纹，再从新初态复测。',
+    'RULE_NOT_CONFIRMED': '由需求负责人确认规则和保留行为。',
+    'CONFLICTING_EXPECTATIONS': '核对相同输入下有分歧的预期，再执行相关规则。',
+    'OBSERVER_INCOMPLETE': '检查观测器回执与步骤，补齐中断的轮次。',
+    'OBSERVATION_REQUIRED': '核对指纹和隔离条件后，用独立观测器回放三组输入。',
+    'PATH_UNAVAILABLE': '核对受测树中的入口及依赖路径。',
+    'UNSAFE_CONTROL': '先核查对照版本的安全边界。',
+}
+
+
+def _next(row):
+    gaps = row['gaps']
+    if 'STALE' in gaps:
+        return RECOVERY['STALE']
+    if row['state'] == 'violated':
+        return '按实际差异修复后，复测目标、邻项与拒绝路径。'
+    for code in gaps:
+        if code in ADVICE:
+            return ADVICE[code]
+    for code in gaps:
+        if code in RECOVERY:
+            return RECOVERY[code]
+    if gaps:
+        return '核对故障变体与对照输入，确认同一断言能区分错误。'
+    if row['state'] == 'scenario-only':
+        return '仅覆盖计划场景；补充独立依据和变更位置映射。'
+    return '与项目必测清单和未映射位置交叉复核。'
+
+
 def finish(result, locations):
     def path(value):
-        if (locations and not private_path(value) and not classify(value)
+        if (locations and not path_rules(value)
                 and re.fullmatch(r'[\w ./+@-]{1,240}', value) and not value.startswith('/')):
             return value
         return 'file-' + hashlib.sha256(value.encode()).hexdigest()[:12]
@@ -134,15 +189,21 @@ def finish(result, locations):
             item['related'] = paths(item['related'])
     for field in ('changed', 'affected', 'conflicts'):
         result[field] = paths(result[field])
+    result['timingLeads'] = paths(result.get('timingLeads', []))
     for field in ('addedEdges', 'removedEdges'):
         result[field] = [paths(edge) for edge in result.get(field, [])]
     outcomes.finish(result, path)
-    for link in result.get('impactLinks', []) + result.get('relations', []):
+    for row in result['acceptance']['behaviors']:
+        row['next'] = _next(row)
+    for link in result.get('impactLinks', []) + result.get('relations', []) + result.get('runtimeLinks', []):
         for field in ('source', 'consumer'):
             link[field] = path(link[field])
     for peer in result['peers']:
         for field in ('overlap', 'conflicts'):
             peer[field] = paths(peer[field])
+    # Optional pointers are a projection, never an input to the decision.
+    if not counts['stale'] and (quality := navigation.summarize(result)):
+        result['quality'] = quality
     return exit_code
 
 
@@ -150,13 +211,19 @@ def render(result, code, as_json):
     if as_json:
         return json.dumps(result, ensure_ascii=False, sort_keys=True)
     history = result.get('history')
-    lines = [f'Quality First 0.6 · {LABELS[code]}（不代表合并许可）']
+    lines = [f"Quality First {result.get('release', result['version'])} · {LABELS[code]}（不代表合并许可）"]
     axes = result['assessment']
-    lines.append(f"业务：{axes['business']} · 项目测试：{axes['execution']} · 源码隐私：{axes['privacy']} · 外发另核")
+    lines.append(f"工程：{axes['engineering']} · 业务：{axes['coverage']} · 答卷：{axes['claims']} · 项目测试：{axes['execution']} · "
+                 f"源码隐私：{axes['privacy']} · 外发另核")
+    if result.get('scope') == 'git':
+        lines.append('预合并测试：' + result['acceptance']['integration']['state'])
+    summaries = {row['rule']: row for row in result['acceptance']['behaviors']}
     for rule in result.get('business', {}).get('rules', []):
-        lines.append(f"  {rule['id']} [{rule['basis']}] {rule['entry']}：{rule['state']} · "
-                     f"反例 {rule['sensitivity']} · 原测试 {rule['projectChallenge']['state']} · "
-                     f"缺口 {', '.join(rule['gaps']) or '无'}")
+        row = summaries[rule['id']]
+        lines.append(f"  {rule['id']} [{rule['basis']}] {rule['entry']}：补测 {rule['state']} · "
+                     f"反例 {'stale' if 'STALE' in row['gaps'] else rule['sensitivity']} · 原测试 {row['projectChallenge']} · "
+                     f"缺口 {', '.join(row['gaps']) or '无'}")
+        lines.append(f"    下一步：{row['next']}")
         for delta in rule['differences'][:3]:
             lines.append(f"    {delta['case']} 第 {delta['step']} 步 {delta['action']}："
                          f"{delta['channel']}.{delta['field']} 不符（{delta['phase']}）")
@@ -199,13 +266,18 @@ def render(result, code, as_json):
         first.setdefault(row['code'], row)
     for row in list(first.values())[:12]:
         where = row.get('path', '') + (':' + str(row['line']) if row.get('line') else '')
-        chain = ' → '.join([where, *row.get('related', [])[:6]]).strip(' →')
+        related = row.get('related', [])[:6]
+        if 'relatedLines' in row:
+            related = [f'{file}:{line}' for file, line in zip(related, row['relatedLines'][:6], strict=True)]
+        chain = ' → '.join([where, *related]).strip(' →')
         n = grouped[row['code']]
         count = f'，共 {n} 处' if n > 1 else ''
         origin = f" · {row['origin']} {row['category']}" if 'origin' in row else ''
         lines.append(f"[{LEVEL[row['level']]}] {row['detail']} {chain} ({row['code']}{origin}{count})")
     if len(result['findings']) > min(12, len(grouped)):
         lines.append('同类只列一处，请用 --json 查看完整清单。')
+    if result.get('quality'):
+        lines.append('代码质量参考（非判定）：' + '、'.join(item['guide'] for item in result['quality']))
     if result.get('reviewTasks'):
         lines.append('AI 待查（以下不是已执行结果）：')
         for task in result['reviewTasks'][:5]:

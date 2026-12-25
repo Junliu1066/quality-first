@@ -79,6 +79,28 @@ def _receiver(node, source):
     return '.'.join([root, *reversed(parts)])
 
 
+_MIRROR = {ast.Lt: ast.Gt, ast.LtE: ast.GtE, ast.Gt: ast.Lt, ast.GtE: ast.LtE,
+           ast.Eq: ast.Eq, ast.NotEq: ast.NotEq}
+
+
+@dataclass(frozen=True)
+class Threshold:
+    shape: tuple[str, type, type]
+    value: int | float
+
+
+def _decision_key(test):
+    """Group simple numeric guards without reordering calls or boolean expressions."""
+    if isinstance(test, ast.Compare) and len(test.ops) == 1 and type(test.ops[0]) in _MIRROR:
+        operand, literal, op = test.left, test.comparators[0], type(test.ops[0])
+        if isinstance(operand, ast.Constant):
+            operand, literal, op = literal, operand, _MIRROR[op]
+        if (isinstance(operand, (ast.Name, ast.Attribute)) and isinstance(literal, ast.Constant)
+                and type(literal.value) in (int, float)):
+            return Threshold((ast.dump(operand), op, type(literal.value)), literal.value)
+    return ast.dump(test)
+
+
 def _python(text, source, files, facts):
     with warnings.catch_warnings():
         # Syntax warnings can include excerpts of the candidate on stderr.
@@ -113,7 +135,7 @@ def _python(text, source, files, facts):
             if flags is not None:
                 flags.add('decision')
             if isinstance(node.test, (ast.Compare, ast.BoolOp)):
-                facts.decisions.setdefault(ast.dump(node.test), node.lineno)
+                facts.decisions.setdefault(_decision_key(node.test), {})[owner] = node.lineno
         if isinstance(node, ast.AnnAssign) and node.value is None:
             continue  # A bare annotation does not assign the field.
         pending.extend((child, scope, owner) for child in ast.iter_child_nodes(node))

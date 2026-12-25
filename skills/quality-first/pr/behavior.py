@@ -14,13 +14,15 @@ import contract
 import evidence
 import integrity
 import journey
+import native_run
+import siteproof
 
 
 def _digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def read(args, roots, tree):
+def read(args, roots, tree, *, stale_names=None):
     if args.behavior is None:
         return None
     try:
@@ -37,6 +39,8 @@ def read(args, roots, tree):
     except (OSError, TypeError, ValueError, KeyError, RecursionError, OverflowError) as exc:
         raise ValueError('INVALID_BEHAVIOR') from exc
     if tree != plan['tree'] or _digest(observer) != plan['observer']:
+        if stale_names is not None:
+            stale_names(plan)
         raise ValueError('BEHAVIOR_STALE')
     return plan, stamp, observer
 
@@ -81,7 +85,8 @@ def _variant(rule, pair):
 
 def _unsafe(rule, pair):
     path = rule['fault']['path']
-    if integrity._is_test(PurePosixPath(path)) or integrity._is_test(PurePosixPath(rule['entry'])):
+    if any(integrity.business_exempt(PurePosixPath(p), pair['after'][p])
+           for p in (path, rule['entry'])):
         return True
     if rule['fault']['op'] == 'baseline' and path in pair['before']:
         return evidence.unsafe(path, pair['before'][path])
@@ -98,7 +103,15 @@ def _challenge(rule, pair, spec):
                             dict(spec, required=required))
     trace = test['execution']
     state = 'unknown'
-    if trace['state'] == 'observed' and 'line' in fault:
+    if trace['state'] == 'observed' and spec['runner'] == 'node':
+        # A suite can touch this module in setup. No claim about *which*
+        # named assertion, changed line or branch noticed the intervention.
+        touched = trace['cases'].get('suite', {}).get(fault['path'])
+        if test['status'] == 'MATCH':
+            state = 'suite-survived' if touched else 'not-observed'
+        elif test['status'] == 'BLOCK' and touched and test['failed']:
+            state = 'suite-failed-on-variant'
+    elif trace['state'] == 'observed' and 'line' in fault:
         touched = {name for name, paths in trace['cases'].items() if fault['line'] in paths.get(fault['path'], [])}
         if test['status'] == 'MATCH':
             state = 'survived' if touched else 'not-observed'
@@ -107,10 +120,10 @@ def _challenge(rule, pair, spec):
     return dict(state=state, snapshot=test['snapshot'], inventory=test['status'], failed=len(test['failed']))
 
 
-def _observe(observer, files, modes, entry, case, run):
+def _observe(observer, files, modes, entry, case, run, profile):
     # Input only: no expected values, control role, scenario name or fault description.
     steps = [dict(action=s['action'], input=s['input'], ticket=secrets.token_hex(16)) for s in case['steps']]
-    with tempfile.TemporaryDirectory(prefix='qf-journey-') as tmp, tempfile.TemporaryFile() as output:
+    with tempfile.TemporaryDirectory(prefix='qf-journey-') as tmp:
         home = Path(tmp).resolve()
         root = home / 'snapshot'
         root.mkdir()
@@ -124,21 +137,26 @@ def _observe(observer, files, modes, entry, case, run):
         runner = home / 'observe.py'
         runner.write_bytes(observer)
         request = dict(run=run, root=str(root), entry=entry, steps=steps)
-        proc = subprocess.run([sys.executable, '-ISB', runner], cwd=home, input=json.dumps(request).encode(),
-                              env=dict(PATH=os.defpath, HOME=str(home), TMPDIR=str(home)),
-                              stdout=output, stderr=subprocess.DEVNULL, timeout=15)
+        command = [sys.executable, '-ISB']
+        if profile:
+            command.append(Path(siteproof.__file__).resolve())
+        proc = native_run.bounded_run([*command, runner], cwd=home, input=json.dumps(request).encode(),
+                                      env=dict(PATH=os.defpath, HOME=str(home), TMPDIR=str(home)),
+                                      max_bytes=2 * 1_048_576, timeout=15)
         require(proc.returncode == 0 and runner.read_bytes() == observer)
         snapshot, executable, _ = contract.directory(root)
         require(snapshot == files and executable == modes)
-        output.seek(0)
-        data = output.read(1_048_577)
+        data, calls = proc.stdout, []
+        if profile:
+            meta, data = data.split(b'\n', 1)
+            calls = json.loads(meta)
         require(0 < len(data) <= 1_048_576)
         record = json.loads(data.decode('utf-8'), object_pairs_hook=unique)
         delta, exact, steps = journey.compare(request, record, case, _digest(files[entry]))
-        return delta, exact, steps, _digest(data)
+        return delta, exact, steps, _digest(data), calls
 
 
-def _run(rule, observer, pair, row):
+def _run(rule, observer, pair, row, site):
     fault = rule['fault']['path']
     for phase in ('fault', 'candidate', 'repeat'):
         trace = dict(phase=phase, run=secrets.token_hex(16), observations=[])
@@ -149,10 +167,16 @@ def _run(rule, observer, pair, row):
                 require(not evidence.unsafe(fault, files[fault]))
             trace['artifact'] = _digest(files[fault])
             exact, different = True, False
+            witnessed = []
             for name, case in rule['cases'].items():
                 run = secrets.token_hex(16)
-                delta, matched, steps, digest = _observe(observer, files, pair['executables']['merged'],
-                                                         rule['entry'], case, run)
+                profile = bool(site and site['path'] == rule['entry'])
+                delta, matched, steps, digest, calls = _observe(
+                    observer, files, pair['executables']['merged'], rule['entry'], case, run, profile)
+                if profile:
+                    for index, step in enumerate(case['steps']):
+                        invocation = calls[index] if index < len(calls) else None
+                        witnessed.append(siteproof.supports(site, step, invocation, phase, rule['fault']))
                 trace['observations'].append(dict(case=name, run=run, sha256=digest, steps=steps))
                 exact &= matched
                 different |= bool(delta)
@@ -163,6 +187,8 @@ def _run(rule, observer, pair, row):
                     row['differences'].extend(dict(d, phase=phase, case=name, role=case['role']) for d in delta[:room])
                 require(steps == len(case['steps']))
             trace['complete'] = True
+            if site:
+                trace['direct'] = bool(witnessed) and all(witnessed)
             if phase == 'fault':
                 row['sensitivity'] = 'distinguished' if exact else 'wrong-fault' if different else 'survived'
         except (OSError, ValueError, KeyError, TypeError, SyntaxError, OverflowError, RuntimeError,
@@ -194,6 +220,10 @@ def assess(bundle, pair, result, execute, checks):
                    intervention=rule['fault']['path'], projectChallenge={'state': 'not-run'},
                    provenance='supplemental', differenceCount=0, differencesTruncated=False,
                    scope='source-selection' if 'selection' in rule else 'declared-scenarios')
+        if plan['schema'] == 2:
+            row['scope'] = 'physical-trace'
+            row['probes'] = sorted({s['trace']['probe'] for c in rule['cases'].values() for s in c['steps']})
+            row['observationWindows'] = sum(len(c['steps']) for c in rule['cases'].values())
         rows.append(row)
         if rule['source'] not in journey.CONFIRMED:
             row['gaps'].append('RULE_NOT_CONFIRMED')
@@ -208,12 +238,18 @@ def assess(bundle, pair, result, execute, checks):
         elif not execute:
             row['gaps'].append('OBSERVATION_REQUIRED')
         else:
-            _run(rule, observer, pair, row)
-            if (row['state'] == 'verified' and rule['fault']['op'] == 'return-argument' and checks
-                    and checks['runner'] == 'python' and len(result['runs']) == 4
+            site = result.get('_targets', {}).get(rule['id'])
+            if site:
+                path = site['path']
+                site = dict(site, changed=siteproof.changed(site, pair['before'].get(path, b''), pair['after'][path]))
+            _run(rule, observer, pair, row, site)
+            challenge = checks and ((checks['runner'] == 'python' and rule['fault']['op'] == 'return-argument')
+                                    or (checks['runner'] == 'node' and plan['schema'] == 2 and
+                                        rule['fault']['path'].endswith(('.cjs', '.js', '.mjs'))))
+            if (row['state'] == 'verified' and challenge and len(result['runs']) == 4
                     and all(r['status'] == 'MATCH' for r in result['runs'])):
                 row['projectChallenge'] = _challenge(rule, pair, checks)
-                if row['projectChallenge']['state'] in {'not-observed', 'survived'}:
+                if row['projectChallenge']['state'] in {'not-observed', 'survived', 'suite-survived'}:
                     result['findings'].append(dict(code='PROJECT_BLIND_SPOT', level='warn', rule=row['id']))
         if row['state'] != 'verified':
             failed = row['state'] == 'violated'

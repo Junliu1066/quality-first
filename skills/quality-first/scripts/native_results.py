@@ -1,17 +1,15 @@
 """Trusted unittest worker and validation of native result streams."""
 import contextlib
 from collections import Counter, defaultdict
-from functools import wraps
-import gc
 import inspect
 import json
 from pathlib import Path
 import sys
 import unittest
-import warnings
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from boundary import require, unique
+from lifecycle_guard import guard_case, run_guarded
 
 
 MAX_LINES = 65536
@@ -71,39 +69,10 @@ class Execution:
                     self.cases[name] = {key: sorted(lines) for key, lines in files.items() if lines}
 
 
-def checked_method(method, observation):
-    # TestCase treats a return value as a warning. A returned awaitable may contain
-    # all of the assertions, so validate the actual return before unittest discards it.
-    def completed(value):
-        if inspect.iscoroutine(value) or inspect.isgenerator(value):
-            value.close()
-        if value is not None:
-            raise AssertionError('test returned a value instead of completing its assertions')
-
-    if inspect.iscoroutinefunction(method):
-        @wraps(method)
-        async def asynchronous():
-            with observation:
-                completed(await method())
-        return asynchronous
-
-    @wraps(method)
-    def synchronous():
-        with observation:
-            completed(method())
-    return synchronous
-
-
 class Receipt(unittest.TextTestResult):
     def startTest(self, test):
-        # Plain TestCase silently discards a coroutine or generator without running its body.
-        for name in (test._testMethodName, 'setUp', 'tearDown'):
-            method = getattr(test, name)
-            require(not (inspect.isgeneratorfunction(method) or inspect.isasyncgenfunction(method)))
-            if inspect.iscoroutinefunction(method):
-                require(name == test._testMethodName and isinstance(test, unittest.IsolatedAsyncioTestCase))
-        observation = self.execution.observe(test.id()) if self.execution else contextlib.nullcontext()
-        setattr(test, test._testMethodName, checked_method(getattr(test, test._testMethodName), observation))
+        observation = self.execution.observe(test.id()) if self.execution else None
+        guard_case(test, observation)
         super().startTest(test)
         self.started.append(test.id())
 
@@ -119,13 +88,6 @@ def parent_id(test):
     return test.id()
 
 
-def unawaited(warning):
-    source = warning.source
-    return (warning.category is RuntimeWarning and inspect.iscoroutine(source)
-            and str(warning.message).split('\n', 1)[0] ==
-            f"coroutine '{source.__qualname__}' was never awaited")
-
-
 def python_worker():
     result = Receipt(sys.stderr, False, 0)
     result.started, result.passed = [], []
@@ -134,14 +96,7 @@ def python_worker():
         sys.argv.pop()  # Preserve the same test arguments as a plain inventory run.
         result.execution = Execution()
     with contextlib.redirect_stdout(sys.stderr):
-        with warnings.catch_warnings(record=True) as emitted:
-            warnings.filterwarnings('always', r"^coroutine '.*' was never awaited", RuntimeWarning)
-            suite = unittest.defaultTestLoader.discover('.')
-            suite.run(result)
-            gc.collect()  # Include unreachable cycles before sealing the receipt.
-        for warning in emitted:
-            warnings.showwarning(warning.message, warning.category, warning.filename,
-                                 warning.lineno, file=sys.stderr, line=warning.line)
+        _, unfinished = run_guarded('.', lambda suite: suite.run(result))
         for test, trace in result.errors + result.failures:
             print(test.id(), trace, sep='\n', file=sys.stderr)
     failed = {parent_id(t) for t, _ in result.failures + result.errors}
@@ -154,7 +109,7 @@ def python_worker():
     if not result.wasSuccessful():
         return 1
     # A warning may arrive after stopTest; invalidate the run, not an unrelated case.
-    return 2 if any(unawaited(warning) for warning in emitted) else 0
+    return 2 if unfinished else 0
 
 
 def python_cases(raw, execution=None):
@@ -235,7 +190,7 @@ def check_summary(summary, statuses):
         require(type(actual) is int and actual == count)
 
 
-def node_cases(raw, root):
+def node_cases(raw, root, *, test_files=None):
     cases, pending, summaries = {}, set(), {}
     by_file = defaultdict(list)
     final = None
@@ -271,6 +226,8 @@ def node_cases(raw, root):
     for file, statuses in by_file.items():
         check_summary(summaries[file], statuses)
     check_summary(final, cases.values())
+    if test_files is not None:
+        test_files.update(Path(file).relative_to(root).as_posix() for file in by_file)
     return cases
 
 

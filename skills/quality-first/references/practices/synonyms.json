@@ -1,0 +1,7382 @@
+[
+  {
+    "topic": "activity-result-return",
+    "groups": [
+      [
+        "选图",
+        "选文件",
+        "照片选择器",
+        "相机",
+        "文档选择器",
+        "选取图片",
+        "外部应用",
+        "附件选择",
+        "registerForActivityResult",
+        "activityresultcontracts",
+        "getcontent",
+        "pickvisualmedia",
+        "picker",
+        "image selection",
+        "takepicture",
+        "launcher"
+      ],
+      [
+        "选完回来",
+        "回到应用",
+        "没有回调",
+        "拿不到结果",
+        "切账号",
+        "返回空",
+        "结果错位",
+        "没有收到",
+        "换人登录",
+        "returning",
+        "no callback",
+        "result lost",
+        "not delivered",
+        "after recreation",
+        "account switch",
+        "rotated"
+      ]
+    ]
+  },
+  {
+    "topic": "actor-reentry-check",
+    "groups": [
+      [
+        "执行器",
+        "异步隔离",
+        "共享状态",
+        "并发隔离",
+        "actors",
+        "@MainActor",
+        "Swift concurrency",
+        "isolated"
+      ],
+      [
+        "挂起",
+        "等待之后",
+        "过期",
+        "交错",
+        "覆盖新值",
+        "可重入",
+        "await",
+        "stale",
+        "interleaving",
+        "suspension",
+        "re-enter",
+        "overwrite"
+      ]
+    ]
+  },
+  {
+    "topic": "additive-contract-decoding",
+    "groups": [
+      [
+        "接口响应",
+        "接口返回",
+        "响应字段",
+        "老客户端",
+        "请求参数",
+        "客户端",
+        "API",
+        "response",
+        "responses",
+        "payload",
+        "schema",
+        "client",
+        "clients",
+        "decoder"
+      ],
+      [
+        "多了字段",
+        "加字段",
+        "字段扩展",
+        "多余字段",
+        "增加字段",
+        "兼容性",
+        "解析失败",
+        "额外字段",
+        "新增属性",
+        "additional fields",
+        "new field",
+        "new fields",
+        "optional field",
+        "unknown keys",
+        "compatibility",
+        "breaking"
+      ]
+    ]
+  },
+  {
+    "topic": "admission-queue-release",
+    "groups": [
+      [
+        "等待请求",
+        "接口并发",
+        "服务并发",
+        "等待者",
+        "并发数",
+        "等待连接",
+        "线程池",
+        "连接数",
+        "并发限制",
+        "pool",
+        "requests in flight",
+        "queue capacity",
+        "waiters",
+        "semaphore",
+        "concurrency limit",
+        "concurrency limits"
+      ],
+      [
+        "队列满",
+        "耗尽",
+        "占满",
+        "堵住",
+        "等待超时",
+        "拒绝新请求",
+        "限并发",
+        "释放名额",
+        "一直等",
+        "阻塞",
+        "exhaustion",
+        "exhausted",
+        "waiting forever",
+        "queueing",
+        "queued",
+        "reject requests"
+      ]
+    ]
+  },
+  {
+    "topic": "agent-runtime-budget",
+    "groups": [
+      [
+        "智能助手",
+        "工具调用",
+        "模型请求",
+        "生成任务",
+        "代理循环",
+        "令牌消耗",
+        "AI助手",
+        "模型费用",
+        "tokens",
+        "agent loop",
+        "tool calls",
+        "assistant",
+        "model usage",
+        "token consumption",
+        "AI agent"
+      ],
+      [
+        "超预算",
+        "超出限额",
+        "花费",
+        "封顶",
+        "限制次数",
+        "死循环",
+        "停不下来",
+        "耗尽",
+        "扣费",
+        "limit",
+        "overspend",
+        "exhausted",
+        "cap",
+        "max steps",
+        "infinite loop",
+        "cost limit"
+      ]
+    ]
+  },
+  {
+    "topic": "alert-reset-on-recovery",
+    "groups": [
+      [
+        "告警条件",
+        "报警规则",
+        "监控指标",
+        "阈值",
+        "报警策略",
+        "监控项",
+        "告警策略",
+        "alert",
+        "threshold",
+        "thresholds",
+        "alarm",
+        "alarms",
+        "monitoring rule",
+        "monitoring rules",
+        "alerting rule"
+      ],
+      [
+        "持续超标",
+        "短暂恢复",
+        "瞬时超限",
+        "短时间",
+        "频繁报警",
+        "连续超出",
+        "重新计时",
+        "一直不触发",
+        "刚恢复",
+        "重复触发",
+        "flaps",
+        "resets",
+        "triggered too early",
+        "fires repeatedly",
+        "short spikes",
+        "hold duration"
+      ]
+    ]
+  },
+  {
+    "topic": "android-device-coverage",
+    "groups": [
+      [
+        "安卓",
+        "设备",
+        "真机",
+        "模拟器",
+        "仪器化",
+        "Android",
+        "Gradle",
+        "JVM",
+        "Robolectric",
+        "emulator",
+        "device",
+        "instrumentation",
+        "Compose"
+      ],
+      [
+        "测试",
+        "跑用例",
+        "覆盖",
+        "单测",
+        "变体",
+        "没跑",
+        "只编译",
+        "设备用例",
+        "test",
+        "tests",
+        "testing",
+        "JUnit",
+        "instrumented",
+        "connectedCheck",
+        "coverage",
+        "variant"
+      ]
+    ]
+  },
+  {
+    "topic": "android-one-shot-event",
+    "groups": [
+      [
+        "界面状态",
+        "副作用",
+        "跳转事件",
+        "navigation event",
+        "banner",
+        "screen"
+      ],
+      [
+        "弹两次",
+        "只消费一次",
+        "二次跳转",
+        "multiple times",
+        "after returning",
+        "once"
+      ]
+    ]
+  },
+  {
+    "topic": "android-pending-network",
+    "groups": [
+      [
+        "断网",
+        "后台工作",
+        "待同步队列",
+        "workmanager",
+        "pending changes",
+        "worker"
+      ],
+      [
+        "重启后",
+        "重复提交",
+        "掉线",
+        "网络恢复",
+        "job lost",
+        "killed",
+        "when online"
+      ]
+    ]
+  },
+  {
+    "topic": "android-storage-reopen",
+    "groups": [
+      [
+        "安卓数据库",
+        "安卓存储",
+        "本地持久化",
+        "数据访问层",
+        "本地库",
+        "DAO",
+        "SQLite",
+        "Android database",
+        "RoomDatabase",
+        "Room tests",
+        "on-disk"
+      ],
+      [
+        "测试",
+        "单测",
+        "关掉再开",
+        "重启",
+        "重新读",
+        "落盘",
+        "迁移后",
+        "进程重建",
+        "tests",
+        "test",
+        "restart",
+        "reopened",
+        "persistence",
+        "migration test",
+        "close and reopen",
+        "relaunch"
+      ]
+    ]
+  },
+  {
+    "topic": "appearance-observer-lifetime",
+    "groups": [
+      [
+        "通知",
+        "监听器",
+        "观察者",
+        "事件回调",
+        "注册通知",
+        "界面",
+        "消息监听",
+        "事件订阅",
+        "addobserver",
+        "viewdidappear",
+        "viewdiddisappear",
+        "nsnotificationcenter",
+        "listener",
+        "listeners",
+        "event handler",
+        "publisher"
+      ],
+      [
+        "重复进入",
+        "重复进出",
+        "打开多次",
+        "来回切换",
+        "进一次",
+        "多收到一次",
+        "重复触发",
+        "收到两次",
+        "越触发越多",
+        "fires multiple times",
+        "called multiple times",
+        "multiple callbacks",
+        "repeatedly",
+        "twice",
+        "each visit",
+        "repeated registration"
+      ]
+    ]
+  },
+  {
+    "topic": "array-submit-reorder",
+    "groups": [
+      [
+        "子表单",
+        "动态行",
+        "数组字段",
+        "子项",
+        "多条明细",
+        "明细列表",
+        "商品行",
+        "行号",
+        "nested fields",
+        "dynamic rows",
+        "array fields",
+        "dynamic form",
+        "order lines",
+        "array index",
+        "form array",
+        "row validation"
+      ],
+      [
+        "换行后",
+        "删除一行",
+        "添加行",
+        "位置变化",
+        "错位",
+        "行顺序",
+        "顺序改变",
+        "拖动后",
+        "报错位置",
+        "after deleting",
+        "moved rows",
+        "after reordering",
+        "wrong index",
+        "wrong field",
+        "rows removed",
+        "swapped"
+      ]
+    ]
+  },
+  {
+    "topic": "asset-discovery",
+    "groups": [
+      [
+        "资源文件",
+        "资源目录",
+        "矢量图",
+        "图片路径",
+        "动态图标",
+        "相对路径",
+        "前端资源",
+        "图标库",
+        "svg",
+        "assets",
+        "asset url",
+        "image asset",
+        "icon set",
+        "glob import",
+        "public directory"
+      ],
+      [
+        "发布后",
+        "部署后",
+        "线上不显示",
+        "资源丢失",
+        "加载不到",
+        "拼接路径",
+        "漏打包",
+        "无法解析",
+        "deploy",
+        "deployed",
+        "broken images",
+        "missing assets",
+        "fails to load",
+        "unresolved",
+        "runtime path",
+        "production build"
+      ]
+    ]
+  },
+  {
+    "topic": "association-query-amplification",
+    "groups": [
+      [
+        "查询接口",
+        "详情查询",
+        "外键",
+        "关联表",
+        "子表",
+        "主表",
+        "关联数据",
+        "数据库往返",
+        "列表加载",
+        "query",
+        "queries",
+        "related objects",
+        "relations",
+        "associations",
+        "joins",
+        "child rows"
+      ],
+      [
+        "一条条查",
+        "每行",
+        "多次查询",
+        "一对多",
+        "查库次数",
+        "请求次数暴增",
+        "查库太多",
+        "逐个加载",
+        "批量查询",
+        "一次查出",
+        "per row",
+        "per item",
+        "extra queries",
+        "repeated queries",
+        "batch load",
+        "query explosion"
+      ]
+    ]
+  },
+  {
+    "topic": "async-iteration-join",
+    "groups": [
+      [
+        "循环",
+        "批处理",
+        "异步遍历",
+        "数组循环",
+        "map",
+        "loop",
+        "async map",
+        "promises",
+        "forEach async"
+      ],
+      [
+        "不等待",
+        "没等完",
+        "返回太早",
+        "并行执行",
+        "未完成",
+        "漏掉异常",
+        "await",
+        "Promise.all",
+        "not waiting",
+        "before completion",
+        "unfinished",
+        "unhandled"
+      ]
+    ]
+  },
+  {
+    "topic": "asyncio-cancel-cleanup",
+    "groups": [
+      [
+        "异步函数",
+        "异步协程",
+        "异步锁定",
+        "任务取消",
+        "Python",
+        "coroutine",
+        "asyncio tasks",
+        "asyncio.Task",
+        "asyncio.wait_for"
+      ],
+      [
+        "取消",
+        "锁住",
+        "释放锁",
+        "超时",
+        "清理资源",
+        "吞异常",
+        "cancel",
+        "cancelling",
+        "cleanup",
+        "release",
+        "locked",
+        "stuck"
+      ]
+    ]
+  },
+  {
+    "topic": "atomic-multiwrite",
+    "groups": [
+      [
+        "写入",
+        "多表",
+        "主从表",
+        "批量更新",
+        "multi table",
+        "multi step",
+        "two updates"
+      ],
+      [
+        "有一条失败",
+        "半条记录",
+        "失败回滚",
+        "失败一半",
+        "half written",
+        "all or nothing",
+        "fails midway"
+      ]
+    ]
+  },
+  {
+    "topic": "backend-race-reproduction",
+    "groups": [
+      [
+        "多线程",
+        "竞态",
+        "并发请求",
+        "并发写",
+        "并发场景",
+        "并发用例",
+        "race",
+        "races",
+        "concurrency",
+        "concurrent",
+        "parallel",
+        "race condition",
+        "simultaneous"
+      ],
+      [
+        "单测",
+        "测试",
+        "重现",
+        "偶发",
+        "复现",
+        "同步点",
+        "固定顺序",
+        "同时开始",
+        "test",
+        "tests",
+        "testing",
+        "reproduction",
+        "simulate",
+        "synchronize",
+        "latch",
+        "trigger"
+      ]
+    ]
+  },
+  {
+    "topic": "borrowed-data-escape",
+    "groups": [
+      [
+        "借用",
+        "生命周期",
+        "引用",
+        "局部缓冲",
+        "局部数据",
+        "borrow",
+        "borrowed",
+        "lifetimes",
+        "reference",
+        "references",
+        "slice"
+      ],
+      [
+        "悬空",
+        "离开作用域",
+        "无法返回",
+        "被释放",
+        "返回借用",
+        "dangling",
+        "outlive",
+        "returning",
+        "dropped",
+        "borrowed local",
+        "local data"
+      ]
+    ]
+  },
+  {
+    "topic": "browser-context-cleanliness",
+    "groups": [
+      [
+        "浏览器",
+        "页面用例",
+        "端到端测试",
+        "浏览器测试",
+        "测试上下文",
+        "Cypress",
+        "browser",
+        "E2E",
+        "contexts",
+        "cookies",
+        "browser tests",
+        "Selenium"
+      ],
+      [
+        "污染",
+        "串用例",
+        "前一个用例",
+        "隔离",
+        "单独跑",
+        "一起跑",
+        "并发失败",
+        "共享登录",
+        "isolation",
+        "isolate",
+        "leaks",
+        "leftover",
+        "order-dependent",
+        "parallel",
+        "shared state",
+        "between tests"
+      ]
+    ]
+  },
+  {
+    "topic": "browser-event-wait",
+    "groups": [
+      [
+        "页面测试",
+        "自动化测试",
+        "端到端",
+        "浏览器自动化",
+        "网页测试",
+        "页面用例",
+        "浏览器",
+        "Selenium",
+        "browser",
+        "e2e tests",
+        "UI tests",
+        "web tests",
+        "page tests"
+      ],
+      [
+        "等待",
+        "延时",
+        "延迟",
+        "偶尔挂",
+        "超时",
+        "找不到元素",
+        "不稳定",
+        "写死时间",
+        "wait",
+        "waits",
+        "delay",
+        "timeout",
+        "timing",
+        "flakiness",
+        "retry",
+        "unstable"
+      ]
+    ]
+  },
+  {
+    "topic": "cache-miss-fanout",
+    "groups": [
+      [
+        "热门数据",
+        "同一个键",
+        "同一缓存",
+        "缓存项",
+        "缓存服务器",
+        "热点请求",
+        "数据库压力",
+        "热点缓存",
+        "hotspot",
+        "hotspots",
+        "same key",
+        "popular key",
+        "cached item",
+        "cached items",
+        "origin server",
+        "cold cache"
+      ],
+      [
+        "过期瞬间",
+        "大量并发",
+        "同时请求",
+        "重复查库",
+        "同时查询",
+        "回源压力",
+        "合并请求",
+        "缓存未命中",
+        "请求暴增",
+        "穿透",
+        "miss storm",
+        "fan out",
+        "simultaneous requests",
+        "cache expiry",
+        "deduplicate",
+        "overload"
+      ]
+    ]
+  },
+  {
+    "topic": "caller-rate-isolation",
+    "groups": [
+      [
+        "客户账号",
+        "访问者",
+        "调用者",
+        "来源IP",
+        "同一IP",
+        "接口密钥",
+        "商户",
+        "API client",
+        "API clients",
+        "consumer",
+        "consumers",
+        "individual callers",
+        "per tenant",
+        "IP address",
+        "organizations"
+      ],
+      [
+        "限频",
+        "访问频率",
+        "请求上限",
+        "每分钟",
+        "超额",
+        "额度用完",
+        "挤占",
+        "频控",
+        "限制请求",
+        "限额",
+        "throttle",
+        "rate limiter",
+        "rate limiting policy",
+        "too many requests",
+        "requests per second",
+        "exhausted quota"
+      ]
+    ]
+  },
+  {
+    "topic": "capture-before-dispatch",
+    "groups": [
+      [
+        "冻结款项",
+        "冻结金额",
+        "授权金额",
+        "授权成功",
+        "押金",
+        "信用卡",
+        "收款状态",
+        "实付",
+        "pre-auth",
+        "preauth",
+        "authorized amount",
+        "card hold",
+        "payment hold",
+        "authorized payment",
+        "order"
+      ],
+      [
+        "发货前",
+        "出库",
+        "放货",
+        "实际扣款",
+        "支付完成",
+        "足额",
+        "扣款成功",
+        "未收款",
+        "未结清",
+        "fulfill",
+        "fulfil",
+        "ship goods",
+        "release goods",
+        "not paid",
+        "unpaid",
+        "settle"
+      ]
+    ]
+  },
+  {
+    "topic": "cell-image-reuse",
+    "groups": [
+      [
+        "照片",
+        "封面",
+        "列表图",
+        "列表项",
+        "商品图",
+        "用户照片",
+        "占位图",
+        "图片列表",
+        "table view",
+        "collection view",
+        "uitableviewcell",
+        "uicollectionviewcell",
+        "photos",
+        "thumbnails loading",
+        "profile pictures",
+        "image view"
+      ],
+      [
+        "滑得快",
+        "滚动时",
+        "滑列表",
+        "错图",
+        "串行显示",
+        "跳图",
+        "图片乱了",
+        "闪回",
+        "图文不符",
+        "快速滑",
+        "scroll fast",
+        "scroll quickly",
+        "reusing",
+        "mixed up",
+        "wrong photo",
+        "flickers"
+      ]
+    ]
+  },
+  {
+    "topic": "charge-unknown-outcome",
+    "groups": [
+      [
+        "支付",
+        "付款请求",
+        "收银台",
+        "银行卡",
+        "交易流水",
+        "扣钱",
+        "买单",
+        "pay",
+        "transaction",
+        "card payment",
+        "payment gateway",
+        "card charge",
+        "billing request"
+      ],
+      [
+        "扣两次",
+        "扣了两笔",
+        "多扣钱",
+        "重复收钱",
+        "重复付",
+        "没收到响应",
+        "没返回",
+        "重付",
+        "二次扣款",
+        "charge twice",
+        "no response",
+        "unknown outcome",
+        "double charged",
+        "charged again",
+        "retrying",
+        "response lost"
+      ]
+    ]
+  },
+  {
+    "topic": "chat-device-delivery-retry",
+    "groups": [
+      [
+        "推送",
+        "推送消息",
+        "通知设备",
+        "群发通知",
+        "设备列表",
+        "多台手机",
+        "设备令牌",
+        "push message",
+        "device",
+        "device tokens",
+        "push delivery",
+        "push recipients",
+        "notification fanout"
+      ],
+      [
+        "只重发失败",
+        "补推",
+        "漏发",
+        "重复收到",
+        "发两遍",
+        "有的没收到",
+        "部分成功",
+        "失败重发",
+        "重投",
+        "resend",
+        "failed devices",
+        "partial success",
+        "missed push",
+        "duplicate push",
+        "retry failed",
+        "delivered again"
+      ]
+    ]
+  },
+  {
+    "topic": "chat-echo-ack-binding",
+    "groups": [
+      [
+        "临时气泡",
+        "消息气泡",
+        "本地气泡",
+        "乐观更新",
+        "客户端消息",
+        "已发消息",
+        "自己发的消息",
+        "echoed message",
+        "local message",
+        "pending bubble",
+        "chat bubble",
+        "client message id",
+        "outgoing message"
+      ],
+      [
+        "确认晚到",
+        "两条气泡",
+        "多一条",
+        "变成两条",
+        "发一条出现两条",
+        "发送确认",
+        "收到自己的消息",
+        "重复一条",
+        "acknowledgment",
+        "server echo",
+        "double bubble",
+        "displayed twice",
+        "duplicate bubble",
+        "late ack",
+        "send confirmation"
+      ]
+    ]
+  },
+  {
+    "topic": "chat-membership-at-delivery",
+    "groups": [
+      [
+        "群组",
+        "群组消息",
+        "频道",
+        "群聊消息",
+        "房间成员",
+        "群推送",
+        "群发",
+        "group",
+        "groups",
+        "member",
+        "channel",
+        "group message",
+        "room members",
+        "push recipients"
+      ],
+      [
+        "移出",
+        "被移除",
+        "退了群",
+        "踢人",
+        "退出后",
+        "取消资格",
+        "还能收到",
+        "仍然收到",
+        "继续推送",
+        "leave",
+        "left",
+        "removed",
+        "kicked out",
+        "membership revoked",
+        "still gets",
+        "ex-member"
+      ]
+    ]
+  },
+  {
+    "topic": "chat-outbox-recovery",
+    "groups": [
+      [
+        "聊天消息",
+        "未发送消息",
+        "消息队列",
+        "离线队列",
+        "待发队列",
+        "私信",
+        "发消息",
+        "outgoing message",
+        "outgoing messages",
+        "pending message",
+        "unsent message",
+        "offline queue",
+        "chat message"
+      ],
+      [
+        "卡住",
+        "发不出",
+        "发送中不动",
+        "一直在发",
+        "转圈圈",
+        "恢复发送",
+        "自动重发",
+        "重开后",
+        "重新联网",
+        "resending",
+        "send failed",
+        "pending",
+        "stuck sending",
+        "relaunch",
+        "never sends",
+        "retry sending"
+      ]
+    ]
+  },
+  {
+    "topic": "chat-overlapping-delivery",
+    "groups": [
+      [
+        "群消息",
+        "历史消息",
+        "实时消息",
+        "聊天历史",
+        "聊天室",
+        "聊天窗口",
+        "会话记录",
+        "message feed",
+        "chat messages",
+        "history page",
+        "incoming messages",
+        "live messages",
+        "message stream"
+      ],
+      [
+        "重复",
+        "两条一样",
+        "出现两次",
+        "翻页",
+        "加载更多",
+        "往上翻",
+        "重复加载",
+        "合并历史",
+        "dedupe",
+        "repeated",
+        "twice",
+        "pagination",
+        "load more",
+        "merge",
+        "double messages",
+        "repeat"
+      ]
+    ]
+  },
+  {
+    "topic": "chat-push-dismissal",
+    "groups": [
+      [
+        "推送",
+        "手机通知",
+        "消息提醒",
+        "通知中心",
+        "消息弹窗",
+        "桌面通知",
+        "通知消息",
+        "notification",
+        "push",
+        "notification center",
+        "notification centre",
+        "notification banner",
+        "system notifications"
+      ],
+      [
+        "已读",
+        "看过了",
+        "点开后",
+        "清空",
+        "没消失",
+        "清掉",
+        "读了还在",
+        "一起删了",
+        "撤掉",
+        "dismissal",
+        "remove",
+        "cancel notification",
+        "still there",
+        "read on desktop",
+        "already read",
+        "clear all"
+      ]
+    ]
+  },
+  {
+    "topic": "chat-reconnect-gap",
+    "groups": [
+      [
+        "聊天窗口",
+        "聊天消息",
+        "聊天室",
+        "群消息",
+        "频道",
+        "会话记录",
+        "离线消息",
+        "chat messages",
+        "chat room",
+        "room",
+        "channel",
+        "message history",
+        "socket"
+      ],
+      [
+        "重连",
+        "离线",
+        "掉线",
+        "重进",
+        "重新连接",
+        "恢复连接",
+        "少了几条",
+        "没收到",
+        "补齐",
+        "reconnected",
+        "rejoin",
+        "missed",
+        "missing",
+        "catch-up",
+        "gap",
+        "resync"
+      ]
+    ]
+  },
+  {
+    "topic": "chat-retraction-replay",
+    "groups": [
+      [
+        "聊天内容",
+        "聊天气泡",
+        "历史记录",
+        "已撤回消息",
+        "群聊记录",
+        "消息正文",
+        "聊天历史",
+        "message history",
+        "chat message",
+        "recalled messages",
+        "deleted message",
+        "chat logs",
+        "message content"
+      ],
+      [
+        "撤回后",
+        "删掉后",
+        "又回来了",
+        "重新加载",
+        "重现",
+        "再次显示",
+        "恢复显示",
+        "同步回来",
+        "撤回失败",
+        "recalled",
+        "retraction",
+        "rescinded",
+        "comes back",
+        "reappearing",
+        "restored",
+        "resurfaces"
+      ]
+    ]
+  },
+  {
+    "topic": "chat-unread-projection",
+    "groups": [
+      [
+        "未读",
+        "消息角标",
+        "消息红点",
+        "未读总数",
+        "未读数量",
+        "小红点",
+        "消息提醒数",
+        "notification count",
+        "badge count",
+        "unread badge",
+        "red dot",
+        "unread counter",
+        "message count"
+      ],
+      [
+        "重复算",
+        "多了一条",
+        "不更新",
+        "数量不对",
+        "不清零",
+        "没消失",
+        "读了还有",
+        "点开后",
+        "重复累加",
+        "counts twice",
+        "double counting",
+        "does not clear",
+        "out of sync",
+        "incorrect",
+        "stale",
+        "not updating"
+      ]
+    ]
+  },
+  {
+    "topic": "checkout-intent-dedup",
+    "groups": [
+      [
+        "购买",
+        "结账",
+        "购买按钮",
+        "订单号",
+        "结算按钮",
+        "交易单",
+        "下订单",
+        "purchase",
+        "purchases",
+        "buy button",
+        "place order",
+        "order number"
+      ],
+      [
+        "连按",
+        "多点",
+        "多次点击",
+        "重复建单",
+        "防止重复",
+        "多了一单",
+        "生成两单",
+        "两张单",
+        "twice",
+        "double tap",
+        "duplicate",
+        "resubmit",
+        "double-click",
+        "multiple clicks",
+        "two orders"
+      ]
+    ]
+  },
+  {
+    "topic": "classify-outbound-retries",
+    "groups": [
+      [
+        "远程接口",
+        "外部服务",
+        "第三方服务",
+        "下游调用",
+        "远程请求",
+        "网络调用",
+        "服务调用",
+        "外部依赖",
+        "API client",
+        "API request",
+        "API requests",
+        "outbound requests",
+        "downstream call",
+        "dependency",
+        "dependencies",
+        "remote service"
+      ],
+      [
+        "自动重发",
+        "失败重试",
+        "再次请求",
+        "不可恢复",
+        "参数错误",
+        "认证失败",
+        "请求被拒",
+        "重试上限",
+        "错误分类",
+        "permanent error",
+        "permanent errors",
+        "transient",
+        "non-retryable",
+        "retry policy",
+        "retry limit",
+        "repeated calls"
+      ]
+    ]
+  },
+  {
+    "topic": "clock-versus-scheduler",
+    "groups": [
+      [
+        "时钟依赖",
+        "时间逻辑",
+        "时间判断",
+        "过期时间",
+        "定时任务",
+        "时间相关",
+        "时间函数",
+        "expiration",
+        "expiry",
+        "Date.now",
+        "time",
+        "timeouts",
+        "scheduling",
+        "scheduler"
+      ],
+      [
+        "可测",
+        "假时间",
+        "假时钟",
+        "可控",
+        "替换",
+        "测试慢",
+        "依赖真实时间",
+        "解耦",
+        "mock",
+        "fake",
+        "freeze",
+        "inject",
+        "deterministic",
+        "advance",
+        "testable",
+        "simulate"
+      ]
+    ]
+  },
+  {
+    "topic": "closed-window-result-routing",
+    "groups": [
+      [
+        "第二个窗口",
+        "新窗口",
+        "旧窗口",
+        "原窗口",
+        "异步进度",
+        "文件导出",
+        "进度通知",
+        "任务回调",
+        "new window",
+        "old window",
+        "browserwindow",
+        "webcontents",
+        "background task",
+        "progress updates",
+        "job completion",
+        "async callback"
+      ],
+      [
+        "关掉后",
+        "重开",
+        "关闭窗口",
+        "发错",
+        "误更新",
+        "消息错投",
+        "另一个窗口",
+        "过期回调",
+        "关闭再开",
+        "after closing",
+        "another window",
+        "new session",
+        "stale callback",
+        "window destroyed",
+        "already closed",
+        "wrong recipient"
+      ]
+    ]
+  },
+  {
+    "topic": "closure-retain-cycle",
+    "groups": [
+      [
+        "闭包",
+        "回调",
+        "控制器",
+        "引用计数",
+        "closure",
+        "closures",
+        "callback",
+        "callbacks",
+        "self",
+        "captures"
+      ],
+      [
+        "引用环",
+        "泄漏",
+        "不销毁",
+        "没释放",
+        "弱引用",
+        "释放不掉",
+        "cycle",
+        "leak",
+        "leaks",
+        "retained",
+        "weak",
+        "deallocate",
+        "deallocation"
+      ]
+    ]
+  },
+  {
+    "topic": "commit-before-notify",
+    "groups": [
+      [
+        "事务提交",
+        "写库",
+        "业务事件",
+        "异步事件",
+        "消息发送",
+        "发送通知",
+        "事件总线",
+        "事务回调",
+        "transaction",
+        "message",
+        "messages",
+        "notification",
+        "publish event",
+        "event bus",
+        "event delivery",
+        "transactional outbox"
+      ],
+      [
+        "还没提交",
+        "回滚了",
+        "没提交",
+        "提前推送",
+        "查不到数据",
+        "提交后再发",
+        "提交后发送",
+        "发布失败",
+        "先发消息",
+        "rollback after send",
+        "uncommitted",
+        "sent too early",
+        "before committing",
+        "after committing",
+        "commit failure",
+        "publish failed"
+      ]
+    ]
+  },
+  {
+    "topic": "compose-effect-keys",
+    "groups": [
+      [
+        "可组合函数",
+        "组合项",
+        "请求接口",
+        "接口调用",
+        "页面刷新",
+        "重组次数",
+        "列表请求",
+        "重绘",
+        "side effect",
+        "side effects",
+        "remember",
+        "compose screen",
+        "snapshotflow",
+        "disposableeffect",
+        "state change",
+        "network calls"
+      ],
+      [
+        "多次请求",
+        "重复执行",
+        "反复加载",
+        "重复发起",
+        "每次渲染",
+        "改个状态",
+        "触发多次",
+        "没有重跑",
+        "重新组合",
+        "runs again",
+        "multiple calls",
+        "multiple times",
+        "recomposing",
+        "reruns",
+        "repeated requests",
+        "restarts"
+      ]
+    ]
+  },
+  {
+    "topic": "composition-search-submit",
+    "groups": [
+      [
+        "中文输入",
+        "日语输入法",
+        "组词",
+        "中文候选",
+        "拼写候选",
+        "输入中文",
+        "选字",
+        "组合输入",
+        "compositionstart",
+        "iscomposing",
+        "candidate",
+        "candidates",
+        "japanese input",
+        "chinese ime",
+        "composition events",
+        "ime input"
+      ],
+      [
+        "按下回车",
+        "确认候选",
+        "选字时",
+        "发送两次",
+        "意外提交",
+        "拼音触发",
+        "还没选好",
+        "正在输入",
+        "提前搜索",
+        "press enter",
+        "pressing enter",
+        "key down",
+        "keydown",
+        "prematurely",
+        "triggers search",
+        "double send"
+      ]
+    ]
+  },
+  {
+    "topic": "conditional-inventory-write",
+    "groups": [
+      [
+        "座位",
+        "最后一件",
+        "剩余数量",
+        "seat",
+        "remaining",
+        "limit"
+      ],
+      [
+        "抢同一",
+        "多个用户",
+        "同时下单",
+        "overselling",
+        "two buyers",
+        "racing"
+      ]
+    ]
+  },
+  {
+    "topic": "conditional-row-update",
+    "groups": [
+      [
+        "同一数据",
+        "同一条",
+        "两个人",
+        "多人编辑",
+        "版本号",
+        "同一个字段",
+        "数据行",
+        "读改写",
+        "旧版本",
+        "same entry",
+        "same data",
+        "version number",
+        "shared data",
+        "edits",
+        "update statement",
+        "read modify write"
+      ],
+      [
+        "同时编辑",
+        "同时保存",
+        "改丢",
+        "修改丢失",
+        "丢失更新",
+        "互相覆盖",
+        "更新冲突",
+        "冲掉",
+        "并发修改",
+        "concurrent edit",
+        "concurrent edits",
+        "lose changes",
+        "lost changes",
+        "overwrites",
+        "conflicting updates",
+        "write conflict"
+      ]
+    ]
+  },
+  {
+    "topic": "construct-at-edge",
+    "groups": [
+      [
+        "客户端",
+        "第三方服务",
+        "外部依赖",
+        "存储",
+        "业务类",
+        "数据库访问",
+        "client",
+        "clients",
+        "dependency",
+        "dependencies",
+        "storage",
+        "service",
+        "SDKs"
+      ],
+      [
+        "硬编码",
+        "依赖注入",
+        "写在里面",
+        "构造注入",
+        "直接new",
+        "注入",
+        "替身",
+        "可测试",
+        "hardcoded",
+        "hard-coded",
+        "injection",
+        "new up",
+        "mock",
+        "mocking",
+        "testable",
+        "decouple"
+      ]
+    ]
+  },
+  {
+    "topic": "consumer-ack-window",
+    "groups": [
+      [
+        "队列消费者",
+        "消费者组",
+        "消息处理器",
+        "消费端",
+        "消费位点",
+        "消费者实例",
+        "消费任务",
+        "投递确认",
+        "MQ",
+        "message",
+        "message handler",
+        "message handlers",
+        "queue consumer",
+        "queue consumers",
+        "offset",
+        "offsets"
+      ],
+      [
+        "重复执行",
+        "处理两次",
+        "消费两次",
+        "多次消费",
+        "重复收到",
+        "提交偏移量",
+        "确认前",
+        "丢消息",
+        "幂等消费",
+        "重复投递消息",
+        "replayed",
+        "deduplication",
+        "idempotent",
+        "acknowledge",
+        "redeliver",
+        "delivered twice"
+      ]
+    ]
+  },
+  {
+    "topic": "consumer-owned-storage-port",
+    "groups": [
+      [
+        "存储",
+        "数据库",
+        "持久化",
+        "数据层",
+        "仓库层",
+        "数据库驱动",
+        "存储引擎",
+        "DAO",
+        "DB",
+        "database",
+        "storage",
+        "persistence",
+        "repo",
+        "backend",
+        "ORM"
+      ],
+      [
+        "硬编码",
+        "换成",
+        "可替换",
+        "替换",
+        "切换",
+        "依赖注入",
+        "抽象",
+        "绑死",
+        "写死了",
+        "hard-coded",
+        "hardwire",
+        "swappable",
+        "switch",
+        "replaceable",
+        "injection",
+        "abstract"
+      ]
+    ]
+  },
+  {
+    "topic": "context-confined-records",
+    "groups": [
+      [
+        "上下文",
+        "后台上下文",
+        "主上下文",
+        "数据导入",
+        "对象标识",
+        "托管上下文",
+        "持久化容器",
+        "后台写入",
+        "nsmanagedobjectid",
+        "managed object",
+        "persistent container",
+        "background context",
+        "private queue",
+        "managed object context",
+        "nspersistentcontainer"
+      ],
+      [
+        "跨上下文",
+        "队列不对",
+        "跨线程访问",
+        "合并修改",
+        "更新不及时",
+        "读到旧值",
+        "后台写",
+        "同步到主界面",
+        "queue confinement",
+        "thread violation",
+        "threading",
+        "background thread",
+        "cross thread",
+        "merge conflicts",
+        "not merging",
+        "not updating"
+      ]
+    ]
+  },
+  {
+    "topic": "context-managed-close",
+    "groups": [
+      [
+        "文件",
+        "连接",
+        "上下文管理",
+        "资源句柄",
+        "Python",
+        "file",
+        "files",
+        "generator function",
+        "connection",
+        "handles"
+      ],
+      [
+        "释放",
+        "没关",
+        "异常时",
+        "中途返回",
+        "提前退出",
+        "泄露",
+        "leaking",
+        "leak",
+        "closed",
+        "release",
+        "exception",
+        "break"
+      ]
+    ]
+  },
+  {
+    "topic": "conversation-draft-routing",
+    "groups": [
+      [
+        "房间",
+        "聊天框",
+        "输入框",
+        "聊天草稿",
+        "未发内容",
+        "对话框",
+        "聊天对象",
+        "收件人",
+        "room",
+        "rooms",
+        "chat room",
+        "thread",
+        "composer",
+        "contact",
+        "unsent text"
+      ],
+      [
+        "切换",
+        "切到",
+        "换人",
+        "换群",
+        "切走",
+        "发错",
+        "串线",
+        "草稿没了",
+        "带到另一个",
+        "switch",
+        "switching",
+        "changed chat",
+        "wrong room",
+        "wrong person",
+        "sent to another",
+        "lost drafts"
+      ]
+    ]
+  },
+  {
+    "topic": "conversation-late-history",
+    "groups": [
+      [
+        "房间",
+        "聊天室",
+        "对话列表",
+        "会话内容",
+        "消息记录",
+        "历史消息",
+        "聊天内容",
+        "频道",
+        "room",
+        "rooms",
+        "channel",
+        "thread",
+        "chat window",
+        "message history",
+        "history request"
+      ],
+      [
+        "切换",
+        "切到",
+        "串了",
+        "显示错了",
+        "另一个群",
+        "上个房间",
+        "上个会话",
+        "旧请求",
+        "延迟返回",
+        "switch",
+        "switching",
+        "stale",
+        "arrives late",
+        "previous room",
+        "wrong room",
+        "old messages"
+      ]
+    ]
+  },
+  {
+    "topic": "conversation-read-watermark",
+    "groups": [
+      [
+        "已读",
+        "未读",
+        "最后阅读位置",
+        "阅读位置",
+        "消息进度",
+        "阅读状态",
+        "已读进度",
+        "read status",
+        "unread",
+        "last read",
+        "read cursor",
+        "read state",
+        "read progress",
+        "watermark"
+      ],
+      [
+        "同步",
+        "跨设备",
+        "两台手机",
+        "多端",
+        "手机和电脑",
+        "变回未读",
+        "倒退了",
+        "被覆盖",
+        "syncing",
+        "synced",
+        "cross-device",
+        "goes backwards",
+        "backwards",
+        "regresses",
+        "older receipt",
+        "second device"
+      ]
+    ]
+  },
+  {
+    "topic": "coroutine-cancel-catch",
+    "groups": [
+      [
+        "协程",
+        "挂起调用",
+        "协程取消",
+        "异常捕获",
+        "Kotlin",
+        "coroutine",
+        "coroutines",
+        "suspend",
+        "viewModelScope"
+      ],
+      [
+        "吞掉",
+        "取消后",
+        "捕获所有",
+        "捕获取消",
+        "继续重试",
+        "不退出",
+        "cancellation",
+        "cancel",
+        "canceled",
+        "swallowed",
+        "rethrow",
+        "catch",
+        "retry"
+      ]
+    ]
+  },
+  {
+    "topic": "coroutine-test-time",
+    "groups": [
+      [
+        "安卓",
+        "异步任务",
+        "协程测试",
+        "协程调度",
+        "时间控制",
+        "Kotlin",
+        "coroutines",
+        "TestDispatcher",
+        "TestCoroutineScheduler",
+        "Dispatchers.Main",
+        "StandardTestDispatcher",
+        "Android"
+      ],
+      [
+        "延时",
+        "模拟时间",
+        "快进",
+        "推进",
+        "等待",
+        "跳过延迟",
+        "偶现",
+        "不想等",
+        "advanceUntilIdle",
+        "advanceTimeBy",
+        "runCurrent",
+        "scheduler",
+        "tests",
+        "testing",
+        "virtual",
+        "delayed"
+      ]
+    ]
+  },
+  {
+    "topic": "decimal-value-identity",
+    "groups": [
+      [
+        "金额",
+        "小数",
+        "小数位数",
+        "数值比较",
+        "BigDecimals",
+        "decimal",
+        "money",
+        "amount"
+      ],
+      [
+        "相等",
+        "不相等",
+        "去重",
+        "比较",
+        "末尾零",
+        "哈希值",
+        "scale",
+        "precision",
+        "equality",
+        "duplicates",
+        "HashMap",
+        "equal",
+        "compare"
+      ]
+    ]
+  },
+  {
+    "topic": "decision-owner",
+    "groups": [
+      [
+        "业务",
+        "逻辑",
+        "策略",
+        "校验",
+        "计价",
+        "折扣",
+        "逻辑层",
+        "logic",
+        "policies",
+        "validation",
+        "pricing",
+        "discounts",
+        "checks"
+      ],
+      [
+        "放哪",
+        "哪层",
+        "归属",
+        "分散",
+        "几处",
+        "重复",
+        "两份",
+        "统一",
+        "集中",
+        "belong",
+        "responsible",
+        "centralize",
+        "duplicate",
+        "duplicated",
+        "scattered",
+        "share"
+      ]
+    ]
+  },
+  {
+    "topic": "denied-request-side-effect",
+    "groups": [
+      [
+        "权限检查",
+        "鉴权中间件",
+        "权限控制",
+        "登录校验",
+        "请求拦截",
+        "接口权限",
+        "身份验证",
+        "认证中间件",
+        "auth middleware",
+        "access control",
+        "permission checks",
+        "authentication",
+        "route guard",
+        "route guards",
+        "authorization check"
+      ],
+      [
+        "无权限",
+        "拒绝访问",
+        "拦截失败",
+        "仍能访问",
+        "还会执行",
+        "还在写",
+        "仍可操作",
+        "放过",
+        "提前返回",
+        "未登录",
+        "blocked",
+        "reject",
+        "still executes",
+        "falls through",
+        "still writes",
+        "bypassed checks"
+      ]
+    ]
+  },
+  {
+    "topic": "desktop-event-loop-responsiveness",
+    "groups": [
+      [
+        "桌面端",
+        "桌面客户端",
+        "用户界面",
+        "应用程序",
+        "导入",
+        "导出",
+        "大批量",
+        "菜单",
+        "压缩",
+        "renderer process",
+        "application",
+        "file processing",
+        "file scan",
+        "worker_threads",
+        "cpu intensive",
+        "long running task"
+      ],
+      [
+        "卡住",
+        "卡了",
+        "卡着",
+        "卡顿严重",
+        "操作不了",
+        "点击无效",
+        "动不了",
+        "无法操作",
+        "失去响应",
+        "卡 UI",
+        "frozen",
+        "stuck",
+        "lag",
+        "laggy",
+        "stalls",
+        "blocks"
+      ]
+    ]
+  },
+  {
+    "topic": "desktop-shortcut-ownership",
+    "groups": [
+      [
+        "快捷键",
+        "快捷操作",
+        "系统热键",
+        "全局按键",
+        "按键绑定",
+        "唤起快捷键",
+        "global hotkey",
+        "global hotkeys",
+        "keyboard shortcuts",
+        "shortcut key",
+        "keybinding",
+        "keybindings",
+        "key combination",
+        "accelerators"
+      ],
+      [
+        "冲突",
+        "占用",
+        "注册不上",
+        "不起作用",
+        "重复触发",
+        "修改后",
+        "改键",
+        "按了没反应",
+        "注册不到",
+        "taken",
+        "occupied",
+        "fails to register",
+        "stopped working",
+        "conflicts",
+        "remap",
+        "triggered twice"
+      ]
+    ]
+  },
+  {
+    "topic": "desktop-update-exit",
+    "groups": [
+      [
+        "应用更新",
+        "升级程序",
+        "安装更新",
+        "更新器",
+        "退出程序",
+        "未保存修改",
+        "文档保存",
+        "退出确认",
+        "app update",
+        "app updates",
+        "updater",
+        "software update",
+        "unsaved edits",
+        "unsaved work",
+        "before-quit",
+        "quit and install"
+      ],
+      [
+        "无法退出",
+        "关不掉程序",
+        "不能重启",
+        "重启失败",
+        "无限弹窗",
+        "未保存就退出",
+        "保存丢失",
+        "无法关闭",
+        "重启后丢失",
+        "cannot quit",
+        "won't close",
+        "refuses to quit",
+        "restart failed",
+        "stuck on exit",
+        "discarded changes",
+        "preventdefault"
+      ]
+    ]
+  },
+  {
+    "topic": "detached-history-values",
+    "groups": [
+      [
+        "快照",
+        "版本历史",
+        "副本",
+        "撤销记录",
+        "编辑历史",
+        "历史值",
+        "copy",
+        "history",
+        "versions",
+        "copies",
+        "previous state",
+        "undo history"
+      ],
+      [
+        "一起变",
+        "跟着改",
+        "引用同一个",
+        "还原失败",
+        "深复制",
+        "浅复制",
+        "改了原对象",
+        "引用共享",
+        "mutating",
+        "shallow",
+        "deep copy",
+        "reference",
+        "references",
+        "changes with",
+        "overwritten"
+      ]
+    ]
+  },
+  {
+    "topic": "dialog-focus-return",
+    "groups": [
+      [
+        "弹出框",
+        "弹出层",
+        "弹出窗口",
+        "模态窗口",
+        "对话窗口",
+        "抽屉面板",
+        "遮罩层",
+        "弹框",
+        "modal dialog",
+        "showmodal",
+        "dialogue",
+        "overlay",
+        "overlays",
+        "popover",
+        "drawer",
+        "modal window"
+      ],
+      [
+        "焦点移出",
+        "焦点回到",
+        "跳出弹窗",
+        "背景可点",
+        "无法聚焦",
+        "按键切换",
+        "关闭后焦点",
+        "键盘导航",
+        "焦点被困",
+        "tabbing",
+        "lost focus",
+        "focus leaks",
+        "focus restoration",
+        "keyboard focus",
+        "esc",
+        "focus management"
+      ]
+    ]
+  },
+  {
+    "topic": "dirty-fields-refetch",
+    "groups": [
+      [
+        "编辑表单",
+        "未提交修改",
+        "改过的字段",
+        "填好的内容",
+        "表单数据",
+        "输入内容",
+        "改动",
+        "未保存的修改",
+        "dirty form",
+        "dirty values",
+        "edited fields",
+        "edits",
+        "unsaved edits",
+        "form state",
+        "local changes",
+        "changes in progress"
+      ],
+      [
+        "覆盖掉",
+        "丢了",
+        "失去焦点",
+        "切回来",
+        "自动回填",
+        "刷新覆盖",
+        "重置了",
+        "重新拉取",
+        "定时更新",
+        "refetching",
+        "overwrites",
+        "wiped",
+        "revalidate",
+        "refreshes",
+        "losing changes",
+        "tab switch"
+      ]
+    ]
+  },
+  {
+    "topic": "disconnect-cancels-work",
+    "groups": [
+      [
+        "调用端",
+        "调用者",
+        "后台查询",
+        "后台处理",
+        "数据库连接",
+        "服务端任务",
+        "请求上下文",
+        "HTTP 请求",
+        "caller",
+        "callers",
+        "server",
+        "backend",
+        "query",
+        "database connection",
+        "request context",
+        "HTTP handler"
+      ],
+      [
+        "取消",
+        "断连",
+        "断线",
+        "断网",
+        "关掉页面",
+        "浏览器关闭",
+        "停止执行",
+        "还没结束",
+        "仍在运行",
+        "还在查",
+        "cancel",
+        "cancellation",
+        "abort",
+        "closed connection",
+        "went away",
+        "keeps working"
+      ]
+    ]
+  },
+  {
+    "topic": "discount-remainder-allocation",
+    "groups": [
+      [
+        "优惠金额",
+        "整单优惠",
+        "折扣额",
+        "促销",
+        "商品金额",
+        "优惠码",
+        "拆分金额",
+        "满减券",
+        "voucher",
+        "vouchers",
+        "promo code",
+        "promotion",
+        "total discount",
+        "line item",
+        "money"
+      ],
+      [
+        "均摊",
+        "分配",
+        "平摊",
+        "均分",
+        "分到每行",
+        "差一分钱",
+        "少一分",
+        "多一分",
+        "凑不齐",
+        "split",
+        "allocate",
+        "round",
+        "round off",
+        "cent difference",
+        "rounding discrepancy",
+        "sum mismatch"
+      ]
+    ]
+  },
+  {
+    "topic": "downstream-time-budget",
+    "groups": [
+      [
+        "后端调用",
+        "下游服务",
+        "外呼",
+        "依赖服务",
+        "多级调用",
+        "请求链",
+        "服务端请求",
+        "HTTP 请求",
+        "outbound call",
+        "outbound calls",
+        "nested calls",
+        "service chain",
+        "downstream requests",
+        "external API",
+        "remote call",
+        "remote calls"
+      ],
+      [
+        "等待时间",
+        "用时过长",
+        "总时限",
+        "时间预算",
+        "逐级传递",
+        "超出时限",
+        "等不及",
+        "迟迟不返回",
+        "耗尽时间",
+        "propagate",
+        "budget",
+        "remaining time",
+        "timing out",
+        "exceeded",
+        "latency",
+        "wait too long"
+      ]
+    ]
+  },
+  {
+    "topic": "drain-inflight-requests",
+    "groups": [
+      [
+        "在途请求",
+        "正在处理的请求",
+        "服务节点",
+        "应用实例",
+        "后端服务",
+        "服务器",
+        "监听端口",
+        "连接池",
+        "active requests",
+        "pending requests",
+        "ongoing requests",
+        "in-flight calls",
+        "HTTP server",
+        "process",
+        "processes",
+        "open connections"
+      ],
+      [
+        "停机",
+        "停止服务",
+        "重启服务",
+        "平滑退出",
+        "平滑升级",
+        "发布时",
+        "等待完成",
+        "停止接收",
+        "断请求",
+        "强制退出",
+        "graceful shutdown",
+        "terminate",
+        "terminating",
+        "redeploy",
+        "rollout",
+        "dropped requests"
+      ]
+    ]
+  },
+  {
+    "topic": "dual-reader-retirement",
+    "groups": [
+      [
+        "旧数据",
+        "老数据",
+        "历史记录",
+        "存量记录",
+        "旧版",
+        "旧协议",
+        "兼容代码",
+        "legacy",
+        "old records",
+        "old data",
+        "existing records",
+        "older clients",
+        "formats",
+        "reader",
+        "readers"
+      ],
+      [
+        "兼容",
+        "下线",
+        "删掉",
+        "移除",
+        "迁移",
+        "关开关",
+        "降级",
+        "读不了",
+        "退版",
+        "migrate",
+        "downgrade",
+        "retire",
+        "remove",
+        "compatible",
+        "rollout",
+        "fallback"
+      ]
+    ]
+  },
+  {
+    "topic": "durable-background-sync",
+    "groups": [
+      [
+        "上传",
+        "下载",
+        "同步任务",
+        "后台运行",
+        "待处理任务",
+        "离线队列",
+        "重传",
+        "照片备份",
+        "jobs",
+        "background tasks",
+        "file transfer",
+        "transfers",
+        "sync job",
+        "coroutineworker",
+        "enqueueUniqueWork",
+        "workrequest"
+      ],
+      [
+        "退出后",
+        "关掉应用",
+        "关闭页面",
+        "杀掉",
+        "被回收",
+        "断点续传",
+        "恢复网络",
+        "任务丢了",
+        "接着传",
+        "中断",
+        "app killed",
+        "app exits",
+        "after closing",
+        "reboots",
+        "keep running",
+        "reschedule"
+      ]
+    ]
+  },
+  {
+    "topic": "error-kind-at-boundary",
+    "groups": [
+      [
+        "异常",
+        "错误信息",
+        "错误原因",
+        "错误处理器",
+        "失败类型",
+        "exceptions",
+        "exception",
+        "errors",
+        "error",
+        "cause",
+        "error message"
+      ],
+      [
+        "吞掉",
+        "原始原因",
+        "保留原因",
+        "丢上下文",
+        "统一处理",
+        "分类",
+        "区分错误",
+        "按消息",
+        "错误转换",
+        "classify",
+        "distinguish",
+        "wrap",
+        "wrapped",
+        "swallowing",
+        "map errors",
+        "lost context"
+      ]
+    ]
+  },
+  {
+    "topic": "executor-as-test-seam",
+    "groups": [
+      [
+        "异步单测",
+        "异步测试",
+        "线程调度",
+        "任务调度",
+        "任务执行",
+        "后台线程",
+        "线程",
+        "async test",
+        "async tests",
+        "workers",
+        "dispatchers",
+        "dispatch queue",
+        "threadpool",
+        "threads"
+      ],
+      [
+        "替身",
+        "可控",
+        "手动执行",
+        "不稳定",
+        "偶发失败",
+        "控制执行",
+        "模拟",
+        "注入",
+        "单测",
+        "fake",
+        "mock",
+        "deterministic",
+        "flaky",
+        "manual",
+        "injection",
+        "testing"
+      ]
+    ]
+  },
+  {
+    "topic": "external-model-translation",
+    "groups": [
+      [
+        "第三方",
+        "外部接口",
+        "厂商",
+        "服务商",
+        "支付渠道",
+        "云服务",
+        "SDKs",
+        "gateway",
+        "gateways",
+        "integration",
+        "integrations",
+        "third-party",
+        "client library"
+      ],
+      [
+        "换一家",
+        "替换",
+        "封装",
+        "切换",
+        "更换",
+        "隔离",
+        "解耦",
+        "绑死",
+        "适配层",
+        "replace",
+        "switch",
+        "vendor",
+        "provider",
+        "swap",
+        "wrap",
+        "decouple"
+      ]
+    ]
+  },
+  {
+    "topic": "extract-calculation",
+    "groups": [
+      [
+        "核心计算",
+        "算法",
+        "计价",
+        "计费",
+        "业务函数",
+        "业务逻辑",
+        "逻辑",
+        "计算器",
+        "logic",
+        "billing",
+        "calculator",
+        "algorithm",
+        "computation",
+        "functions"
+      ],
+      [
+        "抽离",
+        "提取",
+        "脱离",
+        "纯函数",
+        "连库",
+        "读写",
+        "外部依赖",
+        "独立运行",
+        "测试困难",
+        "extract",
+        "decouple",
+        "isolation",
+        "IO",
+        "independent",
+        "testable",
+        "side effect"
+      ]
+    ]
+  },
+  {
+    "topic": "fake-clock-boundary",
+    "groups": [
+      [
+        "时间测试",
+        "测试",
+        "单测",
+        "倒计时",
+        "定时器",
+        "时间推进",
+        "XCTest",
+        "Jest",
+        "Vitest",
+        "test",
+        "tests",
+        "testing",
+        "timers",
+        "debounce"
+      ],
+      [
+        "延时",
+        "延迟",
+        "定时回调",
+        "等几秒",
+        "假时间",
+        "真实时间",
+        "虚拟时钟",
+        "等太久",
+        "delay",
+        "delays",
+        "advance",
+        "fake timers",
+        "fake clock",
+        "setTimeout",
+        "waitForExpectations",
+        "sleeping"
+      ]
+    ]
+  },
+  {
+    "topic": "feature-cycle-cut",
+    "groups": [
+      [
+        "模块",
+        "包之间",
+        "组件之间",
+        "两个包",
+        "包引用",
+        "module",
+        "packages",
+        "package",
+        "import",
+        "imports",
+        "components",
+        "services"
+      ],
+      [
+        "互相依赖",
+        "循环引用",
+        "相互引用",
+        "循环导入",
+        "解耦循环",
+        "环依赖",
+        "依赖环",
+        "互相导入",
+        "cycle",
+        "cycles",
+        "circular",
+        "cyclic",
+        "mutual",
+        "bidirectional",
+        "circular imports"
+      ]
+    ]
+  },
+  {
+    "topic": "field-error-ownership",
+    "groups": [
+      [
+        "字段",
+        "校验错误",
+        "验证信息",
+        "服务端错误",
+        "错误消息",
+        "输入项",
+        "业务错误",
+        "表单项",
+        "validation error",
+        "field error",
+        "server error",
+        "error response",
+        "input field",
+        "input fields",
+        "backend validation",
+        "invalid fields"
+      ],
+      [
+        "对应",
+        "展示在字段旁",
+        "具体哪一项",
+        "只有弹窗",
+        "提交失败",
+        "挂到",
+        "显示位置",
+        "滚动到",
+        "指出",
+        "丢失输入",
+        "map to",
+        "next to",
+        "show inline",
+        "submitted",
+        "associate",
+        "point to"
+      ]
+    ]
+  },
+  {
+    "topic": "flow-catch-placement",
+    "groups": [
+      [
+        "流处理",
+        "收集器",
+        "协程流",
+        "冷流",
+        "Kotlin Flow",
+        "flows",
+        "flowOf",
+        "collectLatest"
+      ],
+      [
+        "异常捕获",
+        "下游异常",
+        "上游异常",
+        "异常恢复",
+        "重新发射",
+        "降级",
+        "upstream",
+        "downstream",
+        "fallback",
+        "catching",
+        "re-emit",
+        "exception"
+      ]
+    ]
+  },
+  {
+    "topic": "foreground-flow-collection",
+    "groups": [
+      [
+        "实时数据",
+        "实时刷新",
+        "数据采集",
+        "收集器",
+        "传感器",
+        "位置更新",
+        "页面订阅",
+        "热流",
+        "sharedflow",
+        "collect",
+        "collectLatest",
+        "collectAsStateWithLifecycle",
+        "lifecycle",
+        "gps",
+        "sensors",
+        "observer"
+      ],
+      [
+        "离开界面",
+        "页面隐藏",
+        "进入后台",
+        "切回前台",
+        "息屏",
+        "重复订阅",
+        "还在刷新",
+        "不停请求",
+        "耗流量",
+        "screen off",
+        "not visible",
+        "inactive",
+        "restart collection",
+        "keeps running",
+        "collected twice",
+        "draining battery"
+      ]
+    ]
+  },
+  {
+    "topic": "format-only-export-change",
+    "groups": [
+      [
+        "导出",
+        "报表",
+        "输出文件",
+        "导出结果",
+        "表格生成",
+        "export",
+        "exports",
+        "reports",
+        "report",
+        "CSV",
+        "XLSX",
+        "spreadsheet"
+      ],
+      [
+        "换格式",
+        "多种格式",
+        "格式扩展",
+        "换模板",
+        "增加格式",
+        "漏行",
+        "筛选不同",
+        "只换",
+        "formats",
+        "formatting",
+        "another format",
+        "multiple formats",
+        "template change",
+        "missing rows",
+        "same rows"
+      ]
+    ]
+  },
+  {
+    "topic": "forwarded-client-origin",
+    "groups": [
+      [
+        "用户IP",
+        "请求来源",
+        "来源IP",
+        "代理服务器",
+        "客户端IP",
+        "转发头",
+        "代理层",
+        "出口地址",
+        "XFF",
+        "reverse proxy",
+        "reverse proxies",
+        "ingress",
+        "IP address",
+        "IP addresses",
+        "remote IP",
+        "proxy chain"
+      ],
+      [
+        "获取IP",
+        "识别来源",
+        "错误地址",
+        "变成内网",
+        "相同IP",
+        "转发后",
+        "不可信",
+        "信任代理",
+        "走代理",
+        "错误识别",
+        "detect",
+        "resolve",
+        "trust",
+        "spoofing",
+        "incorrect address",
+        "behind proxy"
+      ]
+    ]
+  },
+  {
+    "topic": "fragment-view-detach",
+    "groups": [
+      [
+        "详情界面",
+        "页面绑定",
+        "返回栈",
+        "旧页面",
+        "页面数据",
+        "接口返回",
+        "视图生命周期",
+        "碎片",
+        "fragments",
+        "viewlifecycleowner",
+        "lifecycleScope",
+        "back stack",
+        "view binding",
+        "network response",
+        "async result"
+      ],
+      [
+        "点返回",
+        "关掉页面",
+        "退出后",
+        "切换标签",
+        "回来才报错",
+        "还在更新",
+        "内存泄漏",
+        "返回键",
+        "闪退",
+        "popped",
+        "back press",
+        "after leaving",
+        "view destroyed",
+        "null pointer",
+        "leaking",
+        "not attached"
+      ]
+    ]
+  },
+  {
+    "topic": "fulfillment-line-replay",
+    "groups": [
+      [
+        "物流单",
+        "发货记录",
+        "发货数量",
+        "出库数量",
+        "配送单",
+        "订单项",
+        "商品明细",
+        "package",
+        "packages",
+        "order item",
+        "order items",
+        "delivery note",
+        "warehouse dispatch"
+      ],
+      [
+        "分批",
+        "分开发",
+        "发两次",
+        "发重了",
+        "重复扣库存",
+        "多出库",
+        "少发",
+        "超发",
+        "分次",
+        "split",
+        "partial delivery",
+        "duplicate dispatch",
+        "overship",
+        "reship",
+        "multiple shipments",
+        "replayed"
+      ]
+    ]
+  },
+  {
+    "topic": "generation-attempt-isolation",
+    "groups": [
+      [
+        "回答",
+        "回复气泡",
+        "生成内容",
+        "流式回复",
+        "模型回答",
+        "聊天机器人",
+        "回复流",
+        "AI回答",
+        "answer",
+        "answers",
+        "response",
+        "responses",
+        "stream",
+        "token stream",
+        "assistant reply"
+      ],
+      [
+        "重答",
+        "再生成",
+        "换一条",
+        "旧答案",
+        "残留内容",
+        "拼到一起",
+        "交叉输出",
+        "重试生成",
+        "混入",
+        "regenerated",
+        "regenerating",
+        "previous answer",
+        "old stream",
+        "interleaved",
+        "mixed up",
+        "start over"
+      ]
+    ]
+  },
+  {
+    "topic": "go-subtest-inventory",
+    "groups": [
+      [
+        "表驱动",
+        "子用例",
+        "子测",
+        "测试清单",
+        "Go",
+        "Golang",
+        "subtests",
+        "table-driven",
+        "test package results"
+      ],
+      [
+        "只跑部分",
+        "没跑全",
+        "漏掉用例",
+        "没执行",
+        "缓存结果",
+        "筛选测试",
+        "cache",
+        "skipped",
+        "missing tests",
+        "filter",
+        "count=1",
+        "not run"
+      ]
+    ]
+  },
+  {
+    "topic": "hidden-command-owner",
+    "groups": [
+      [
+        "公共函数",
+        "工具方法",
+        "公共逻辑",
+        "订阅者",
+        "事件处理",
+        "监听",
+        "helper function",
+        "utility",
+        "utils",
+        "subscriber",
+        "listeners",
+        "hook",
+        "hooks"
+      ],
+      [
+        "暗中",
+        "偷偷",
+        "改状态",
+        "写库",
+        "二次提交",
+        "写两次",
+        "重复写",
+        "副作用",
+        "hidden",
+        "mutates",
+        "mutation",
+        "side-effect",
+        "double submit",
+        "duplicate update",
+        "writes"
+      ]
+    ]
+  },
+  {
+    "topic": "history-filter-replay",
+    "groups": [
+      [
+        "历史记录",
+        "浏览器导航",
+        "搜索页",
+        "过滤器",
+        "筛选项",
+        "分页状态",
+        "查询串",
+        "搜索关键词",
+        "back stack",
+        "history stack",
+        "history entries",
+        "search input",
+        "query parameters",
+        "navigation history",
+        "search page"
+      ],
+      [
+        "点返回",
+        "回退",
+        "返回键",
+        "按返回",
+        "来回切换",
+        "退不出去",
+        "退一页",
+        "需要多次",
+        "回到之前",
+        "back navigation",
+        "forward button",
+        "history back",
+        "going back",
+        "back twice",
+        "go forward",
+        "click back"
+      ]
+    ]
+  },
+  {
+    "topic": "http-contract-integration",
+    "groups": [
+      [
+        "测试",
+        "集成测试",
+        "接口用例",
+        "服务端测试",
+        "单测",
+        "测试客户端",
+        "test",
+        "tests",
+        "testing",
+        "integration",
+        "JUnit",
+        "pytest",
+        "supertest",
+        "MockMvc tests"
+      ],
+      [
+        "接口",
+        "端点",
+        "路由",
+        "中间件",
+        "状态码",
+        "响应体",
+        "落库",
+        "请求校验",
+        "endpoint",
+        "endpoints",
+        "route",
+        "routes",
+        "HTTP",
+        "API",
+        "response",
+        "status code"
+      ]
+    ]
+  },
+  {
+    "topic": "hydrate-initial-snapshot",
+    "groups": [
+      [
+        "服务端输出",
+        "服务器渲染",
+        "同构渲染",
+        "客户端接管",
+        "预渲染",
+        "首屏渲染",
+        "服务端页面",
+        "服务端生成",
+        "hydrate",
+        "hydrateroot",
+        "server-side rendering",
+        "server markup",
+        "server-rendered html",
+        "client markup",
+        "first render",
+        "hydrating"
+      ],
+      [
+        "内容不同",
+        "文字不同",
+        "对不上",
+        "初始值不同",
+        "水合失败",
+        "时间不对",
+        "跳变",
+        "不相同",
+        "闪屏",
+        "different text",
+        "doesn't match",
+        "hydration error",
+        "text content",
+        "inconsistent",
+        "flickers",
+        "differs"
+      ]
+    ]
+  },
+  {
+    "topic": "incremental-policy-extension",
+    "groups": [
+      [
+        "条件分支",
+        "供应商",
+        "类型",
+        "付款方式",
+        "定价",
+        "业务场景",
+        "业务逻辑",
+        "if",
+        "branch",
+        "branches",
+        "provider",
+        "strategies",
+        "policies",
+        "formats",
+        "cases"
+      ],
+      [
+        "加一个",
+        "每次加",
+        "增加",
+        "改好几处",
+        "加分支",
+        "越写越长",
+        "多处改",
+        "难维护",
+        "adding",
+        "new provider",
+        "new option",
+        "growing",
+        "scattered",
+        "many places",
+        "open closed",
+        "extensible"
+      ]
+    ]
+  },
+  {
+    "topic": "independent-behavior-oracle",
+    "groups": [
+      [
+        "单测",
+        "测试",
+        "用例",
+        "覆盖率",
+        "测试质量",
+        "验证逻辑",
+        "test",
+        "tests",
+        "testing",
+        "coverage",
+        "suite",
+        "expectations"
+      ],
+      [
+        "断言太弱",
+        "写反",
+        "误通过",
+        "假绿",
+        "都绿",
+        "全绿",
+        "测实现",
+        "没有断言",
+        "只验调用",
+        "assertions",
+        "passing despite",
+        "false green",
+        "always passes",
+        "mutation testing",
+        "meaningful",
+        "implementation detail"
+      ]
+    ]
+  },
+  {
+    "topic": "independent-policy-thresholds",
+    "groups": [
+      [
+        "费用",
+        "运费",
+        "优惠",
+        "阈值",
+        "常量",
+        "魔法数",
+        "shipping",
+        "constant",
+        "constants",
+        "cutoff",
+        "pricing"
+      ],
+      [
+        "绑在一起",
+        "相互独立",
+        "误伤",
+        "一改都变",
+        "牵连",
+        "提炼",
+        "合在一起",
+        "独立调整",
+        "shared",
+        "merge",
+        "combine",
+        "independent",
+        "unrelated",
+        "coupling",
+        "separate"
+      ]
+    ]
+  },
+  {
+    "topic": "inference-stop-propagation",
+    "groups": [
+      [
+        "模型",
+        "回答",
+        "生成中",
+        "机器人回复",
+        "AI助手",
+        "流式对话",
+        "推理服务",
+        "输出流",
+        "model",
+        "model response",
+        "stream",
+        "answer",
+        "completion",
+        "chatbot",
+        "token stream"
+      ],
+      [
+        "停止",
+        "终止",
+        "中断",
+        "关掉",
+        "继续扣费",
+        "还在生成",
+        "还在输出",
+        "停不下来",
+        "stop",
+        "cancelled",
+        "canceled",
+        "aborted",
+        "abort request",
+        "still running",
+        "keeps generating",
+        "keeps charging"
+      ]
+    ]
+  },
+  {
+    "topic": "installed-room-upgrade",
+    "groups": [
+      [
+        "数据库",
+        "旧库",
+        "本地数据",
+        "表结构",
+        "老用户",
+        "已有数据",
+        "历史数据",
+        "安装包",
+        "实体类",
+        "roomdatabase",
+        "old database",
+        "db",
+        "tables",
+        "entity",
+        "entities",
+        "existing data"
+      ],
+      [
+        "更新后",
+        "新版本",
+        "升级后丢失",
+        "新增列",
+        "删列",
+        "增加字段",
+        "清库",
+        "校验失败",
+        "安装新版",
+        "updated",
+        "upgraded",
+        "schema change",
+        "new column",
+        "cannot open",
+        "destructive migration",
+        "wiped"
+      ]
+    ]
+  },
+  {
+    "topic": "interrupted-worker-exit",
+    "groups": [
+      [
+        "工作队列",
+        "线程池",
+        "后台线程",
+        "阻塞线程",
+        "thread",
+        "threads",
+        "worker",
+        "workers",
+        "ThreadPoolExecutor"
+      ],
+      [
+        "中断",
+        "停不下来",
+        "关不掉",
+        "无法退出",
+        "忽略中断",
+        "interrupt",
+        "shutdown",
+        "interrupts",
+        "stop",
+        "stuck",
+        "ignores"
+      ]
+    ]
+  },
+  {
+    "topic": "invoice-recalculation-identity",
+    "groups": [
+      [
+        "月账单",
+        "结算任务",
+        "费用明细",
+        "计费明细",
+        "费用单",
+        "用量账单",
+        "账期",
+        "billing job",
+        "billing run",
+        "monthly bill",
+        "invoice lines",
+        "usage billing",
+        "billing cycle"
+      ],
+      [
+        "重复收钱",
+        "重复记账",
+        "重复生成",
+        "重新生成",
+        "重新计费",
+        "补跑",
+        "续跑",
+        "执行两次",
+        "补出账",
+        "run again",
+        "regenerate",
+        "duplicate invoice",
+        "charged twice",
+        "recalculate",
+        "reprocess",
+        "rebuild"
+      ]
+    ]
+  },
+  {
+    "topic": "ios-relaunch-test",
+    "groups": [
+      [
+        "苹果端测试",
+        "启动参数",
+        "自动化用例",
+        "界面自动化",
+        "iOS",
+        "XCUITests",
+        "XCTests",
+        "XCUI",
+        "launchArguments",
+        "UI tests",
+        "iPhone"
+      ],
+      [
+        "重启应用",
+        "重新启动",
+        "杀掉重开",
+        "恢复数据",
+        "二次启动",
+        "重新进入",
+        "重置状态",
+        "应用重启",
+        "restart",
+        "launch again",
+        "relaunching",
+        "terminate",
+        "restore",
+        "seed data",
+        "fresh launch"
+      ]
+    ]
+  },
+  {
+    "topic": "ipc-document-identity",
+    "groups": [
+      [
+        "发送者",
+        "来源窗口",
+        "嵌套页面",
+        "发件人",
+        "子窗口",
+        "页面来源",
+        "渲染端消息",
+        "调用来源",
+        "ipc handler",
+        "ipc handlers",
+        "frame",
+        "frames",
+        "sender",
+        "sender frame",
+        "event.sender",
+        "child frames"
+      ],
+      [
+        "验证来源",
+        "检查来源",
+        "权限验证",
+        "换页面",
+        "重定向后",
+        "校验身份",
+        "伪造",
+        "不可信来源",
+        "误授权",
+        "validate origin",
+        "verify sender",
+        "trusted origin",
+        "sender validation",
+        "navigated",
+        "untrusted origin",
+        "cross origin"
+      ]
+    ]
+  },
+  {
+    "topic": "keyboard-behavior-test",
+    "groups": [
+      [
+        "表单",
+        "控件测试",
+        "交互测试",
+        "无障碍",
+        "自动化测试",
+        "单测",
+        "组件用例",
+        "test",
+        "tests",
+        "testing",
+        "a11y",
+        "accessibility",
+        "component tests",
+        "user-event"
+      ],
+      [
+        "键盘",
+        "焦点",
+        "回车",
+        "制表键",
+        "按键",
+        "键盘导航",
+        "不用鼠标",
+        "键盘输入",
+        "tab",
+        "keyboard",
+        "enter key",
+        "tabbing",
+        "focused",
+        "focusable",
+        "keystrokes",
+        "keydown"
+      ]
+    ]
+  },
+  {
+    "topic": "late-cancellation-registration",
+    "groups": [
+      [
+        "取消回调",
+        "取消标记",
+        "取消通知",
+        "cancellation",
+        "token.Register",
+        "CancellationToken.Register"
+      ],
+      [
+        "注册时",
+        "已经取消了",
+        "立刻执行",
+        "立即触发",
+        "重入",
+        "同步回调",
+        "immediate",
+        "immediately",
+        "synchronous",
+        "inline",
+        "before initialization",
+        "pre-canceled"
+      ]
+    ]
+  },
+  {
+    "topic": "layer-path-bypass",
+    "groups": [
+      [
+        "分层",
+        "架构",
+        "模块边界",
+        "层次",
+        "依赖关系",
+        "依赖规则",
+        "架构测试",
+        "architecture",
+        "layers",
+        "layer",
+        "boundary",
+        "boundaries",
+        "dependency",
+        "dependencies",
+        "imports"
+      ],
+      [
+        "不允许",
+        "不能依赖",
+        "越界",
+        "违规",
+        "反向依赖",
+        "跨层调用",
+        "约束",
+        "绕开",
+        "限制",
+        "forbid",
+        "prevent",
+        "restrict",
+        "violation",
+        "violations",
+        "access directly",
+        "must not"
+      ]
+    ]
+  },
+  {
+    "topic": "legacy-row-upgrade",
+    "groups": [
+      [
+        "旧库",
+        "老库",
+        "已有表",
+        "老表",
+        "历史行",
+        "原有数据",
+        "存量记录",
+        "旧版本",
+        "旧字段",
+        "数据表",
+        "old database",
+        "existing database",
+        "existing data",
+        "legacy rows",
+        "table",
+        "tables"
+      ],
+      [
+        "加一列",
+        "新增一列",
+        "加字段",
+        "增加字段",
+        "增加一列",
+        "重命名",
+        "改字段",
+        "保留数据",
+        "平滑升级",
+        "向后兼容",
+        "add a column",
+        "add columns",
+        "adding",
+        "preserve",
+        "upgrading",
+        "upgraded"
+      ]
+    ]
+  },
+  {
+    "topic": "local-day-rollover",
+    "groups": [
+      [
+        "今天",
+        "今日",
+        "昨天",
+        "当天",
+        "首页统计",
+        "每日数据",
+        "打卡",
+        "每日汇总",
+        "daily stats",
+        "daily summary",
+        "date filter",
+        "day boundary",
+        "yesterday",
+        "today's data",
+        "local date"
+      ],
+      [
+        "凌晨",
+        "零点",
+        "换天",
+        "第二日",
+        "到了明天",
+        "跨午夜",
+        "停留一晚",
+        "日期变化",
+        "仍显示昨天",
+        "忘记刷新",
+        "day rolls over",
+        "next morning",
+        "after midnight",
+        "new day",
+        "not refreshed",
+        "timezone change"
+      ]
+    ]
+  },
+  {
+    "topic": "lock-order-cycle",
+    "groups": [
+      [
+        "加锁",
+        "锁表",
+        "表锁",
+        "写事务",
+        "锁资源",
+        "两条记录",
+        "并发事务",
+        "数据库更新",
+        "locks",
+        "row locking",
+        "database transaction",
+        "database transactions",
+        "locked rows",
+        "concurrent transactions",
+        "update locks",
+        "table locks"
+      ],
+      [
+        "相互等待",
+        "顺序相反",
+        "锁住",
+        "一直等锁",
+        "锁冲突",
+        "等待超时",
+        "循环等待",
+        "卡在提交",
+        "并发阻塞",
+        "deadlocking",
+        "lock timeout",
+        "lock timeouts",
+        "wait cycle",
+        "opposite order",
+        "blocking each other",
+        "lock contention"
+      ]
+    ]
+  },
+  {
+    "topic": "lookup-latest-response",
+    "groups": [
+      [
+        "搜索框",
+        "搜索词",
+        "搜索请求",
+        "自动补全",
+        "查询建议",
+        "关键字",
+        "模糊搜索",
+        "输入建议",
+        "search input",
+        "search query",
+        "search requests",
+        "search bar",
+        "autocomplete results",
+        "validation request",
+        "type ahead",
+        "lookup"
+      ],
+      [
+        "返回顺序",
+        "旧数据覆盖",
+        "后发先到",
+        "后返回",
+        "输入太快",
+        "旧请求",
+        "被覆盖",
+        "结果过时",
+        "先返回",
+        "race",
+        "slow response",
+        "stale results",
+        "out-of-order",
+        "typing fast",
+        "old results",
+        "late response"
+      ]
+    ]
+  },
+  {
+    "topic": "mac-open-reentry",
+    "groups": [
+      [
+        "苹果电脑",
+        "访达窗口",
+        "文档应用",
+        "mac",
+        "mac app",
+        "application delegate"
+      ],
+      [
+        "再点",
+        "激活后",
+        "重新唤起",
+        "打开文档",
+        "show again",
+        "relaunch",
+        "file association"
+      ]
+    ]
+  },
+  {
+    "topic": "memory-forget-propagation",
+    "groups": [
+      [
+        "助手记忆",
+        "个人信息",
+        "偏好设置",
+        "历史偏好",
+        "记住的内容",
+        "长期偏好",
+        "用户画像",
+        "saved preference",
+        "personalization",
+        "AI memory",
+        "personal memory",
+        "remembered facts",
+        "profile data"
+      ],
+      [
+        "删除",
+        "移除",
+        "抹掉",
+        "还记得",
+        "又想起来",
+        "还在用",
+        "彻底清理",
+        "再次召回",
+        "不再记住",
+        "purge",
+        "forgetting",
+        "remembers",
+        "keeps returning",
+        "still used",
+        "erased",
+        "removal"
+      ]
+    ]
+  },
+  {
+    "topic": "message-order-at-receive",
+    "groups": [
+      [
+        "对话列表",
+        "群消息",
+        "聊天记录",
+        "chat history",
+        "group chat",
+        "bubbles"
+      ],
+      [
+        "顺序不对",
+        "到达顺序",
+        "先后顺序",
+        "out of sequence",
+        "reorder",
+        "delivery order"
+      ]
+    ]
+  },
+  {
+    "topic": "minimal-consumer-capability",
+    "groups": [
+      [
+        "接口",
+        "协议",
+        "抽象",
+        "依赖项",
+        "接口方法",
+        "interface",
+        "interfaces",
+        "abstraction",
+        "contract",
+        "traits",
+        "API surface"
+      ],
+      [
+        "太大",
+        "太宽",
+        "只用到",
+        "用不到",
+        "拆开",
+        "臃肿",
+        "只需要",
+        "最小依赖",
+        "没用的",
+        "split",
+        "unused",
+        "bloated",
+        "segregate",
+        "too many methods",
+        "only need",
+        "smaller"
+      ]
+    ]
+  },
+  {
+    "topic": "mock-decision-boundary",
+    "groups": [
+      [
+        "单测",
+        "单元用例",
+        "服务层测试",
+        "测试",
+        "业务用例",
+        "接口单测",
+        "test",
+        "tests",
+        "testing",
+        "unit",
+        "JUnit",
+        "pytest",
+        "Jest",
+        "service tests"
+      ],
+      [
+        "替身",
+        "模拟",
+        "打桩",
+        "桩对象",
+        "外部依赖",
+        "隔离依赖",
+        "替换外部",
+        "只测调用",
+        "mock",
+        "mocks",
+        "mocked",
+        "mocking",
+        "stub",
+        "stubs",
+        "fake",
+        "Mockito"
+      ]
+    ]
+  },
+  {
+    "topic": "model-action-authorization",
+    "groups": [
+      [
+        "工具",
+        "模型",
+        "助手",
+        "自动化代理",
+        "智能助手",
+        "执行器",
+        "外部动作",
+        "插件调用",
+        "tool",
+        "assistant",
+        "AI agent",
+        "model",
+        "function call",
+        "external action",
+        "tool runner"
+      ],
+      [
+        "批准",
+        "确认",
+        "人工审核",
+        "用户同意",
+        "未经允许",
+        "自动调用",
+        "擅自执行",
+        "权限检查",
+        "放行",
+        "approve",
+        "authorize",
+        "confirm",
+        "consent",
+        "unapproved",
+        "human approval",
+        "without permission"
+      ]
+    ]
+  },
+  {
+    "topic": "model-history-atomic-turns",
+    "groups": [
+      [
+        "聊天历史",
+        "模型输入",
+        "消息历史",
+        "对话记录",
+        "历史轮次",
+        "工具返回",
+        "调用记录",
+        "history",
+        "context",
+        "conversation turns",
+        "tool response",
+        "tool messages",
+        "function calls",
+        "prompt window"
+      ],
+      [
+        "截取",
+        "裁掉",
+        "精简",
+        "过长",
+        "删掉前面",
+        "丢了一半",
+        "保留最后",
+        "超出窗口",
+        "截到一半",
+        "truncated",
+        "pruning",
+        "drop",
+        "cut off",
+        "token overflow",
+        "missing tool call",
+        "orphan"
+      ]
+    ]
+  },
+  {
+    "topic": "model-partial-retry",
+    "groups": [
+      [
+        "文本流",
+        "打字机",
+        "生成过程",
+        "chat completion",
+        "output stream",
+        "streamed reply"
+      ],
+      [
+        "断网",
+        "半段",
+        "重试后",
+        "续写",
+        "partial answer",
+        "repeat",
+        "lost connection"
+      ]
+    ]
+  },
+  {
+    "topic": "model-tool-input-contract",
+    "groups": [
+      [
+        "工具",
+        "函数参数",
+        "参数对象",
+        "模型返回",
+        "调用参数",
+        "结构化结果",
+        "工具入参",
+        "tool",
+        "tool input",
+        "arguments",
+        "function arguments",
+        "JSON schema",
+        "function parameters",
+        "model response"
+      ],
+      [
+        "检查参数",
+        "验证",
+        "字段缺失",
+        "类型不对",
+        "参数非法",
+        "越界",
+        "漏校验",
+        "必填项",
+        "拒绝执行",
+        "invalid",
+        "validate arguments",
+        "malformed JSON",
+        "missing required",
+        "incorrect type",
+        "out of range",
+        "schema check"
+      ]
+    ]
+  },
+  {
+    "topic": "monitor-workarea-recovery",
+    "groups": [
+      [
+        "外屏",
+        "第二块屏",
+        "扩展屏",
+        "外接显示器",
+        "双屏",
+        "屏幕布局",
+        "笔记本外接",
+        "显示器配置",
+        "external monitor",
+        "second monitor",
+        "dual monitors",
+        "multi-monitor",
+        "extra screen",
+        "displays",
+        "screen bounds",
+        "screen resolution"
+      ],
+      [
+        "移除",
+        "拔下",
+        "拔了",
+        "换屏",
+        "切换分辨率",
+        "看不见",
+        "窗口消失",
+        "窗口不见",
+        "跑到外面",
+        "缩放比例",
+        "removed",
+        "unplug",
+        "disconnect",
+        "outside the screen",
+        "no longer visible",
+        "out of bounds"
+      ]
+    ]
+  },
+  {
+    "topic": "mutable-default-sharing",
+    "groups": [
+      [
+        "函数参数",
+        "默认值",
+        "默认入参",
+        "列表参数",
+        "defaults",
+        "default arguments",
+        "default parameters",
+        "mutable defaults",
+        "kwargs"
+      ],
+      [
+        "串了",
+        "上一次",
+        "被修改",
+        "共享",
+        "越积越多",
+        "上次调用",
+        "shared state",
+        "persists",
+        "leak",
+        "reuse",
+        "previous call",
+        "mutate"
+      ]
+    ]
+  },
+  {
+    "topic": "native-form-double-submit",
+    "groups": [
+      [
+        "提交表单",
+        "保存操作",
+        "确认按钮",
+        "保存请求",
+        "发送按钮",
+        "下单按钮",
+        "提交接口",
+        "保存表单",
+        "onsubmit",
+        "requestsubmit",
+        "submit event",
+        "save action",
+        "save request",
+        "submit form",
+        "form submit",
+        "submit buttons"
+      ],
+      [
+        "按两次",
+        "点两次",
+        "连续点击",
+        "提交重复",
+        "触发两遍",
+        "发了两次",
+        "请求两次",
+        "多次提交",
+        "按钮锁死",
+        "double-click",
+        "twice",
+        "click twice",
+        "duplicate requests",
+        "hitting enter",
+        "double submission",
+        "rapid clicks"
+      ]
+    ]
+  },
+  {
+    "topic": "native-worker-handoff",
+    "groups": [
+      [
+        "图形界面",
+        "主循环",
+        "界面线程",
+        "GUI",
+        "desktop app",
+        "Qt Widgets",
+        "button"
+      ],
+      [
+        "假死",
+        "失去响应",
+        "阻塞界面",
+        "无响应",
+        "进度条",
+        "后台工作",
+        "frozen",
+        "hangs",
+        "not responding",
+        "locks up",
+        "move to a worker"
+      ]
+    ]
+  },
+  {
+    "topic": "node-empty-suite",
+    "groups": [
+      [
+        "节点测试",
+        "测试运行器",
+        "测试套件",
+        "测试文件夹",
+        "Node",
+        "Node.js",
+        "nodejs",
+        "test runner",
+        "test files",
+        "reporter"
+      ],
+      [
+        "没有用例",
+        "没找到测试",
+        "空文件",
+        "零测试",
+        "没有执行",
+        "通过数",
+        "empty",
+        "zero",
+        "no tests",
+        "nothing ran",
+        "no assertions",
+        "discovery"
+      ]
+    ]
+  },
+  {
+    "topic": "notification-state-dedup",
+    "groups": [
+      [
+        "告警渠道",
+        "报警消息",
+        "告警推送",
+        "报警邮件",
+        "告警接收人",
+        "通知渠道",
+        "分组通知",
+        "通知记录",
+        "alert group",
+        "alert messages",
+        "alert emails",
+        "notification channel",
+        "notification channels",
+        "alert routing",
+        "alert receiver",
+        "grouped alerts"
+      ],
+      [
+        "重复推送",
+        "收到多条",
+        "复发",
+        "没再发",
+        "一直发",
+        "恢复后不报",
+        "合并通知",
+        "去重窗口",
+        "重复提醒",
+        "duplicate alerts",
+        "repeated notifications",
+        "resend",
+        "deduplicate",
+        "repeatedly",
+        "fired again",
+        "not notified"
+      ]
+    ]
+  },
+  {
+    "topic": "observer-disposal",
+    "groups": [
+      [
+        "事件监听",
+        "观察者模式",
+        "事件处理",
+        "订阅者",
+        "消息总线",
+        "订阅关系",
+        "callbacks",
+        "subscribe",
+        "subscriber",
+        "subscribers",
+        "EventEmitter",
+        "addEventListener",
+        "notification center"
+      ],
+      [
+        "注销",
+        "销毁",
+        "误删",
+        "多次触发",
+        "越来越多",
+        "还在收到",
+        "退订",
+        "没有移除",
+        "detach",
+        "remove",
+        "unregister",
+        "unmount",
+        "twice",
+        "duplicates",
+        "stale",
+        "teardown"
+      ]
+    ]
+  },
+  {
+    "topic": "optimized-input-check",
+    "groups": [
+      [
+        "断言",
+        "参数校验",
+        "检查参数",
+        "断言检查",
+        "assertions",
+        "asserts",
+        "Python assert",
+        "validation"
+      ],
+      [
+        "优化",
+        "生产环境",
+        "不生效",
+        "忽略校验",
+        "上线后",
+        "optimized",
+        "optimization",
+        "ignored",
+        "removed",
+        "production",
+        "PYTHONOPTIMIZE"
+      ]
+    ]
+  },
+  {
+    "topic": "order-late-payment-transition",
+    "groups": [
+      [
+        "付款结果",
+        "交易单",
+        "支付成功通知",
+        "支付结果",
+        "收款回执",
+        "订单超时",
+        "closed order",
+        "cancelled order",
+        "canceled order",
+        "transaction status",
+        "payment confirmation",
+        "paid order"
+      ],
+      [
+        "取消之后",
+        "关单后",
+        "关闭后",
+        "延迟到达",
+        "恢复已支付",
+        "状态倒退",
+        "状态跳转",
+        "先后顺序",
+        "late",
+        "delayed",
+        "already closed",
+        "after expiry",
+        "after cancel",
+        "reopened",
+        "invalid state",
+        "state transition"
+      ]
+    ]
+  },
+  {
+    "topic": "order-price-snapshot",
+    "groups": [
+      [
+        "原订单",
+        "历史单",
+        "原价",
+        "单价",
+        "折扣价",
+        "成交金额",
+        "购买记录",
+        "已成交",
+        "purchase history",
+        "original price",
+        "unit price",
+        "old order",
+        "past order",
+        "existing order",
+        "historical price"
+      ],
+      [
+        "价格变了",
+        "改价格",
+        "改了价格",
+        "打折后",
+        "改规则",
+        "更新价格",
+        "跟着变",
+        "保留原价",
+        "价格快照",
+        "price update",
+        "price changed",
+        "changed price",
+        "price increase",
+        "reprice",
+        "preserve price",
+        "recomputed"
+      ]
+    ]
+  },
+  {
+    "topic": "order-stock-release-race",
+    "groups": [
+      [
+        "锁定数量",
+        "占用库存",
+        "库存预留",
+        "商品库存",
+        "仓库",
+        "可售库存",
+        "锁货",
+        "预占库存",
+        "reservation",
+        "reservations",
+        "reserved stock",
+        "available stock",
+        "stock hold",
+        "inventory hold"
+      ],
+      [
+        "释放",
+        "回补",
+        "归还",
+        "返还",
+        "恢复库存",
+        "失效",
+        "过期",
+        "加了两次",
+        "取消后",
+        "unlock",
+        "restore",
+        "released",
+        "cancelled",
+        "canceled",
+        "expiry",
+        "double release"
+      ]
+    ]
+  },
+  {
+    "topic": "partial-import-isolation",
+    "groups": [
+      [
+        "批量插入",
+        "批量保存",
+        "导入数据",
+        "导入表格",
+        "文件导入",
+        "批量处理",
+        "批次",
+        "多行写入",
+        "import",
+        "imports",
+        "batch",
+        "batches",
+        "bulk import",
+        "bulk imports",
+        "spreadsheet import",
+        "data ingestion"
+      ],
+      [
+        "出错继续",
+        "单行失败",
+        "跳过坏行",
+        "跳过失败",
+        "失败行",
+        "部分提交",
+        "不影响其他",
+        "保存点",
+        "一行出错",
+        "一条出错",
+        "skip invalid rows",
+        "one bad row",
+        "bad rows",
+        "continue on error",
+        "savepoint",
+        "savepoints"
+      ]
+    ]
+  },
+  {
+    "topic": "payment-notification-inbox",
+    "groups": [
+      [
+        "收款",
+        "支付",
+        "付款",
+        "商户",
+        "支付平台",
+        "交易通知",
+        "到账通知",
+        "payment",
+        "payments",
+        "gateway",
+        "payment provider",
+        "payment event",
+        "merchant"
+      ],
+      [
+        "回调",
+        "异步回调",
+        "通知两次",
+        "多记一笔",
+        "收到两遍",
+        "重复记账",
+        "多次推送",
+        "去重",
+        "callback",
+        "callbacks",
+        "notify",
+        "notified twice",
+        "redelivered",
+        "replays",
+        "deduplicate",
+        "verify signature"
+      ]
+    ]
+  },
+  {
+    "topic": "per-test-workspace",
+    "groups": [
+      [
+        "单测",
+        "测试环境",
+        "临时文件",
+        "测试库",
+        "测试目录",
+        "数据文件",
+        "fixture",
+        "workspace",
+        "temp directory",
+        "test data",
+        "testing",
+        "tmp_path",
+        "sandbox"
+      ],
+      [
+        "串数据",
+        "独立",
+        "重置",
+        "互相影响",
+        "随机失败",
+        "误写",
+        "真实库",
+        "串用例",
+        "reset",
+        "interference",
+        "leaks",
+        "pollution",
+        "shared",
+        "clean up",
+        "order-dependent",
+        "flaky"
+      ]
+    ]
+  },
+  {
+    "topic": "picker-item-lifetime",
+    "groups": [
+      [
+        "选择视频",
+        "选择照片",
+        "导入图片",
+        "照片选择器",
+        "媒体文件",
+        "临时路径",
+        "文件提供方",
+        "选取附件",
+        "phpicker",
+        "item provider",
+        "temporary url",
+        "file url",
+        "picked video",
+        "selected file",
+        "photo library",
+        "media picker"
+      ],
+      [
+        "上传找不到",
+        "延后上传",
+        "读不到",
+        "路径失效",
+        "稍后访问",
+        "文件消失",
+        "被删除",
+        "回调返回后",
+        "不存在了",
+        "deleted",
+        "cannot read",
+        "cannot open",
+        "gone",
+        "invalid url",
+        "no longer exists",
+        "after callback"
+      ]
+    ]
+  },
+  {
+    "topic": "policy-effective-at-commitment",
+    "groups": [
+      [
+        "老单",
+        "存量",
+        "历史单据",
+        "旧数据",
+        "历史账单",
+        "以前的订单",
+        "老客户",
+        "historical",
+        "existing",
+        "past",
+        "previous orders",
+        "legacy orders",
+        "invoices"
+      ],
+      [
+        "新政策",
+        "改价",
+        "变价",
+        "重新计算",
+        "新价格",
+        "原来价格",
+        "改费率",
+        "锁价",
+        "追溯生效",
+        "repricing",
+        "reprice",
+        "new rules",
+        "new rates",
+        "recalculation",
+        "grandfather",
+        "retroactively"
+      ]
+    ]
+  },
+  {
+    "topic": "presence-before-defaults",
+    "groups": [
+      [
+        "字段",
+        "请求参数",
+        "配置值",
+        "更新接口",
+        "补丁",
+        "PATCH",
+        "field",
+        "fields",
+        "defaults",
+        "payload",
+        "partial",
+        "attributes"
+      ],
+      [
+        "没传",
+        "不传",
+        "未传",
+        "没填",
+        "传空",
+        "传零",
+        "空和零",
+        "保留原值",
+        "未提供",
+        "absent",
+        "missing",
+        "undefined",
+        "unset",
+        "falsy",
+        "empty",
+        "omitted fields"
+      ]
+    ]
+  },
+  {
+    "topic": "presentation-rounding-boundary",
+    "groups": [
+      [
+        "小数",
+        "金额",
+        "显示格式",
+        "界面精度",
+        "展示层",
+        "decimal",
+        "decimals",
+        "precision",
+        "currency",
+        "amounts",
+        "formatter"
+      ],
+      [
+        "只改展示",
+        "影响结果",
+        "影响存储",
+        "少一分",
+        "改显示",
+        "取整",
+        "回填",
+        "格式变了",
+        "rounded",
+        "round",
+        "truncate",
+        "format only",
+        "presentation only",
+        "recalculate",
+        "persisted"
+      ]
+    ]
+  },
+  {
+    "topic": "pricing-preview-binding",
+    "groups": [
+      [
+        "确认页",
+        "折后价",
+        "付款页",
+        "subtotal",
+        "quote amount",
+        "order total"
+      ],
+      [
+        "不同步",
+        "算错",
+        "差一分钱",
+        "does not match",
+        "different amounts",
+        "discrepancy"
+      ]
+    ]
+  },
+  {
+    "topic": "process-restored-draft",
+    "groups": [
+      [
+        "编辑状态",
+        "表单内容",
+        "未保存",
+        "输入框",
+        "填写记录",
+        "上次位置",
+        "页面状态",
+        "选中的标签",
+        "输入文字",
+        "savedstate",
+        "text input",
+        "unsaved input",
+        "form data",
+        "user input",
+        "selection",
+        "tab state"
+      ],
+      [
+        "切回来没了",
+        "后台被清理",
+        "回收后",
+        "进程重启",
+        "重新启动",
+        "被杀掉",
+        "内容清空",
+        "从最近任务恢复",
+        "重开后",
+        "process recreation",
+        "system kills",
+        "after restart",
+        "lost",
+        "disappeared",
+        "wiped",
+        "restore state"
+      ]
+    ]
+  },
+  {
+    "topic": "producer-cancel-send",
+    "groups": [
+      [
+        "通道",
+        "协程",
+        "消费者",
+        "发送者",
+        "channels",
+        "consumer",
+        "producer goroutine",
+        "workers"
+      ],
+      [
+        "阻塞",
+        "一直等",
+        "退出不掉",
+        "不退出",
+        "没人读",
+        "不消费",
+        "blocked",
+        "stuck",
+        "leaking",
+        "leaks",
+        "deadlock",
+        "cancellation"
+      ]
+    ]
+  },
+  {
+    "topic": "promise-recovery-return",
+    "groups": [
+      [
+        "异步调用",
+        "链式调用",
+        "异步函数",
+        "异步请求",
+        "promises",
+        "then",
+        "async",
+        "rejection"
+      ],
+      [
+        "吞异常",
+        "吞错",
+        "不抛出",
+        "继续成功",
+        "成功回调",
+        "没有返回",
+        "catch",
+        "swallow",
+        "rethrow",
+        "resolved",
+        "swallowed",
+        "return missing"
+      ]
+    ]
+  },
+  {
+    "topic": "pure-domain-inputs",
+    "groups": [
+      [
+        "领域",
+        "业务代码",
+        "核心模块",
+        "业务计算",
+        "判定逻辑",
+        "业务规则",
+        "domain",
+        "core",
+        "logic",
+        "business rules",
+        "policies",
+        "policy"
+      ],
+      [
+        "连库",
+        "连数据库",
+        "依赖框架",
+        "依赖网络",
+        "单测",
+        "独立测试",
+        "纯计算",
+        "分离",
+        "database",
+        "network",
+        "framework",
+        "isolate",
+        "independent",
+        "pure",
+        "testable",
+        "I/O"
+      ]
+    ]
+  },
+  {
+    "topic": "read-model-write-ownership",
+    "groups": [
+      [
+        "状态",
+        "数据源",
+        "本地副本",
+        "多个视图",
+        "页面之间",
+        "跨组件",
+        "store",
+        "state",
+        "views",
+        "screens",
+        "copies",
+        "view models"
+      ],
+      [
+        "谁来管",
+        "谁维护",
+        "各存一份",
+        "多份",
+        "两份",
+        "多处写",
+        "唯一来源",
+        "同步不上",
+        "两边改",
+        "drift",
+        "owners",
+        "ownership",
+        "diverge",
+        "source of truth",
+        "multiple writers",
+        "sync issues"
+      ]
+    ]
+  },
+  {
+    "topic": "recycled-holder-click",
+    "groups": [
+      [
+        "列表行",
+        "长按菜单",
+        "列表按钮",
+        "列表下标",
+        "勾选状态",
+        "行号",
+        "适配器",
+        "列表数据",
+        "holder",
+        "viewholders",
+        "listadapter",
+        "adapterposition",
+        "bindingadapterposition",
+        "onbindviewholder",
+        "row button",
+        "checkboxes"
+      ],
+      [
+        "点了另一条",
+        "误删",
+        "位置不对",
+        "点选",
+        "删了别的",
+        "点击错乱",
+        "滚动列表",
+        "重排后",
+        "删除后",
+        "wrong position",
+        "misplaced",
+        "recycling",
+        "after insert",
+        "tapping",
+        "tap",
+        "no_position"
+      ]
+    ]
+  },
+  {
+    "topic": "refresh-response-race",
+    "groups": [
+      [
+        "登录状态",
+        "登录会话",
+        "凭证刷新",
+        "鉴权令牌",
+        "认证信息",
+        "令牌过期",
+        "续签请求",
+        "tokens",
+        "credentials",
+        "auth session",
+        "auth sessions",
+        "session token",
+        "session tokens",
+        "JWT"
+      ],
+      [
+        "续签",
+        "更新令牌",
+        "重新认证",
+        "并行刷新",
+        "重新获取",
+        "互相覆盖",
+        "顶掉",
+        "频繁掉登录",
+        "登录失效",
+        "renew",
+        "renewing",
+        "concurrent refresh",
+        "refresh race",
+        "rotating",
+        "forced logout",
+        "signed out"
+      ]
+    ]
+  },
+  {
+    "topic": "refund-balance-reservation",
+    "groups": [
+      [
+        "退款申请",
+        "退钱",
+        "可退余额",
+        "退款额度",
+        "退回款项",
+        "售后单",
+        "退款金额",
+        "refund request",
+        "refundable amount",
+        "money back",
+        "refunded amount",
+        "refunding"
+      ],
+      [
+        "退了两次",
+        "重复退款",
+        "超出实付",
+        "超过原款",
+        "同时退款",
+        "多次退款",
+        "分次退",
+        "预留额度",
+        "同时提交",
+        "over refund",
+        "over-refunding",
+        "reserved",
+        "twice",
+        "concurrently",
+        "exceeds",
+        "double refund"
+      ]
+    ]
+  },
+  {
+    "topic": "remove-pass-through-layers",
+    "groups": [
+      [
+        "封装",
+        "层次",
+        "中间函数",
+        "转发方法",
+        "调用链",
+        "代码结构",
+        "方法嵌套",
+        "layers",
+        "layering",
+        "abstraction",
+        "abstractions",
+        "wrapping",
+        "call chain",
+        "boilerplate"
+      ],
+      [
+        "太多层",
+        "没必要",
+        "过多",
+        "多余",
+        "去掉",
+        "过深",
+        "重复包装",
+        "来回跳",
+        "简化代码",
+        "redundant",
+        "too many",
+        "excessive",
+        "unnecessary",
+        "simplification",
+        "flatten",
+        "inline"
+      ]
+    ]
+  },
+  {
+    "topic": "render-without-command",
+    "groups": [
+      [
+        "页面组件",
+        "视图",
+        "界面",
+        "前端组件",
+        "渲染",
+        "UI",
+        "render",
+        "renders",
+        "view",
+        "views",
+        "React",
+        "Vue"
+      ],
+      [
+        "重复写入",
+        "自动提交",
+        "请求两次",
+        "多发",
+        "副作用",
+        "刷一次",
+        "发两次",
+        "重绘",
+        "side effects",
+        "side effect",
+        "duplicate saves",
+        "posts twice",
+        "double submit",
+        "writes twice",
+        "refetch",
+        "re-rendering"
+      ]
+    ]
+  },
+  {
+    "topic": "replace-presentation",
+    "groups": [
+      [
+        "用户界面",
+        "界面层",
+        "表现层",
+        "前端框架",
+        "交互层",
+        "前端页面",
+        "views",
+        "screens",
+        "controllers",
+        "widgets",
+        "frontend",
+        "presentation",
+        "components",
+        "framework"
+      ],
+      [
+        "迁移",
+        "换皮",
+        "更换",
+        "抽离",
+        "拆开",
+        "分离",
+        "剥离",
+        "逻辑复用",
+        "不改业务",
+        "rewrite",
+        "migrate",
+        "independent",
+        "extract",
+        "switch",
+        "logic",
+        "reusable"
+      ]
+    ]
+  },
+  {
+    "topic": "replication-ack-loss",
+    "groups": [
+      [
+        "发消息",
+        "发送端",
+        "发送方",
+        "消息队列",
+        "分区副本",
+        "同步副本",
+        "写入确认",
+        "消息生产",
+        "message producer",
+        "message producers",
+        "publisher",
+        "publishers",
+        "replication",
+        "publish request",
+        "publish requests",
+        "ISR"
+      ],
+      [
+        "发送失败",
+        "没收到确认",
+        "丢回执",
+        "消息重复",
+        "发送两次",
+        "重复写入",
+        "写超时",
+        "未收到应答",
+        "副本延迟",
+        "unacknowledged",
+        "duplicate send",
+        "timeout",
+        "lost response",
+        "sent twice",
+        "retry send",
+        "failed to send"
+      ]
+    ]
+  },
+  {
+    "topic": "resource-close-suppression",
+    "groups": [
+      [
+        "资源",
+        "输入流",
+        "输出流",
+        "连接关闭",
+        "Java",
+        "finally",
+        "resources",
+        "stream",
+        "streams",
+        "IOException"
+      ],
+      [
+        "盖掉",
+        "丢异常",
+        "关闭时",
+        "原始异常",
+        "异常丢失",
+        "释放失败",
+        "suppression",
+        "masked",
+        "masks",
+        "original exception",
+        "close error",
+        "closing"
+      ]
+    ]
+  },
+  {
+    "topic": "response-body-scope",
+    "groups": [
+      [
+        "响应正文",
+        "连接池",
+        "返回体",
+        "连接数",
+        "Go HTTP",
+        "body",
+        "client.Do",
+        "http.Get",
+        "response bodies"
+      ],
+      [
+        "循环里",
+        "关得太晚",
+        "没关",
+        "关闭",
+        "耗尽",
+        "循环中",
+        "loop",
+        "exhausted",
+        "leak",
+        "deferred",
+        "closing",
+        "close idle"
+      ]
+    ]
+  },
+  {
+    "topic": "response-stream-break",
+    "groups": [
+      [
+        "流式输出",
+        "分块下载",
+        "文件流",
+        "下载流",
+        "流接口",
+        "分段响应",
+        "推送流",
+        "响应流",
+        "stream",
+        "streams",
+        "file download",
+        "file downloads",
+        "chunked response",
+        "chunked responses",
+        "streaming endpoint",
+        "server sent events"
+      ],
+      [
+        "发送失败",
+        "写失败",
+        "传了一半",
+        "半途失败",
+        "下载不完整",
+        "写了两次",
+        "重复发送",
+        "连接断开",
+        "响应已发送",
+        "partial download",
+        "incomplete",
+        "cut off",
+        "mid-stream",
+        "broken pipe",
+        "fails midway",
+        "double response"
+      ]
+    ]
+  },
+  {
+    "topic": "result-context-conversion",
+    "groups": [
+      [
+        "问号",
+        "错误上下文",
+        "错误类型",
+        "自定义错误",
+        "Rust",
+        "anyhow",
+        "thiserror",
+        "error types",
+        "map_err"
+      ],
+      [
+        "向上传递",
+        "错误传播",
+        "转换错误",
+        "保留原因",
+        "丢失原因",
+        "propagate",
+        "convert",
+        "context",
+        "propagation",
+        "unwrapping",
+        "lost cause"
+      ]
+    ]
+  },
+  {
+    "topic": "resume-partial-write",
+    "groups": [
+      [
+        "文件上传",
+        "分片",
+        "分块",
+        "文件传输",
+        "上传任务",
+        "大附件",
+        "分段传输",
+        "已传字节",
+        "multipart upload",
+        "multipart uploads",
+        "upload progress",
+        "uploaded bytes",
+        "file chunks",
+        "file upload",
+        "file uploads",
+        "partial upload"
+      ],
+      [
+        "断点恢复",
+        "继续上传",
+        "失败重试",
+        "网络中断",
+        "重连",
+        "重复写入",
+        "重新上传",
+        "从头开始",
+        "中断后",
+        "重复分片",
+        "retry",
+        "resuming",
+        "interruption",
+        "connection lost",
+        "retransmit",
+        "resend"
+      ]
+    ]
+  },
+  {
+    "topic": "retrieval-access-scope",
+    "groups": [
+      [
+        "知识文档",
+        "文档库",
+        "向量搜索",
+        "知识检索",
+        "语义检索",
+        "私有文档",
+        "文档召回",
+        "documents",
+        "document search",
+        "vector database",
+        "semantic search",
+        "retrieved documents",
+        "search results",
+        "retrieval cache"
+      ],
+      [
+        "权限",
+        "不可见",
+        "跨账号",
+        "串数据",
+        "泄密",
+        "别人文档",
+        "无权限",
+        "访问控制",
+        "权限撤销",
+        "tenant",
+        "access denied",
+        "private data",
+        "data leakage",
+        "unauthorised",
+        "other tenant",
+        "filter by user"
+      ]
+    ]
+  },
+  {
+    "topic": "retrieval-citation-provenance",
+    "groups": [
+      [
+        "引用",
+        "参考来源",
+        "回答来源",
+        "资料来源",
+        "原文链接",
+        "知识问答",
+        "引用片段",
+        "source",
+        "references",
+        "reference links",
+        "retrieved documents",
+        "footnotes",
+        "source document"
+      ],
+      [
+        "标错",
+        "跳错",
+        "对应不上",
+        "顺序乱了",
+        "链接错误",
+        "找不到原文",
+        "来源丢失",
+        "定位",
+        "错引",
+        "wrong",
+        "incorrect",
+        "map back",
+        "reorder",
+        "rerank",
+        "missing links",
+        "wrong paragraph"
+      ]
+    ]
+  },
+  {
+    "topic": "retry-wave-control",
+    "groups": [
+      [
+        "客户端群",
+        "批量任务",
+        "副本",
+        "请求方",
+        "节点",
+        "多实例",
+        "多进程",
+        "重试请求",
+        "client fleet",
+        "nodes",
+        "service instances",
+        "processes",
+        "retry traffic",
+        "outbound calls",
+        "pods",
+        "batch jobs"
+      ],
+      [
+        "一起重试",
+        "扎堆",
+        "同时发起",
+        "瞬间涌入",
+        "随机退避",
+        "错峰",
+        "集中重试",
+        "随机延迟",
+        "流量尖峰",
+        "retry together",
+        "spike",
+        "burst",
+        "synchronized retries",
+        "random delay",
+        "randomize",
+        "backoff"
+      ]
+    ]
+  },
+  {
+    "topic": "rollback-after-schema-change",
+    "groups": [
+      [
+        "库表",
+        "数据库结构",
+        "数据库升级",
+        "旧库",
+        "升级脚本",
+        "版本表",
+        "迁移版本",
+        "旧表",
+        "旧程序",
+        "database",
+        "databases",
+        "schema changes",
+        "schema change",
+        "previous version",
+        "older version",
+        "revision"
+      ],
+      [
+        "撤回",
+        "反向迁移",
+        "恢复旧版",
+        "退版",
+        "还原",
+        "退到上一版",
+        "升级失败",
+        "撤销升级",
+        "恢复数据",
+        "rollbacks",
+        "roll back changes",
+        "downgrading",
+        "reverting",
+        "undo",
+        "restore",
+        "rolled back"
+      ]
+    ]
+  },
+  {
+    "topic": "rotation-state-owner",
+    "groups": [
+      [
+        "竖屏",
+        "横屏",
+        "手机",
+        "平板",
+        "填写内容",
+        "已填内容",
+        "设备方向",
+        "首屏数据",
+        "phone",
+        "device",
+        "portrait",
+        "landscape",
+        "orientation",
+        "input",
+        "form data",
+        "network call"
+      ],
+      [
+        "清空",
+        "变空",
+        "没了",
+        "重新加载",
+        "请求两遍",
+        "重发",
+        "重置",
+        "转动",
+        "横过来",
+        "切回竖屏",
+        "rotated",
+        "cleared",
+        "disappears",
+        "resets",
+        "twice",
+        "reloads"
+      ]
+    ]
+  },
+  {
+    "topic": "route-entry-direct-load",
+    "groups": [
+      [
+        "二级页面",
+        "内页",
+        "页面地址",
+        "深链接",
+        "嵌套路径",
+        "详情页",
+        "动态路由",
+        "子页面",
+        "直达链接",
+        "subroute",
+        "subroutes",
+        "dynamic route",
+        "nested page",
+        "path routing",
+        "deep url",
+        "direct link"
+      ],
+      [
+        "直接打开",
+        "手动刷新",
+        "输入网址",
+        "浏览器刷新",
+        "刷新时",
+        "访问不到",
+        "重载后",
+        "白屏",
+        "路由不匹配",
+        "hard reload",
+        "refreshing",
+        "direct navigation",
+        "directly",
+        "page reload",
+        "deep linking",
+        "blank screen"
+      ]
+    ]
+  },
+  {
+    "topic": "row-iteration-error",
+    "groups": [
+      [
+        "查询结果",
+        "游标",
+        "查库",
+        "遍历行",
+        "rows",
+        "SQL rows",
+        "rows.Scan",
+        "cursor",
+        "query results"
+      ],
+      [
+        "中途失败",
+        "不完整",
+        "没有报错",
+        "没读完",
+        "结果不全",
+        "丢行",
+        "partial",
+        "incomplete",
+        "iteration",
+        "check errors",
+        "interrupted",
+        "missing rows"
+      ]
+    ]
+  },
+  {
+    "topic": "runtime-type-narrowing",
+    "groups": [
+      [
+        "类型转换",
+        "断言类型",
+        "接口数据",
+        "请求数据",
+        "TypeScript",
+        "JSON",
+        "payload",
+        "response",
+        "type cast"
+      ],
+      [
+        "运行时",
+        "校验",
+        "强转",
+        "缺字段",
+        "不安全",
+        "没检查",
+        "validate",
+        "validation",
+        "runtime",
+        "narrow",
+        "unsafe",
+        "cast",
+        "missing fields"
+      ]
+    ]
+  },
+  {
+    "topic": "scene-resume-refresh",
+    "groups": [
+      [
+        "过期时间",
+        "计时器",
+        "剩余时长",
+        "会员状态",
+        "页面数据",
+        "首页状态",
+        "应用生命周期",
+        "场景状态",
+        "active scene",
+        "app lifecycle",
+        "application state",
+        "time remaining",
+        "expiry",
+        "countdown timer",
+        "dashboard",
+        "session state"
+      ],
+      [
+        "回到前台",
+        "切回应用",
+        "唤醒",
+        "重新激活",
+        "后台挂起",
+        "重新活跃",
+        "时间不准",
+        "状态没变",
+        "锁屏后",
+        "wake",
+        "wakes",
+        "resuming",
+        "suspended",
+        "foregrounding",
+        "become active",
+        "didBecomeActive"
+      ]
+    ]
+  },
+  {
+    "topic": "scope-unwind-release",
+    "groups": [
+      [
+        "内存管理",
+        "智能指针",
+        "文件资源",
+        "资源所有权",
+        "C++",
+        "unique_lock",
+        "scoped_lock",
+        "resource",
+        "resources",
+        "smart pointer"
+      ],
+      [
+        "泄漏",
+        "忘记释放",
+        "抛错",
+        "异常退出",
+        "提前退出",
+        "清理",
+        "leak",
+        "leaks",
+        "throw",
+        "throws",
+        "cleanup",
+        "release",
+        "unlock"
+      ]
+    ]
+  },
+  {
+    "topic": "scoped-dependency-lifetime",
+    "groups": [
+      [
+        "依赖注入",
+        "单例服务",
+        "全局对象",
+        "服务容器",
+        "请求级",
+        "上下文对象",
+        "DI",
+        "container",
+        "singleton service",
+        "request scope",
+        "scoped",
+        "service provider"
+      ],
+      [
+        "生命周期",
+        "作用域",
+        "串数据",
+        "一直持有",
+        "请求之间",
+        "请求结束",
+        "释放后",
+        "污染",
+        "scope",
+        "lifetime",
+        "lifetimes",
+        "leak",
+        "captured",
+        "shared across requests",
+        "disposed",
+        "wrong user"
+      ]
+    ]
+  },
+  {
+    "topic": "server-request-key",
+    "groups": [
+      [
+        "业务请求",
+        "写请求",
+        "请求号",
+        "submission",
+        "api call",
+        "resource creation"
+      ],
+      [
+        "重复落库",
+        "提交超时",
+        "重试请求",
+        "retrying",
+        "duplicate submission",
+        "double create"
+      ]
+    ]
+  },
+  {
+    "topic": "shareable-filter-url",
+    "groups": [
+      [
+        "过滤器",
+        "筛选器",
+        "查询条件",
+        "列表状态",
+        "多选条件",
+        "关键字",
+        "过滤结果",
+        "网址",
+        "检索条件",
+        "search filters",
+        "query parameters",
+        "search parameters",
+        "page size",
+        "selected filters",
+        "sort",
+        "link"
+      ],
+      [
+        "转发",
+        "发给同事",
+        "复制地址",
+        "刷新页面",
+        "打开链接",
+        "丢掉条件",
+        "另一个浏览器",
+        "保存到网址",
+        "分享出去",
+        "send link",
+        "copy url",
+        "copied",
+        "refreshing",
+        "new tab",
+        "permalink",
+        "lost filters"
+      ]
+    ]
+  },
+  {
+    "topic": "shared-eligibility-decision",
+    "groups": [
+      [
+        "处理器",
+        "路由层",
+        "接口层",
+        "路由函数",
+        "多端",
+        "endpoint",
+        "endpoints",
+        "routes",
+        "views"
+      ],
+      [
+        "抽取",
+        "搬出",
+        "剥离",
+        "下沉",
+        "收敛",
+        "业务判断",
+        "计费",
+        "计价",
+        "分离",
+        "billing",
+        "pricing",
+        "rule",
+        "logic",
+        "separate",
+        "move",
+        "refactor"
+      ]
+    ]
+  },
+  {
+    "topic": "shell-open-document",
+    "groups": [
+      [
+        "关联文件",
+        "关联程序",
+        "系统文件",
+        "打开文件",
+        "文档图标",
+        "资源管理器",
+        "访达",
+        "命令行参数",
+        "file manager",
+        "file extension",
+        "associated files",
+        "associated file",
+        "open file",
+        "file handler",
+        "command line",
+        "launch arguments"
+      ],
+      [
+        "再次打开",
+        "双击",
+        "首次打开",
+        "程序运行中",
+        "打不开",
+        "没反应",
+        "漏打开",
+        "传错路径",
+        "已经启动",
+        "double clicking",
+        "double clicked",
+        "double-clicking",
+        "while running",
+        "not opening",
+        "second launch",
+        "fails to open"
+      ]
+    ]
+  },
+  {
+    "topic": "shutdown-job-drain",
+    "groups": [
+      [
+        "后台线程",
+        "异步队列",
+        "工作池",
+        "任务执行器",
+        "工作协程",
+        "队列任务",
+        "任务消费者",
+        "阻塞队列",
+        "worker",
+        "worker threads",
+        "worker queues",
+        "task queue",
+        "task queues",
+        "pending jobs",
+        "background tasks",
+        "executors"
+      ],
+      [
+        "关机",
+        "停止后",
+        "安全关闭",
+        "优雅关闭",
+        "结束不了",
+        "退出时",
+        "等任务完成",
+        "清理任务",
+        "拒绝新任务",
+        "剩余任务",
+        "close",
+        "stopping",
+        "stop workers",
+        "finish pending jobs",
+        "terminate",
+        "lost tasks"
+      ]
+    ]
+  },
+  {
+    "topic": "single-instance-activation",
+    "groups": [
+      [
+        "桌面客户端",
+        "桌面图标",
+        "应用进程",
+        "启动器",
+        "应用窗口",
+        "程序窗口",
+        "第二个实例",
+        "启动图标",
+        "app instance",
+        "app instances",
+        "desktop shortcut",
+        "second instance",
+        "application icon",
+        "existing instance",
+        "launcher",
+        "application windows"
+      ],
+      [
+        "反复启动",
+        "开两次",
+        "打开多个",
+        "启动多次",
+        "重复运行",
+        "打开第二个",
+        "唤起已有",
+        "只允许一个",
+        "再次点击",
+        "started twice",
+        "launch again",
+        "launching twice",
+        "two instances",
+        "multiple launches",
+        "running twice",
+        "bring to front"
+      ]
+    ]
+  },
+  {
+    "topic": "stable-page-boundary",
+    "groups": [
+      [
+        "分页查询",
+        "翻到第二页",
+        "往下翻",
+        "页码",
+        "分页加载",
+        "翻下一页",
+        "按时间排序",
+        "每页",
+        "偏移量",
+        "offset",
+        "limit",
+        "keyset",
+        "paged results",
+        "page size",
+        "paginated list",
+        "second page"
+      ],
+      [
+        "漏行",
+        "漏记录",
+        "漏项",
+        "少数据",
+        "不连续",
+        "跳行",
+        "前后两页",
+        "同一条",
+        "新增记录",
+        "顺序变化",
+        "重复出现",
+        "repeated",
+        "missed",
+        "gaps",
+        "skipping",
+        "duplicates across pages"
+      ]
+    ]
+  },
+  {
+    "topic": "stale-cache-refill",
+    "groups": [
+      [
+        "缓存层",
+        "本地副本",
+        "读副本",
+        "缓存结果",
+        "缓存数据",
+        "缓存条目",
+        "查询结果",
+        "缓存键",
+        "cached value",
+        "cached values",
+        "cached result",
+        "cached results",
+        "read cache",
+        "cache key",
+        "cache keys",
+        "cache layer"
+      ],
+      [
+        "不更新",
+        "没有生效",
+        "旧值",
+        "还是原来",
+        "没有变化",
+        "读不到新",
+        "没失效",
+        "刷新缓存",
+        "缓存不一致",
+        "写入后",
+        "still shows",
+        "not refreshed",
+        "invalidate cache",
+        "stale reads",
+        "old data",
+        "not updated"
+      ]
+    ]
+  },
+  {
+    "topic": "stale-lease-holder",
+    "groups": [
+      [
+        "锁持有者",
+        "选主",
+        "主从",
+        "锁持有时间",
+        "租期",
+        "分布式互斥",
+        "锁超时",
+        "主实例",
+        "lease holder",
+        "lease holders",
+        "lock owner",
+        "lock owners",
+        "leader election",
+        "lock TTL",
+        "leadership",
+        "mutex"
+      ],
+      [
+        "过期后",
+        "失去锁",
+        "丢锁",
+        "换届",
+        "重复写入",
+        "旧主",
+        "抢到锁",
+        "续期失败",
+        "同时持有",
+        "误释放",
+        "expire",
+        "steal",
+        "renew",
+        "takeover",
+        "stale write",
+        "lost lock"
+      ]
+    ]
+  },
+  {
+    "topic": "subscription-cancel-reversal",
+    "groups": [
+      [
+        "续订",
+        "订阅状态",
+        "会员到期",
+        "会员服务",
+        "会员有效期",
+        "会员",
+        "自动扣费",
+        "auto-renewal",
+        "auto renew",
+        "renewing subscription",
+        "subscriber",
+        "premium access",
+        "membership benefits"
+      ],
+      [
+        "退订",
+        "取消订阅",
+        "关闭续费",
+        "恢复订阅",
+        "取消后恢复",
+        "恢复会员",
+        "期末取消",
+        "提前停用",
+        "撤回取消",
+        "unsubscribe",
+        "cancel",
+        "resume",
+        "renew",
+        "resubscribe",
+        "undo cancellation",
+        "end of period"
+      ]
+    ]
+  },
+  {
+    "topic": "subscription-cutover",
+    "groups": [
+      [
+        "会员套餐",
+        "订阅计划",
+        "月费",
+        "付费方案",
+        "会员等级",
+        "服务周期",
+        "pricing plan",
+        "tier",
+        "tiers",
+        "billing plan",
+        "subscription plan",
+        "billing interval"
+      ],
+      [
+        "降级",
+        "换套餐",
+        "换档",
+        "变更生效",
+        "中途切换",
+        "折算",
+        "差价",
+        "按天计费",
+        "切换时间",
+        "switch",
+        "change plan",
+        "mid-cycle",
+        "prorate",
+        "upgrade fee",
+        "effective date",
+        "charged twice"
+      ]
+    ]
+  },
+  {
+    "topic": "summary-persistent-constraints",
+    "groups": [
+      [
+        "用户要求",
+        "对话记忆",
+        "长期指令",
+        "历史对话",
+        "限制条件",
+        "用户约束",
+        "系统指令",
+        "聊天摘要",
+        "rules",
+        "user instructions",
+        "conversation summary",
+        "user preferences",
+        "long chat",
+        "system message",
+        "prompt"
+      ],
+      [
+        "忘了",
+        "不记得",
+        "压缩后",
+        "漏掉",
+        "丢了",
+        "失忆",
+        "不遵守",
+        "忽略要求",
+        "保留指令",
+        "summarized",
+        "forgot",
+        "ignored",
+        "loses",
+        "discarded",
+        "forgotten",
+        "compress"
+      ]
+    ]
+  },
+  {
+    "topic": "swift-async-boundary",
+    "groups": [
+      [
+        "苹果端",
+        "单测",
+        "异步任务",
+        "等待回调",
+        "测试用例",
+        "Swift",
+        "XCTests",
+        "Task.sleep",
+        "XCTestExpectation",
+        "tests",
+        "testing",
+        "iOS"
+      ],
+      [
+        "偶尔失败",
+        "不稳定",
+        "延时执行",
+        "时间推进",
+        "模拟时间",
+        "定时器",
+        "休眠",
+        "不想睡",
+        "delays",
+        "wait",
+        "timeout",
+        "timing",
+        "fake time",
+        "virtual time",
+        "sleeping",
+        "expectation"
+      ]
+    ]
+  },
+  {
+    "topic": "swiftui-model-identity",
+    "groups": [
+      [
+        "状态对象",
+        "可观察对象",
+        "父视图",
+        "子视图",
+        "数据模型",
+        "编辑状态",
+        "界面状态",
+        "模型实例",
+        "observable object",
+        "child view",
+        "parent view",
+        "state object",
+        "observable model",
+        "view identity",
+        "object instance"
+      ],
+      [
+        "重置了",
+        "重新初始化",
+        "重复创建",
+        "每次刷新",
+        "状态消失",
+        "丢状态",
+        "重复加载",
+        "重新生成",
+        "数据清空",
+        "created again",
+        "created twice",
+        "rebuilt",
+        "reinitialized",
+        "state lost",
+        "loses state",
+        "redrawn"
+      ]
+    ]
+  },
+  {
+    "topic": "swiftui-row-identity",
+    "groups": [
+      [
+        "列表元素",
+        "选框",
+        "行状态",
+        "选择状态",
+        "编辑行",
+        "焦点",
+        "绑定值",
+        "待办项",
+        "identifiable",
+        "row identity",
+        "list selection",
+        "checkboxes",
+        "row state",
+        "textfields",
+        "bindings",
+        "list rows"
+      ],
+      [
+        "选中错位",
+        "串行",
+        "跳到别行",
+        "删除后",
+        "顺序变化",
+        "选中项变化",
+        "筛选列表",
+        "拖动排序",
+        "焦点跳走",
+        "wrong selection",
+        "reordered",
+        "moved",
+        "deleted",
+        "after sorting",
+        "state jumps",
+        "unstable identity"
+      ]
+    ]
+  },
+  {
+    "topic": "tauri-command-worker",
+    "groups": [
+      [
+        "桌面程序",
+        "导出任务",
+        "原生命令",
+        "tauri command",
+        "rust backend"
+      ],
+      [
+        "不响应",
+        "长任务",
+        "线程池",
+        "block",
+        "async runtime",
+        "offload"
+      ]
+    ]
+  },
+  {
+    "topic": "telemetry-loss-boundary",
+    "groups": [
+      [
+        "链路日志",
+        "埋点上报",
+        "日志采集",
+        "追踪链路",
+        "采集管道",
+        "指标采集",
+        "数据上报",
+        "链路数据",
+        "span",
+        "trace",
+        "tracing",
+        "metrics pipeline",
+        "log collector",
+        "trace data",
+        "monitoring data",
+        "observability"
+      ],
+      [
+        "缺失",
+        "少了一批",
+        "数据丢失",
+        "没上报",
+        "查不到",
+        "上报超时",
+        "断点",
+        "发送失败",
+        "漏报",
+        "不完整",
+        "drops",
+        "lost data",
+        "missing spans",
+        "failed to export",
+        "incomplete",
+        "not received"
+      ]
+    ]
+  },
+  {
+    "topic": "tenant-read-scope",
+    "groups": [
+      [
+        "租户数据",
+        "组织",
+        "不同账号",
+        "公司数据",
+        "工作区",
+        "客户数据",
+        "权限范围",
+        "数据权限",
+        "organization",
+        "orgs",
+        "workspace",
+        "workspaces",
+        "companies",
+        "customers",
+        "tenant data"
+      ],
+      [
+        "越权读取",
+        "串租户",
+        "混在一起",
+        "串到",
+        "越界访问",
+        "隔离",
+        "互相可见",
+        "读错账号",
+        "切换用户",
+        "数据混用",
+        "wrong account",
+        "cross account",
+        "data leak",
+        "isolated",
+        "isolate",
+        "switch users"
+      ]
+    ]
+  },
+  {
+    "topic": "test-business-time",
+    "groups": [
+      [
+        "单测",
+        "用例",
+        "过期时间",
+        "截止时间",
+        "有效期",
+        "时间判断",
+        "testing",
+        "unit test",
+        "expiry date",
+        "timestamps",
+        "coupon",
+        "session",
+        "expires"
+      ],
+      [
+        "冻结",
+        "假时钟",
+        "虚拟时间",
+        "控制时间",
+        "边界值",
+        "测试到期",
+        "不想等",
+        "跨零点",
+        "mock clock",
+        "fake clock",
+        "time travel",
+        "simulate",
+        "expired",
+        "midnight",
+        "freezing",
+        "expiry boundary"
+      ]
+    ]
+  },
+  {
+    "topic": "test-replay-effect",
+    "groups": [
+      [
+        "测试用例",
+        "验收",
+        "接口测试",
+        "异步消息",
+        "交易",
+        "扣款",
+        "testing",
+        "integration",
+        "notifications",
+        "callbacks",
+        "events",
+        "retries",
+        "payments"
+      ],
+      [
+        "去重",
+        "重复执行",
+        "重复请求",
+        "重复发送",
+        "多次触发",
+        "重复投递",
+        "只调用一次",
+        "重试后",
+        "duplicates",
+        "idempotent",
+        "deduplication",
+        "exactly once",
+        "double charge",
+        "repeated",
+        "replayed"
+      ]
+    ]
+  },
+  {
+    "topic": "test-route-outbound",
+    "groups": [
+      [
+        "单测",
+        "接口测试",
+        "集成用例",
+        "请求处理",
+        "服务端",
+        "端点",
+        "tests",
+        "endpoints",
+        "routes",
+        "controllers",
+        "handlers",
+        "services",
+        "backend",
+        "Spring"
+      ],
+      [
+        "外部请求",
+        "打桩",
+        "离线",
+        "不联网",
+        "模拟请求",
+        "不调真实",
+        "外部调用",
+        "假服务",
+        "mocking",
+        "mocked",
+        "stubbing",
+        "mocks",
+        "outbound",
+        "third-party",
+        "stubbed",
+        "isolate"
+      ]
+    ]
+  },
+  {
+    "topic": "timer-retained-controller",
+    "groups": [
+      [
+        "重复计时",
+        "计时器",
+        "定时刷新",
+        "定时任务",
+        "倒数",
+        "页面对象",
+        "循环引用",
+        "刷新频率",
+        "scheduledtimer",
+        "runloop",
+        "display link",
+        "repeating timer",
+        "controller",
+        "controllers",
+        "repeating task"
+      ],
+      [
+        "退出后",
+        "没释放",
+        "内存上涨",
+        "关了还在跑",
+        "停不下来",
+        "无法释放",
+        "反复进入",
+        "运行多次",
+        "重复创建",
+        "not deallocated",
+        "never deallocates",
+        "keeps running",
+        "memory growth",
+        "still ticking",
+        "retained",
+        "invalidate"
+      ]
+    ]
+  },
+  {
+    "topic": "tool-effect-recovery",
+    "groups": [
+      [
+        "工具",
+        "外部调用",
+        "工具操作",
+        "智能助手",
+        "代理任务",
+        "外部写入",
+        "执行记录",
+        "tool",
+        "tool invocation",
+        "tool action",
+        "AI agent",
+        "external call",
+        "agent run"
+      ],
+      [
+        "重跑",
+        "重复操作",
+        "执行了两遍",
+        "再次调用",
+        "崩溃恢复",
+        "恢复执行",
+        "回包丢失",
+        "防重",
+        "重复建单",
+        "rerun",
+        "twice",
+        "duplicate",
+        "retrying",
+        "restart",
+        "recovery",
+        "idempotent"
+      ]
+    ]
+  },
+  {
+    "topic": "tool-result-binding",
+    "groups": [
+      [
+        "工具",
+        "调用结果",
+        "工具返回",
+        "函数结果",
+        "工具响应",
+        "调用编号",
+        "模型调用",
+        "tool",
+        "function call",
+        "call id",
+        "tool response",
+        "function result",
+        "tool invocation"
+      ],
+      [
+        "同时调用",
+        "返回错了",
+        "串了",
+        "对不上",
+        "配错",
+        "后发先回",
+        "乱序返回",
+        "绑定结果",
+        "in parallel",
+        "concurrently",
+        "wrong order",
+        "mixed up",
+        "pair",
+        "match results",
+        "misrouted",
+        "correlate"
+      ]
+    ]
+  },
+  {
+    "topic": "tool-stream-completion",
+    "groups": [
+      [
+        "工具",
+        "函数参数",
+        "调用参数",
+        "参数片段",
+        "参数流",
+        "工具输入",
+        "函数入参",
+        "tool",
+        "arguments",
+        "function parameters",
+        "argument stream",
+        "tool parameters",
+        "JSON fragments"
+      ],
+      [
+        "分段",
+        "没收完",
+        "半包",
+        "还没结束",
+        "提前调用",
+        "没传完",
+        "组装",
+        "流式返回",
+        "拼错",
+        "stream",
+        "streamed",
+        "fragment",
+        "fragments",
+        "chunk",
+        "execute early",
+        "unfinished"
+      ]
+    ]
+  },
+  {
+    "topic": "transaction-test-visibility",
+    "groups": [
+      [
+        "集成测试",
+        "测试用例",
+        "单测",
+        "数据库测试",
+        "事务性测试",
+        "测试事务",
+        "test",
+        "tests",
+        "testing",
+        "integration tests",
+        "fixtures",
+        "transactional",
+        "DataJpaTest",
+        "TestCase"
+      ],
+      [
+        "事务回滚",
+        "自动回滚",
+        "提交后",
+        "未提交",
+        "真实提交",
+        "另一个连接",
+        "事务提交",
+        "跨连接",
+        "rollback",
+        "commit",
+        "committed",
+        "transactions",
+        "transaction",
+        "on_commit",
+        "flush",
+        "post-commit"
+      ]
+    ]
+  },
+  {
+    "topic": "tray-window-reentry",
+    "groups": [
+      [
+        "任务栏",
+        "状态栏",
+        "通知区域",
+        "常驻进程",
+        "菜单栏",
+        "应用图标",
+        "后台运行",
+        "桌面图标",
+        "taskbar",
+        "status bar",
+        "notification area",
+        "task bar",
+        "system tray icon",
+        "dock icon",
+        "app window",
+        "tray menu"
+      ],
+      [
+        "不可见",
+        "看不见",
+        "窗口没了",
+        "点击图标",
+        "唤起",
+        "点不出来",
+        "没反应",
+        "找不到",
+        "重新显示",
+        "消失了",
+        "not visible",
+        "invisible",
+        "doesn't open",
+        "bring back",
+        "click icon",
+        "won't show"
+      ]
+    ]
+  },
+  {
+    "topic": "ui-callback-isolation",
+    "groups": [
+      [
+        "视图",
+        "刷新列表",
+        "异步返回",
+        "网络请求",
+        "展示状态",
+        "按钮文字",
+        "界面状态",
+        "主队列",
+        "uilabel",
+        "uitableview",
+        "published",
+        "completion",
+        "completion handlers",
+        "dispatchqueue",
+        "ui updates",
+        "viewcontroller"
+      ],
+      [
+        "后台队列",
+        "更新控件",
+        "刷新界面",
+        "线程不安全",
+        "随机闪退",
+        "偶尔崩",
+        "线程异常",
+        "回调里更新",
+        "切主线程",
+        "main queue",
+        "main thread checker",
+        "background threads",
+        "off the main thread",
+        "runtime warning",
+        "intermittent crash",
+        "update ui"
+      ]
+    ]
+  },
+  {
+    "topic": "union-exhaustive-check",
+    "groups": [
+      [
+        "联合",
+        "枚举",
+        "状态分支",
+        "类型分支",
+        "union",
+        "unions",
+        "variants",
+        "enums",
+        "cases"
+      ],
+      [
+        "漏掉",
+        "穷举",
+        "穷尽",
+        "没覆盖",
+        "编译期",
+        "漏分支",
+        "missing",
+        "unhandled",
+        "compile time",
+        "assertNever",
+        "exhaustively",
+        "new case"
+      ]
+    ]
+  },
+  {
+    "topic": "unittest-subcase-verdict",
+    "groups": [
+      [
+        "单测报告",
+        "测试结果",
+        "子项",
+        "参数化测试",
+        "Python",
+        "subcases",
+        "subcase",
+        "TestResult",
+        "subTest results"
+      ],
+      [
+        "掩盖",
+        "误报通过",
+        "漏掉失败",
+        "只看最后",
+        "跳过",
+        "统计错误",
+        "汇总",
+        "skip",
+        "masked",
+        "ignored",
+        "aggregate",
+        "underreported",
+        "reported as passed"
+      ]
+    ]
+  },
+  {
+    "topic": "untrusted-content-bridge",
+    "groups": [
+      [
+        "渲染层",
+        "渲染器",
+        "第三方页面",
+        "远程内容",
+        "外部页面",
+        "网页脚本",
+        "内嵌网页",
+        "桥接接口",
+        "renderer process",
+        "renderer processes",
+        "ipcrenderer",
+        "remote site",
+        "third party content",
+        "web page",
+        "preload script",
+        "embedded page"
+      ],
+      [
+        "本地文件",
+        "本机文件",
+        "文件系统",
+        "访问磁盘",
+        "直接调用",
+        "打开本地",
+        "访问系统",
+        "权限过大",
+        "主进程能力",
+        "local files",
+        "local file",
+        "filesystem",
+        "file system",
+        "native api",
+        "read from disk",
+        "privileges"
+      ]
+    ]
+  },
+  {
+    "topic": "vector-reallocation-handle",
+    "groups": [
+      [
+        "迭代器",
+        "元素引用",
+        "容器指针",
+        "数组引用",
+        "vectors",
+        "iterators",
+        "pointers",
+        "vector elements"
+      ],
+      [
+        "扩容",
+        "失效",
+        "追加元素",
+        "悬垂",
+        "越界访问",
+        "invalidate",
+        "invalidated",
+        "reallocate",
+        "dangling",
+        "emplace_back",
+        "resize",
+        "append"
+      ]
+    ]
+  },
+  {
+    "topic": "view-task-replacement",
+    "groups": [
+      [
+        "异步请求",
+        "视图任务",
+        "页面加载",
+        "页面任务",
+        "数据请求",
+        "弹出页",
+        "在途请求",
+        "加载动画",
+        "view",
+        "views",
+        "network task",
+        "network call",
+        "async operation",
+        "async requests",
+        "urlsessiontask",
+        "sheet"
+      ],
+      [
+        "关闭页面",
+        "页面消失",
+        "退出视图",
+        "点返回",
+        "还在跑",
+        "未完成",
+        "离开后",
+        "取消任务",
+        "覆盖新结果",
+        "dismissal",
+        "disappears",
+        "disappeared",
+        "leaving",
+        "canceled",
+        "still running",
+        "in flight"
+      ]
+    ]
+  },
+  {
+    "topic": "watch-history-gap",
+    "groups": [
+      [
+        "配置变更",
+        "配置更新",
+        "配置下发",
+        "动态配置",
+        "注册中心",
+        "监听器",
+        "服务列表",
+        "配置订阅",
+        "watch",
+        "watches",
+        "config",
+        "configuration",
+        "change stream",
+        "change streams",
+        "registry",
+        "service registry"
+      ],
+      [
+        "漏掉",
+        "丢更新",
+        "没有同步",
+        "断开后",
+        "重新订阅",
+        "重连",
+        "未生效",
+        "更新丢失",
+        "补拉",
+        "落后",
+        "missed changes",
+        "missed event",
+        "catch up",
+        "disconnected",
+        "reconnecting",
+        "out of sync"
+      ]
+    ]
+  },
+  {
+    "topic": "web-component-response-test",
+    "groups": [
+      [
+        "视图组件",
+        "提交表单",
+        "异步请求",
+        "前端",
+        "页面交互",
+        "测试组件",
+        "components",
+        "forms",
+        "frontend",
+        "RTL",
+        "DOM",
+        "Jest",
+        "Vue Test Utils"
+      ],
+      [
+        "单测",
+        "验证",
+        "错误提示",
+        "加载状态",
+        "提示信息",
+        "重试按钮",
+        "异步更新",
+        "仿真",
+        "testing",
+        "mocking",
+        "error",
+        "failed",
+        "retry",
+        "pending",
+        "assertions",
+        "waitFor"
+      ]
+    ]
+  },
+  {
+    "topic": "worker-requeue-during-run",
+    "groups": [
+      [
+        "任务队列",
+        "资源对象",
+        "任务执行器",
+        "同步队列",
+        "后台同步",
+        "任务键",
+        "资源控制器",
+        "工作项",
+        "queue",
+        "queues",
+        "work item",
+        "work items",
+        "background tasks",
+        "reconciliation",
+        "job scheduler",
+        "task queue"
+      ],
+      [
+        "重复提交",
+        "重复触发",
+        "重复排队",
+        "正在执行",
+        "合并更新",
+        "再跑一次",
+        "只执行一次",
+        "遗漏更新",
+        "处理期间",
+        "标脏",
+        "enqueue",
+        "queued again",
+        "coalescing",
+        "during processing",
+        "duplicate tasks",
+        "rerun"
+      ]
+    ]
+  },
+  {
+    "topic": "workflow-retry-cutoff",
+    "groups": [
+      [
+        "后台任务",
+        "调度任务",
+        "异步任务",
+        "定时任务",
+        "任务执行",
+        "作业调度",
+        "任务失败",
+        "任务编排",
+        "job",
+        "jobs",
+        "scheduled task",
+        "scheduled tasks",
+        "background tasks",
+        "task scheduler",
+        "activity task",
+        "activity tasks"
+      ],
+      [
+        "一直重试",
+        "重试上限",
+        "最大重试",
+        "反复执行",
+        "失败后重跑",
+        "超过期限",
+        "重试间隔",
+        "不再重试",
+        "退避策略",
+        "重试太多",
+        "retry count",
+        "attempt limit",
+        "retry attempts",
+        "exhausted retries",
+        "infinite retries",
+        "maximum retries"
+      ]
+    ]
+  },
+  {
+    "topic": "wrapped-error-classification",
+    "groups": [
+      [
+        "错误",
+        "异常链",
+        "错误值",
+        "Go",
+        "Golang",
+        "errors",
+        "sentinel",
+        "error"
+      ],
+      [
+        "包装",
+        "判断类型",
+        "区分",
+        "识别错误",
+        "嵌套",
+        "wrapped",
+        "wrapping",
+        "classify",
+        "match",
+        "detect",
+        "unwrapping"
+      ]
+    ]
+  }
+]
