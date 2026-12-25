@@ -1,16 +1,18 @@
 # Quality First
 
-**Ask your coding assistant to follow a change all the way to the user. Find out what broke, what still works, and what nobody tested.**
+### Your AI says it’s fixed. Would the tests fail if you put the bug back?
 
-[中文](README.md) · [Try the demo](#try-the-demo) · [Review your project](#review-your-project) · [Read the report](#read-the-report) · [License](#license)
+Quality First is an **acceptance testing skill for coding agents**. Ask your agent to find a user action that exposes the bug, verify the fix, and check what else might have broken.
 
-Quality First combines an [Agent Skill](skills/quality-first/SKILL.md) with local command-line tools. Start with uncommitted changes, two source exports, or a pull request. You don't need a project-wide policy to start a read-only review.
+**[Download the 2.0 preview skill ↓](https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-skill-1.1.0-rc.1-5005ca13d8db.zip)** · [Run the demo](#try-the-demo) · [Release notes](https://github.com/Junliu1066/quality-first/releases/tag/qf2-preview-5005ca13d8db) · [中文](README.md)
 
-## All tests passed. Why does the user still see 4?
+Use your existing agent and test suite. No extra model key or background service. [Personal noncommercial study and research only.](LICENSE)
 
-A user changes a quantity from `4` to `0`. The database holds `0`, but reopening the view shows `4`. The reader uses `current or previous`, so a valid zero falls back to the old value.
+## Four green runs. Two versions. One broken feature.
 
-The existing test calls the right function. It just happens to test `4 → 4`. Either implementation passes.
+In [this runnable example](behavior_demo.py), a user changes a quantity from `4` to `0`, saves, closes the view, and opens it again.
+
+**The database says `0`. The user sees `4`.**
 
 | Check | Faulty version | Fixed version |
 |---|---|---|
@@ -20,7 +22,26 @@ The existing test calls the right function. It just happens to test `4 → 4`. E
 | Check a neighboring record | Still `6` | Still `6` |
 | Attempt a write without permission | No writes | No writes |
 
-Now change the fixed version in a disposable copy to **always return the old value**. The original test still passes. The independent observer catches the error. That's the difference between checking a fix and checking whether your tests will catch the next regression.
+The culprit is `current or previous`. A valid zero falls back to the old value. The test reaches that line, but it checks `4 → 4`. Both answers look right.
+
+The demo makes a disposable copy **always return the old value**. The original test still passes. An independent read catches the bug. Now you know exactly which regression case to add: `4 → 0 → reopen`.
+
+## Try it on the change you just made
+
+Unzip the preview, give your agent the entire `quality-first/` directory or point it to `SKILL.md`, then paste this:
+
+> Use Quality First for a read-only review. If the key line of this fix had no effect, which user action would expose it fastest? Check it with our existing tools. Then check one neighboring feature and one action that should be denied. Show steps, expected and actual results, and what you couldn't run. Don't edit the code.
+
+The right answer depends on the project. Inventory should reflect the latest count. A signed contract may have to preserve the original terms. The preview keeps that reasoning in the project so the next agent can find it.
+
+| When | Ask your agent |
+|---|---|
+| First working feature | Which implementation should we reuse? Draft a one-page standard with an example and a counterexample for my review. |
+| Before a merge | Both branches pass alone. Could they charge the customer twice together? |
+| Before shipping | The UI blocks the action. Can a bulk import still write the data? |
+| When a bug returns | Why did our test miss it? What's the smallest case worth keeping? |
+
+[Preview setup](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/adapters/README.md) · [Engineering library](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/experience.md) · [Review your project](#review-your-project) · [Read the report](#read-the-report)
 
 ## Try the demo
 
