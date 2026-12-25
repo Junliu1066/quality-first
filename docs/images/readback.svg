@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 358" width="1080" height="358" role="img" aria-labelledby="title desc">
+  <title id="title">One write, two different outcomes</title>
+  <desc id="desc">After saving zero, both versions store zero. Reopening shows four in the faulty version and zero after the fix.</desc>
+  <defs>
+    <linearGradient id="ink" x2="1" y2=".35"><stop stop-color="#031213"/><stop offset="1" stop-color="#0a2223"/></linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#8edccd" stroke-opacity=".08"/></pattern>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <path id="ok" d="M103 216H808"/><path id="bad" d="M414 216 C555 216 587 106 728 106H808"/>
+  </defs>
+  <path fill="url(#ink)" d="M0 0H1080V358H0Z"/><path fill="url(#grid)" d="M0 0H1080V358H0Z"/>
+  <g font-family="ui-monospace,Menlo,monospace" font-size="23" letter-spacing="2" fill="#c0dcd7">
+    <text x="53" y="55">01 / SAVE</text><text x="365" y="55">02 / DATABASE</text><text x="767" y="55">03 / REOPEN</text>
+  </g>
+  <g stroke="#96b9b6" stroke-dasharray="3 8" opacity=".55"><path d="M103 78V303M414 78V303M808 78V303"/></g>
+  <g fill="none" stroke-width="8" opacity=".54" filter="url(#glow)"><use href="#ok" stroke="#42f3d2"/><use href="#bad" stroke="#ff7142"/></g>
+  <g fill="none" stroke-width="3"><use href="#ok" stroke="#61ffe0"/><use href="#bad" stroke="#ff8259"/></g>
+  <g fill="#092828" stroke="#85ffe0" stroke-width="2"><circle cx="103" cy="216" r="37"/><circle cx="414" cy="216" r="37"/><circle cx="808" cy="216" r="37"/><circle cx="808" cy="106" r="37" fill="#351e19" stroke="#ff895f"/></g>
+  <g font-family="Helvetica,Arial,sans-serif" font-weight="600" text-anchor="middle" font-size="46" fill="#b6ffea"><text x="103" y="232">0</text><text x="414" y="232">0</text><text x="808" y="232">0</text><text x="808" y="122" fill="#ff9b76">4</text></g>
+  <g font-family="Helvetica,Arial,sans-serif" font-size="30" font-weight="500"><text x="874" y="116" fill="#ff9b76">Before</text><text x="874" y="226" fill="#93ffdf">After</text></g>
+  <path d="M53 288H1027" stroke="#385353"/>
+  <g font-family="ui-monospace,Menlo,monospace" font-size="22" fill="#b2c9c8"><text x="53" y="331">QF / READBACK</text><text x="1027" y="331" text-anchor="end">behavior_demo.py</text></g>
+</svg>

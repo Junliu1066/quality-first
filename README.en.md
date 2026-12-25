@@ -1,18 +1,38 @@
-# Quality First
+<h1 align="center"><img src="docs/images/quality-first.jpg" width="100%" alt="Quality First · AI code verification"></h1>
 
-### Your AI says it’s fixed. Would the tests fail if you put the bug back?
+<p align="center"><strong>Give your coding agent a way to prove the fix.</strong></p>
+<p align="center">Set the standard with your first working feature.<br>Before you ship, check what the user actually gets.</p>
 
-Quality First is an **acceptance testing skill for coding agents**. Ask your agent to find a user action that exposes the bug, verify the fix, and check what else might have broken.
+<p align="center"><a href="https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-skill-1.1.0-rc.1-5005ca13d8db.zip"><strong>Download the skill ↓</strong></a>　 ·　 <a href="#try-the-demo">Run the demo</a>　 ·　 <a href="https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/adapters/README.md">Setup</a>　 ·　 <a href="README.md">中文</a></p>
 
-**[Download the 2.0 preview skill ↓](https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-skill-1.1.0-rc.1-5005ca13d8db.zip)** · [Run the demo](#try-the-demo) · [Release notes](https://github.com/Junliu1066/quality-first/releases/tag/qf2-preview-5005ca13d8db) · [中文](README.md)
+## Four green runs. Why does the user still see stale data?
 
-Use your existing agent and test suite. No extra model key or background service. [Personal noncommercial study and research only.](LICENSE)
+Change a quantity from `4` to `0`. Save it. Open it again. Both versions pass four rounds of project tests. Both store `0`. **Only the last step tells them apart.**
 
-## Four green runs. Two versions. One broken feature.
+![Both versions save zero. Reopening shows four before the fix and zero after it.](docs/images/readback.svg)
 
-In [this runnable example](behavior_demo.py), a user changes a quantity from `4` to `0`, saves, closes the view, and opens it again.
+The culprit is `current or previous`. A valid zero falls back to the old value. The test checks `4 → 4`, so even a function that always returns the old value passes.
 
-**The database says `0`. The user sees `4`.**
+The [demo](behavior_demo.py) goes one step further. **It puts the bug back in a disposable copy.** The original test stays green. An independent read catches the error. The neighboring record still holds `6`, and the unauthorized write never lands.
+
+Now you know which regression test to keep: **change a nonzero value to zero, close the view, and reopen it.**
+
+## Give the next agent your project's judgment
+
+**Set a standard from real code.** Inventory needs the latest quantity. A signed contract needs the price at signing. Ask your agent to compare the code, tests, and [engineering library](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/experience.md), then draft a [one-page standard](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/QUALITY.md) with an example and a counterexample for your approval.
+
+**Call for a review when you need one.** The UI blocks a refund. Can a bulk import still change the ledger? Two branches pass alone. Can they charge a customer twice together?
+
+**Verify delivery.** Trace the action to the write and read it back through another entry point. Ask for steps, observed results, and gaps. Save the lessons worth keeping in [project notes](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/PROJECT-NOTES.md) for the next agent.
+
+## Try it on your last change
+
+Unzip the [2.0 preview](https://github.com/Junliu1066/quality-first/releases/tag/qf2-preview-5005ca13d8db) and point your agent at `quality-first/SKILL.md`. Keep your current model and test tools. No extra key or background service. Paste this:
+
+> Use Quality First for a read-only review. If the key fix had no effect, which user action would expose it first? Run that check, then try one neighboring feature and one action that should be denied. Give me steps, expected and observed results, and a separate list of what you couldn't run. Don't edit the code.
+
+<details>
+<summary><strong>Compare the two runs: what did the original test miss?</strong></summary>
 
 | Check | Faulty version | Fixed version |
 |---|---|---|
@@ -22,26 +42,7 @@ In [this runnable example](behavior_demo.py), a user changes a quantity from `4`
 | Check a neighboring record | Still `6` | Still `6` |
 | Attempt a write without permission | No writes | No writes |
 
-The culprit is `current or previous`. A valid zero falls back to the old value. The test reaches that line, but it checks `4 → 4`. Both answers look right.
-
-The demo makes a disposable copy **always return the old value**. The original test still passes. An independent read catches the bug. Now you know exactly which regression case to add: `4 → 0 → reopen`.
-
-## Try it on the change you just made
-
-Unzip the preview, give your agent the entire `quality-first/` directory or point it to `SKILL.md`, then paste this:
-
-> Use Quality First for a read-only review. If the key line of this fix had no effect, which user action would expose it fastest? Check it with our existing tools. Then check one neighboring feature and one action that should be denied. Show steps, expected and actual results, and what you couldn't run. Don't edit the code.
-
-The right answer depends on the project. Inventory should reflect the latest count. A signed contract may have to preserve the original terms. The preview keeps that reasoning in the project so the next agent can find it.
-
-| When | Ask your agent |
-|---|---|
-| First working feature | Which implementation should we reuse? Draft a one-page standard with an example and a counterexample for my review. |
-| Before a merge | Both branches pass alone. Could they charge the customer twice together? |
-| Before shipping | The UI blocks the action. Can a bulk import still write the data? |
-| When a bug returns | Why did our test miss it? What's the smallest case worth keeping? |
-
-[Preview setup](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/adapters/README.md) · [Engineering library](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/experience.md) · [Review your project](#review-your-project) · [Read the report](#read-the-report)
+</details>
 
 ## Try the demo
 
@@ -62,15 +63,8 @@ python3 -IB behavior_demo.py
 
 The example contract calls for the latest value. A signed archive may need the original version while an editor displays the latest one. You can specify different expectations for each view.
 
-## Review your project
-
-### With a coding assistant
-
-Copy the entire [skills/quality-first](skills/quality-first) directory into a client that supports Agent Skills, or ask your assistant to read [SKILL.md](skills/quality-first/SKILL.md). Try this prompt:
-
-> Use Quality First for a read-only review. Start with the user action. Trace the code that determines the result and find other consumers of the same data. Pick an input that would expose a wrong implementation, a neighboring valid case and a request that must be rejected. Separate what the existing tests caught, what you independently verified and what remains unknown. Don't edit or commit anything.
-
-The assistant interprets requirements, examples and confirmed historical behavior. The tools trace changes, record what ran and compare observations. **Running the CLI alone does not start an AI model or infer your business rules.**
+<details>
+<summary><strong>CLI review, report fields and more experiments</strong></summary>
 
 ### With the local CLI
 
@@ -147,6 +141,8 @@ Run these from the repository root. The demos deliberately trigger failures; che
 | `python3 -IB verify.py` | Check actual completions against the toolkit's [test inventory](cases.txt). Missing, duplicate or skipped tests cannot pass. |
 
 [Architecture](skills/quality-first/references/architecture.md) · [Optional project memory](skills/quality-first/references/memory.md) · [Privacy and outgoing data](skills/quality-first/references/privacy.md) · [Delivery and rollback](skills/quality-first/references/release.md) · [Repository CI](.github/workflows/quality.yml)
+
+</details>
 
 ## License
 

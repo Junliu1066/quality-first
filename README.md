@@ -1,18 +1,38 @@
-# Quality First
+<h1 align="center"><img src="docs/images/quality-first.jpg" width="100%" alt="Quality First · AI 代码交付验收"></h1>
 
-### AI 说「修好了」。把 Bug 放回去，测试会红吗？
+<p align="center"><strong>让写代码的 AI，也能证明它修好了什么。</strong></p>
+<p align="center">从项目第一条规范，到交付前最后一次验证。<br>用你自己的编程助手，查清用户真正拿到的结果。</p>
 
-Quality First 是给 AI 编程助手用的**交付验收 Skill**。让你的 AI 从用户操作出发，找一个能让错误代码露馅的例子，验证修复，再查有没有顺手弄坏别的功能。
+<p align="center"><a href="https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-skill-1.1.0-rc.1-5005ca13d8db.zip"><strong>下载预览版 Skill ↓</strong></a>　 ·　 <a href="#快速试用">本地演示</a>　 ·　 <a href="https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/adapters/README.md">接入指南</a>　 ·　 <a href="README.en.md">English</a></p>
 
-**[下载 2.0 预览版 Skill ↓](https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-skill-1.1.0-rc.1-5005ca13d8db.zip)**　·　[跑一次本地演示](#快速试用)　·　[查看发布说明](https://github.com/Junliu1066/quality-first/releases/tag/qf2-preview-5005ca13d8db)　·　[English](README.en.md)
+## 测试全绿，为什么用户还看到了旧数据？
 
-沿用你的编程助手和项目测试。无需额外模型密钥或常驻服务。仅限[个人非商业学习与研究](LICENSE)。
+把数量从 `4` 改成 `0`，保存，再打开。错误版和修复版都通过了四轮原有测试，数据库里也都写入了 `0`。**只有回到用户入口，区别才出现。**
 
-## 连跑四轮，错误版和修复版全绿
+![独立读回实验：两版都保存了 0，重新打开后，错误版显示 4，修复版显示 0。](docs/images/readback.svg)
 
-在[这个可复现的例子](behavior_demo.py)里，用户把数量从 `4` 改成 `0`，保存，关掉页面，再打开。
+问题藏在 `current or previous` 里。合法的零被当成了缺失值。而原测试只测了 `4 → 4`，程序哪怕永远返回旧值，也能通过。
 
-**数据库里是 `0`，用户眼前还是 `4`。**
+在[这次实验](behavior_demo.py)里，Quality First 还做了一件事：**把错误放回隔离副本，看测试能不能抓住它。** 原测试仍然通过，独立读回抓住了错误。旁边那条记录依然是 `6`，无权限的操作也没有写入。
+
+这给了团队一条值得留下的回归用例：**把非零值改成零，关闭，再打开。**
+
+## 让助手带着项目经验工作
+
+**从第一条真实业务定标准。** 比如库存要显示最新数量，已签合同却要保留签署时的价格。让助手对照现有代码、测试和[工程经验库](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/experience.md)，把适用条件、样板和反例写进一页[项目规范](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/QUALITY.md)，由你确认。
+
+**开发中，按需多看一眼。** 网页禁止了退款，批量导入还能改账吗？两个分支单独都对，合并后会扣两次款吗？需要时再叫它查，日常照常开发。
+
+**交付时，让结果说话。** 对照项目约定，从入口追到写入，再从另一个入口读回。把复现步骤、实际结果和未验证范围分开写。值得保留的教训，记进[项目经验](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/PROJECT-NOTES.md)，下次换助手也能接着用。
+
+## 用刚改完的功能试一次
+
+下载 [2.0 规划预览包](https://github.com/Junliu1066/quality-first/releases/tag/qf2-preview-5005ca13d8db)，解压后让助手读取 `quality-first/SKILL.md`。沿用现有模型和项目工具，无需额外密钥或常驻服务。把下面这段话发给它：
+
+> 用 Quality First 只读验收这次改动。如果关键修复没生效，哪个用户操作最先暴露问题？实际验证它，再检查一个不该受影响的功能和一个应该被拒绝的操作。给我复现步骤、预期和实测结果。没跑过的单列，不改代码。
+
+<details>
+<summary><strong>查看完整实验对照：原测试漏掉了什么？</strong></summary>
 
 | 操作 | 错误版 | 修复版 |
 |---|---|---|
@@ -22,26 +42,7 @@ Quality First 是给 AI 编程助手用的**交付验收 Skill**。让你的 AI 
 | 操作另一个对象 | 仍为 `6` | 仍为 `6` |
 | 无权限时尝试写入 | 没有写入 | 没有写入 |
 
-罪魁祸首只有一行：`current or previous`。它把合法的 `0` 当成了缺失值。原测试确实跑到了这一行，可它测的是 `4 → 4`，读新值和读旧值都能拿满分。
-
-演示会在隔离副本里故意让程序**永远返回旧值**。原测试照样通过，独立读回却当场抓住了它。现在你知道该补哪条测试了：`4 → 0 → 重新打开`。
-
-## 拿你刚改完的功能试试
-
-解压上面的 Skill 预览包，把整个 `quality-first/` 目录交给编程助手，或让它直接读取其中的 `SKILL.md`。然后复制这段话：
-
-> 用 Quality First 只读验收这次改动。假设最关键的一行修复没生效，哪个用户操作能最快暴露它？用项目现有工具验证，再检查一个不该受影响的功能和一个本该被拒绝的操作。给我复现步骤、预期与实际结果，没跑过的单列。不要改代码。
-
-**换个项目，正确答案也会变。** 商品库存应该显示最新值，已签合同却可能必须保留签署时的版本。预览版把判断依据留在项目里，换一个助手也能查到当初为什么这么定。
-
-| 什么时候用 | 可以直接问你的 AI |
-|---|---|
-| 第一条业务跑通 | 哪段实现值得后面照着写？把适用条件和反例写成一页项目规范，先给我审。 |
-| 两个分支准备合并 | 各自都通过，合起来会不会重复扣一次款？ |
-| 准备交付 | 网页上禁用了操作，批量导入还能绕过去吗？查实际写入。 |
-| 老问题再次出现 | 上次的测试为什么没拦住？这次应留下哪个最小反例？ |
-
-[预览版接入指南](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/adapters/README.md) · [工程经验库](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/experience.md) · [审查自己的项目](#审查自己的项目) · [读懂报告](#读懂报告)
+</details>
 
 ## 快速试用
 
@@ -64,17 +65,8 @@ python3 -IB behavior_demo.py
 
 这里的正确答案来自示例约定。换成已签署的合同，归档页可能**必须保留旧版**，编辑页才应显示新版。Quality First 允许分别定义两个入口的预期。
 
-## 审查自己的项目
-
-### 交给 AI 编程助手
-
-把完整的 [skills/quality-first](skills/quality-first) 目录放到客户端支持的技能目录，保留所有子目录；也可以让助手直接阅读 [SKILL.md](skills/quality-first/SKILL.md)。第一次可以这样说：
-
-> 用 Quality First 只读审查这次修改。从用户操作开始，找到决定结果的代码和其他读取同一数据的入口。挑一个能让错误实现露馅的输入，再检查一个相邻正常场景和一个应拒绝的操作。告诉我原测试发现了什么、你另外验证了什么、哪些还不知道。不要修改项目或提交代码。
-
-助手负责从需求、示例和已确认的历史约定中提取规则。工具负责追踪改动、记录执行范围、比对实际结果。**单独运行命令行不会启动 AI，也不会自动理解产品需求。**
-
-![从确认规则到寻找反例，再到实际验证](docs/images/workflow.jpg)
+<details>
+<summary><strong>命令行复核、报告解读与更多实验</strong></summary>
 
 ### 直接运行只读检查
 
@@ -151,6 +143,8 @@ Go、Python、JS/TS、Vue、HTML/CSS 和 SQL 的分析深度不同。Java、Kotl
 | `python3 -IB verify.py` | 对照[具名清单](cases.txt)检查工具自身的测试是否全部完成；跳过、重复和漏跑均不能通过。 |
 
 [架构审查](skills/quality-first/references/architecture.md) · [项目记忆（可选）](skills/quality-first/references/memory.md) · [数据保护与出站检查](skills/quality-first/references/privacy.md) · [版本核对与回退](skills/quality-first/references/release.md) · [仓库 CI](.github/workflows/quality.yml)
+
+</details>
 
 ## 许可
 
