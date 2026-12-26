@@ -1,38 +1,96 @@
-<h1 align="center"><img src="docs/images/quality-first.jpg" width="100%" alt="Quality First · AI code verification"></h1>
+<p align="center"><a href="docs/images/ledger-en.png"><img width="100%" src="docs/images/ledger-en.png" alt="Quality First: No duplicates. One lost order. Tenant A retries and gets one entry. Tenant B uses the same request ID and gets none."></a></p>
 
-<p align="center"><strong>Give your coding agent a way to prove the fix.</strong></p>
-<p align="center">Set the standard with your first working feature.<br>Before you ship, check what the user actually gets.</p>
+<h1 align="center">Quality First</h1>
 
-<p align="center"><a href="https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-skill-1.1.0-rc.1-5005ca13d8db.zip"><strong>Download the skill ↓</strong></a>　 ·　 <a href="#try-the-demo">Run the demo</a>　 ·　 <a href="https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/adapters/README.md">Setup</a>　 ·　 <a href="README.md">中文</a></p>
+<p align="center"><strong>Your AI fixed A’s bug. Who checked on B?</strong></p>
+<p align="center">An acceptance testing skill for coding agents.<br>Verify the fix, catch collateral damage, and check that denied actions stay denied.</p>
 
-## Four green runs. Why does the user still see stale data?
+<p align="center"><a href="https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-skill-1.1.0-rc.1-5005ca13d8db.zip"><strong>Get the skill ↓</strong></a> · <a href="#run-it-locally">Demo</a> · <a href="#try-it-on-your-last-fix">Prompt</a> · <a href="README.md">中文</a></p>
 
-Change a quantity from `4` to `0`. Save it. Open it again. Both versions pass four rounds of project tests. Both store `0`. **Only the last step tells them apart.**
+## Would you merge this fix?
 
-![Both versions save zero. Reopening shows four before the fix and zero after it.](docs/images/readback.svg)
+Tenant A submits a 300¢ order. A network retry leaves two entries in the ledger: 600¢. The fix sounds reasonable: **If we’ve seen this request ID, skip the write.**
 
-The culprit is `current or previous`. A valid zero falls back to the old value. The test checks `4 → 4`, so even a function that always returns the old value passes.
+Run the retry test again. One entry, 300¢. Green.
 
-The [demo](behavior_demo.py) goes one step further. **It puts the bug back in a disposable copy.** The original test stays green. An independent read catches the error. The neighboring record still holds `6`, and the unauthorized write never lands.
-
-Now you know which regression test to keep: **change a nonzero value to zero, close the view, and reopen it.**
-
-## Give the next agent your project's judgment
-
-**Set a standard from real code.** Inventory needs the latest quantity. A signed contract needs the price at signing. Ask your agent to compare the code, tests, and [engineering library](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/experience.md), then draft a [one-page standard](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/QUALITY.md) with an example and a counterexample for your approval.
-
-**Call for a review when you need one.** The UI blocks a refund. Can a bulk import still change the ledger? Two branches pass alone. Can they charge a customer twice together?
-
-**Verify delivery.** Trace the action to the write and read it back through another entry point. Ask for steps, observed results, and gaps. Save the lessons worth keeping in [project notes](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/PROJECT-NOTES.md) for the next agent.
-
-## Try it on your last change
-
-Unzip the [2.0 preview](https://github.com/Junliu1066/quality-first/releases/tag/qf2-preview-5005ca13d8db) and point your agent at `quality-first/SKILL.md`. Keep your current model and test tools. No extra key or background service. Paste this:
-
-> Use Quality First for a read-only review. If the key fix had no effect, which user action would expose it first? Run that check, then try one neighboring feature and one action that should be denied. Give me steps, expected and observed results, and a separate list of what you couldn't run. Don't edit the code.
+Now tenant B places a new 400¢ order. It happens to have the same request ID.
 
 <details>
-<summary><strong>Compare the two runs: what did the original test miss?</strong></summary>
+<summary><strong>Reveal why B’s order never lands</strong></summary>
+
+Request IDs are unique **within a tenant**. Checking the ID alone turns B’s first order into a retry of A’s.
+
+```diff
+- WHERE request = :request
++ WHERE tenant = :tenant AND request = :request
+```
+
+| Independent ledger read | Request ID alone | Tenant + request ID |
+|---|---:|---:|
+| A retries the original order | 300¢ | 300¢ |
+| B places a new order with the same ID | **0¢** | **400¢** |
+| A request without permission | 0 writes | 0 writes |
+
+Both fixes pass A’s retry test. **B’s first order tells them apart.**
+
+This [SQLite demo](proof_demo.py) uses synthetic orders. An [independent observer](examples/observe_order.py) opens a fresh read-only connection after each attempt. It exercises sequential retries, not concurrent transactions or live payments.
+
+</details>
+
+**Next time you fix a bug, ask: whose legitimate action looks most like the one we just blocked?**
+
+## Try it on your last fix
+
+Unzip the [preview skill](https://github.com/Junliu1066/quality-first/releases/tag/qf2-preview-5005ca13d8db), give your agent the whole `quality-first/` directory, and point it at `SKILL.md`. Use your existing model and project tools. No extra API key or background service. [Setup guide →](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/adapters/README.md)
+
+Pick a bug you just fixed and paste this:
+
+```text
+Use Quality First for a read-only review. Don't edit the code.
+Find a wrong fix that would still pass the original test.
+In isolation, check the original bug, a neighboring workflow
+that should still work, and an action that must still fail.
+Give steps, expected and actual results. List untested cases separately.
+```
+
+What a useful PR comment looks like:
+
+> **Regression reproduced.** A’s retry creates one entry, but B’s first order with the same ID creates zero instead of one. Unauthorized writes: zero. Concurrency not tested.
+
+## Run it locally
+
+[Download the demo source](https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-source-1.1.0-rc.1-5005ca13d8db.zip), unzip it, and run this from the source root. You need Python 3.11+ with SQLite. No model or third-party Python packages required.
+
+```sh
+python3 -IB proof_demo.py
+```
+
+These lines come from **three separate comparisons**. The first reproduces the duplicate. The next two catch a missing permission check and an overbroad fix.
+
+```text
+retry        DISCRIMINATES  amountCents: 300 -> 600
+wrong-role   BLOCK          denied.rows: 0 -> 1
+cross-tenant BLOCK          neighbor.rows: 1 -> 0
+```
+
+Two more comparisons return `UNVERIFIED`. An unrelated failure or two equivalent versions can’t prove that the test catches the intended fault.
+
+## The database is right. Is the user seeing the right thing?
+
+![Both versions store zero. Reopening shows four before the fix and zero after it.](docs/images/readback.svg)
+
+The original test passed four times on each version. It only checked `4 → 4`, so even a function that always returned the old value passed. Try `4 → 0` and reopen. Suddenly `current or previous` turns a valid zero back into a four.
+
+<details>
+<summary><strong>Run the second experiment and compare results</strong></summary>
+
+From the source root on macOS or Linux with `/usr/bin/git` (Git 2.38+ recommended):
+
+```sh
+python3 -IB behavior_demo.py
+```
+
+The [demo](behavior_demo.py) forces a disposable copy to return the old value. `survived` means the original test missed it. `distinguished` means the independent check caught it. `verified` applies only to the declared scenarios.
 
 | Check | Faulty version | Fixed version |
 |---|---|---|
@@ -44,24 +102,16 @@ Unzip the [2.0 preview](https://github.com/Junliu1066/quality-first/releases/tag
 
 </details>
 
-## Try the demo
+## Give the next agent a better starting point
 
-Use Python 3.11+ with SQLite and `/usr/bin/git` (Git 2.38+ recommended) on macOS or Linux. Download the revision containing this page, unpack it, and run from the repository root:
+| When | What to keep |
+|---|---|
+| First working feature | Write “request IDs are unique within a tenant” in the [project standard](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/QUALITY.md). Cite real code and review the draft. |
+| Before merging | The web flow checks the tenant. [Does bulk import?](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/guardrails/index.md) Trace both paths to the write. |
+| At delivery | Use [project tools](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/acceptance/index.md) to check the retry, the other tenant’s order and the denial. Name the gaps. |
+| When a bug returns | Keep “two tenants, one request ID” in [project notes](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/PROJECT-NOTES.md) as a regression case. |
 
-```sh
-python3 -IB behavior_demo.py
-```
-
-[The demo](behavior_demo.py) creates its own temporary Git repositories and synthetic SQLite databases. It needs no model key or third-party Python packages. Look for these results in the Chinese CLI output:
-
-| Version | Project tests | Business result | Independent control | Project mutation test |
-|---|---|---|---|---|
-| Faulty | 4 × `MATCH` | `violated` | `distinguished` | `not-run` |
-| Fixed | 4 × `MATCH` | `verified` | `distinguished` | `survived` |
-
-`distinguished` means the observer caught the intended fault without breaking the controls. `survived` means the project test reached the mutation but stayed green. Add a case where the two sources disagree. `verified` applies only to the declared scenarios.
-
-The example contract calls for the latest value. A signed archive may need the original version while an editor displays the latest one. You can specify different expectations for each view.
+Your agent can consult the [engineering library](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/experience.md) on demand. Borrow counterexamples from other projects, but check the rules against your own.
 
 <details>
 <summary><strong>CLI review, report fields and more experiments</strong></summary>
@@ -143,6 +193,8 @@ Run these from the repository root. The demos deliberately trigger failures; che
 [Architecture](skills/quality-first/references/architecture.md) · [Optional project memory](skills/quality-first/references/memory.md) · [Privacy and outgoing data](skills/quality-first/references/privacy.md) · [Delivery and rollback](skills/quality-first/references/release.md) · [Repository CI](.github/workflows/quality.yml)
 
 </details>
+
+**Send the puzzle to your next reviewer.** [Experiment](https://github.com/Junliu1066/quality-first/blob/main/README.en.md) · [Full-size image](docs/images/ledger-en.png) · [Source](proof_demo.py)
 
 ## License
 
