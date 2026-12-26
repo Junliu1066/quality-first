@@ -1,38 +1,96 @@
-<h1 align="center"><img src="docs/images/quality-first.jpg" width="100%" alt="Quality First · AI 代码交付验收"></h1>
+<p align="center"><a href="docs/images/ledger-zh.png"><img width="100%" src="docs/images/ledger-zh.png" alt="Quality First｜重复记账修好了，另一笔账没了。A 和 B 使用相同请求号，A 的两次提交记了一笔，B 的正常请求却没入账。"></a></p>
 
-<p align="center"><strong>让写代码的 AI，也能证明它修好了什么。</strong></p>
-<p align="center">从项目第一条规范，到交付前最后一次验证。<br>用你自己的编程助手，查清用户真正拿到的结果。</p>
+<h1 align="center">Quality First</h1>
 
-<p align="center"><a href="https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-skill-1.1.0-rc.1-5005ca13d8db.zip"><strong>下载预览版 Skill ↓</strong></a>　 ·　 <a href="#快速试用">本地演示</a>　 ·　 <a href="https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/adapters/README.md">接入指南</a>　 ·　 <a href="README.en.md">English</a></p>
+<p align="center"><strong>AI 修好了 A 的问题。谁替 B 验收？</strong></p>
+<p align="center">给 AI 编程助手的交付验收 Skill。<br>验证原问题已修复、正常操作没受影响、越权请求仍被拒绝。</p>
 
-## 测试全绿，为什么用户还看到了旧数据？
+<p align="center"><a href="https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-skill-1.1.0-rc.1-5005ca13d8db.zip"><strong>下载 Skill ↓</strong></a> · <a href="#自己跑一次">本地复现</a> · <a href="#让你的-ai-验一次">复制指令</a> · <a href="README.en.md">English</a></p>
 
-把数量从 `4` 改成 `0`，保存，再打开。错误版和修复版都通过了四轮原有测试，数据库里也都写入了 `0`。**只有回到用户入口，区别才出现。**
+## 这条去重规则，能合并吗？
 
-![独立读回实验：两版都保存了 0，重新打开后，错误版显示 4，修复版显示 0。](docs/images/readback.svg)
+租户 A 提交一笔 300 分的订单，网络重试了一次。账本多了一笔，一共 600 分。于是开发者补上了一条规则：**见过这个请求号，就别再记账。**
 
-问题藏在 `current or previous` 里。合法的零被当成了缺失值。而原测试只测了 `4 → 4`，程序哪怕永远返回旧值，也能通过。
+再试一次，A 只记了 300 分。测试通过。
 
-在[这次实验](behavior_demo.py)里，Quality First 还做了一件事：**把错误放回隔离副本，看测试能不能抓住它。** 原测试仍然通过，独立读回抓住了错误。旁边那条记录依然是 `6`，无权限的操作也没有写入。
-
-这给了团队一条值得留下的回归用例：**把非零值改成零，关闭，再打开。**
-
-## 让助手带着项目经验工作
-
-**从第一条真实业务定标准。** 比如库存要显示最新数量，已签合同却要保留签署时的价格。让助手对照现有代码、测试和[工程经验库](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/experience.md)，把适用条件、样板和反例写进一页[项目规范](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/QUALITY.md)，由你确认。
-
-**开发中，按需多看一眼。** 网页禁止了退款，批量导入还能改账吗？两个分支单独都对，合并后会扣两次款吗？需要时再叫它查，日常照常开发。
-
-**交付时，让结果说话。** 对照项目约定，从入口追到写入，再从另一个入口读回。把复现步骤、实际结果和未验证范围分开写。值得保留的教训，记进[项目经验](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/PROJECT-NOTES.md)，下次换助手也能接着用。
-
-## 用刚改完的功能试一次
-
-下载 [2.0 规划预览包](https://github.com/Junliu1066/quality-first/releases/tag/qf2-preview-5005ca13d8db)，解压后让助手读取 `quality-first/SKILL.md`。沿用现有模型和项目工具，无需额外密钥或常驻服务。把下面这段话发给它：
-
-> 用 Quality First 只读验收这次改动。如果关键修复没生效，哪个用户操作最先暴露问题？实际验证它，再检查一个不该受影响的功能和一个应该被拒绝的操作。给我复现步骤、预期和实测结果。没跑过的单列，不改代码。
+接着，租户 B 发来一笔 400 分的新订单，碰巧用了同一个请求号。
 
 <details>
-<summary><strong>查看完整实验对照：原测试漏掉了什么？</strong></summary>
+<summary><strong>揭晓：为什么 B 的 400 分没入账？</strong></summary>
+
+请求号只在各自租户内唯一。只看请求号，系统就会把 B 的首单当成 A 的重试。
+
+```diff
+- WHERE request = :request
++ WHERE tenant = :tenant AND request = :request
+```
+
+| 从独立连接读回账本 | 只查请求号 | 同时查租户和请求号 |
+|---|---:|---:|
+| A 重试，应该只记一笔 | 300 分 | 300 分 |
+| B 同号首单，应该正常入账 | **0 分** | **400 分** |
+| 无权限请求，不能写入 | 0 笔 | 0 笔 |
+
+两种修复都通过了 A 的重试测试。**能区分对错的是 B 的第一笔订单。**
+
+这是[本地 SQLite 演示](proof_demo.py)中的合成数据。[独立观测器](examples/observe_order.py)每次写入后都会另开只读连接查账。实验覆盖顺序重试，不涉及真实支付或并发扣款。
+
+</details>
+
+**下次修 Bug，除了问「原来的操作能成功吗」，再问一句：「谁的正常操作，看起来最像这次错误？」**
+
+## 让你的 AI 验一次
+
+解压[预览版 Skill](https://github.com/Junliu1066/quality-first/releases/tag/qf2-preview-5005ca13d8db)，把整个 `quality-first/` 目录交给编程助手，指向 `SKILL.md`。用你已有的模型和项目测试，无需额外模型密钥或常驻服务。[接入指南 →](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/adapters/README.md)
+
+选一个刚修完的 Bug，复制这段话：
+
+```text
+用 Quality First 只读验收这次修复，先别改代码。
+找一个“修错了也能通过原测试”的反例。
+在隔离环境里查三件事：原问题还在吗？
+哪条正常路径最容易被误伤？哪种操作仍必须被拒绝？
+给我复现步骤、预期、实测结果。没验证的单列。
+```
+
+把结果贴进 PR 时，试着用一行说清楚：
+
+> **已复现误拦** · A 重试只记一笔，但 B 同号首单应写 1 笔，实写 0 笔。无权限请求写入 0 笔。并发未测。
+
+## 自己跑一次
+
+只想看它能不能抓住错误？[下载演示源码](https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-source-1.1.0-rc.1-5005ca13d8db.zip)，解压后在源码根目录运行。需要 Python 3.11+ 和 SQLite，无需连接 AI 或安装第三方 Python 包。
+
+```sh
+python3 -IB proof_demo.py
+```
+
+下面三行来自**三个独立对照**。第一行复现重复记账，后两行分别抓住放开权限和误拦其他租户的错误修复。
+
+```text
+retry        DISCRIMINATES  amountCents: 300 -> 600
+wrong-role   BLOCK          denied.rows: 0 -> 1
+cross-tenant BLOCK          neighbor.rows: 1 -> 0
+```
+
+还会看到两行 `UNVERIFIED`：注入的错误与目标无关，或两个版本行为相同，都不能证明测试能抓到指定故障。
+
+## 再换一个问题：数据库对了，用户看到的就对吗？
+
+![两版都保存了 0。重新打开时，错误版显示 4，修复版显示 0。](docs/images/readback.svg)
+
+错误版和修复版各跑了四轮原测试，全部通过。原来测试只测了 `4 → 4`，即使程序永远返回旧值，也能过。把输入换成 `4 → 0`，再打开一次，`current or previous` 就把合法的零变回了旧值。
+
+<details>
+<summary><strong>运行第二个实验，查看完整对照</strong></summary>
+
+在 macOS 或 Linux 的源码根目录运行，另需 `/usr/bin/git`（建议 Git 2.38+）：
+
+```sh
+python3 -IB behavior_demo.py
+```
+
+[演示](behavior_demo.py)在临时副本里故意让函数返回旧值。`survived` 表示原测试没发现这个错误，`distinguished` 表示独立观测抓住了它。`verified` 只覆盖本次声明的场景。
 
 | 操作 | 错误版 | 修复版 |
 |---|---|---|
@@ -44,26 +102,16 @@
 
 </details>
 
-## 快速试用
+## 把今天的反例，留给下一个助手
 
-在 macOS 或 Linux 上准备 Python 3.11+、SQLite 支持和 `/usr/bin/git`（建议 Git 2.38+）。从包含本页的版本下载源码并解压，在仓库根目录运行：
+| 什么时候叫它 | 值得留下什么 |
+|---|---|
+| 第一条业务跑通 | 把「请求号只在租户内唯一」写进[项目规范](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/QUALITY.md)。用项目真实代码作样板，由你审核。 |
+| 合并前按需复核 | 网页入口已经按租户去重，[批量导入呢](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/guardrails/index.md)？让助手追到实际写入点。 |
+| 交付验收 | 让助手用[项目原生工具](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/acceptance/index.md)验证重试、同号首单和拒绝写入，注明没测到什么。 |
+| 同类问题再出现 | 把「两租户、同一请求号」存成[项目经验](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/PROJECT-NOTES.md)，下次直接带着反例复核。 |
 
-```sh
-python3 -IB behavior_demo.py
-```
-
-[演练程序](behavior_demo.py)只使用自己创建的临时 Git 仓库、合成数据和 SQLite 数据库，不需要模型密钥或第三方 Python 包。预期看到：
-
-```text
-项目原有测试 4 × MATCH · 业务 violated · 独立对照 distinguished · 项目变异挑战 not-run
-项目原有测试 4 × MATCH · 业务 verified · 独立对照 distinguished · 项目变异挑战 survived
-```
-
-- `distinguished`：独立观测准确识别了指定错误，正常和拒绝对照没有被误伤。
-- `survived`：原测试运行到了故障位置，却没有报错。应补一个新旧值不同的用例。
-- `verified`：仅表示受保护计划中的场景通过了验证，不代表整套应用可以发布。
-
-这里的正确答案来自示例约定。换成已签署的合同，归档页可能**必须保留旧版**，编辑页才应显示新版。Quality First 允许分别定义两个入口的预期。
+助手按需查[工程经验库](https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/experience.md)，日常开发沿用你的工作方式。跨项目可以借鉴反例，业务规则以当前项目为准。
 
 <details>
 <summary><strong>命令行复核、报告解读与更多实验</strong></summary>
@@ -145,6 +193,8 @@ Go、Python、JS/TS、Vue、HTML/CSS 和 SQL 的分析深度不同。Java、Kotl
 [架构审查](skills/quality-first/references/architecture.md) · [项目记忆（可选）](skills/quality-first/references/memory.md) · [数据保护与出站检查](skills/quality-first/references/privacy.md) · [版本核对与回退](skills/quality-first/references/release.md) · [仓库 CI](.github/workflows/quality.yml)
 
 </details>
+
+**下次有人说「测过了」，把这道题发给他。** [实验链接](https://github.com/Junliu1066/quality-first#readme) · [查看原图](docs/images/ledger-zh.png) · [查看源码](proof_demo.py)
 
 ## 许可
 
