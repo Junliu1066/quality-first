@@ -57,7 +57,16 @@
 
 ### 选型示例：新后台要不要用 Meta Astryx？
 
-如果是 **React 19+ 的新后台**，要给多个品牌共用一套表单、弹窗和深浅主题，可以把 [Meta Astryx](https://github.com/meta/astryx) 列入候选。它提供主题、组件和可供助手查询的 API 资料。若是在现有 Vue 后台加一张表单，优先沿用团队已经验证的组件，没必要为此换框架。
+如果你用 **React 19+** 做新后台，需要多品牌主题和一套团队、AI 都能查到的组件规范，建议直接试 [Meta Astryx](https://github.com/meta/astryx)。在独立目录拉取官方 Next.js 示例：
+
+```sh
+git clone --depth 1 https://github.com/meta/astryx.git
+cd astryx/apps/example-nextjs
+npm install
+npm run dev
+```
+
+按终端提示打开本地地址。用 Vite + Tailwind？把第二行换成 `cd astryx/apps/example-vite-tailwind`。只想看组件和测试？克隆后直接打开 `packages/core/src/Dialog/`。已有 React 工程可以按下方指南直接引入包；给 Vue 后台加一张表单则优先复用原组件。
 
 怎么选？拿同一张「编辑地址」表单试两套方案。只用键盘打开弹窗，输错邮编、纠正、保存、重开，再试取消。地址对不对？焦点回到哪里？旧页面样式受影响吗？先排除操作不正确的方案，再比生产包增量、要重写的控件数和升级成本。
 
