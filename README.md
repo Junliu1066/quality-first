@@ -3,9 +3,9 @@
 <h1 align="center">Quality First</h1>
 
 <p align="center"><strong>AI 修好了 A 的问题。谁替 B 验收？</strong></p>
-<p align="center">给 AI 编程助手的交付验收 Skill。<br>验证原问题已修复、正常操作没受影响、越权请求仍被拒绝。</p>
+<p align="center">给 AI 编程助手的质量把关工具。<br>从技术选型、项目定标到交付验收，帮你找出原测试没问到的问题。</p>
 
-<p align="center"><a href="https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-skill-1.1.0-rc.1-5005ca13d8db.zip"><strong>下载 Skill ↓</strong></a> · <a href="#自己跑一次">本地复现</a> · <a href="#让你的-ai-验一次">复制指令</a> · <a href="README.en.md">English</a></p>
+<p align="center"><a href="https://github.com/Junliu1066/quality-first/releases/download/qf2-preview-5005ca13d8db/Quality-First-skill-1.1.0-rc.1-5005ca13d8db.zip"><strong>下载预览版 Skill ↓</strong></a> · <a href="#能力一览">能力一览</a> · <a href="#自己跑一次">本地复现</a> · <a href="#让你的-ai-验一次">复制指令</a> · <a href="README.en.md">English</a></p>
 
 ## 这条去重规则，能合并吗？
 
@@ -38,6 +38,60 @@
 </details>
 
 **下次修 Bug，除了问「原来的操作能成功吗」，再问一句：「谁的正常操作，看起来最像这次错误？」**
+
+## 能力一览
+
+**你说想要什么结果，编程助手负责查项目，QF 提醒它去哪里找反例、拿什么证明。** 你不必先写一套验收规范，也不必知道错误藏在哪一层。一次只挑与你有关的问题。
+
+| 你现在的处境 | 容易漏掉的问题 | 让助手交给你的结果 |
+|---|---|---|
+| 准备选技术 | 新库能省多少工作？现有方案已经能做什么？ | [同题比较][selection]：正确性、实测条件、维护成本、建议和改选条件。没测的留空，不编跑分。 |
+| 第一条业务刚跑通 | 下一页该照着哪段代码写？哪些细节不能照搬？ | [项目规范草案][foundation]：真实样板、不能破坏的规则、反例和验证命令，交你确认。 |
+| AI 刚修完一个 Bug | 原测试是不是修错了也能过？谁的正常操作最像这次错误？ | [修复对照][proof]：原故障、相邻正常路径、应拒绝的操作，以及能区分新旧实现的输入。 |
+| 需求改了一条规则 | 网页改了，批量导入呢？优惠和运费今天门槛相同，明天必须一起改吗？ | [影响分析][architecture]：列出必须同步的入口、应保持独立的规则和理由。 |
+| 两个分支准备合并 | 一边改了字段，另一边仍按旧格式读取，各自都绿怎么办？ | [合并复核][inspection]：比较共同起点、双方和组合行为。预演结果与最终合并分开。 |
+| 准备交付 | 保存成功，重开还是旧值？页面、接口、数据库和导出文件谁说了算？ | [跨端核对][surfaces]：沿真实入口追到写入和读回，标出第一处不一致。 |
+| 故障刚恢复 | 服务在线，积压任务还在原地？取消后，迟到的回调会再扣一次吗？ | [组合与恢复检查][systems]：按不同操作顺序核对最终结果、次数和禁止发生的副作用。 |
+| 接手一个旧项目 | 这周没有改动，关键流程就一定没问题吗？ | 明确提出[项目体检][inspection]，只读梳理指定范围的存量风险、依据和没查到的地方。 |
+| 换人或换 AI | 本地验证用的规范、脚本和用例，接收方真的拿到了吗？ | [交接核对][delivery]：比较磁盘、暂存区和指定提交；把可复现的教训留在项目里。 |
+
+### 选型示例：新后台要不要用 Meta Astryx？
+
+如果你用 **React 19+** 做新后台，需要多品牌主题和一套团队、AI 都能查到的组件规范，建议直接试 [Meta Astryx](https://github.com/meta/astryx)。在独立目录拉取官方 Next.js 示例：
+
+```sh
+git clone --depth 1 https://github.com/meta/astryx.git
+cd astryx/apps/example-nextjs
+npm install
+npm run dev
+```
+
+按终端提示打开本地地址。用 Vite + Tailwind？把第二行换成 `cd astryx/apps/example-vite-tailwind`。只想看组件和测试？克隆后直接打开 `packages/core/src/Dialog/`。已有 React 工程可以按下方指南直接引入包；给 Vue 后台加一张表单则优先复用原组件。
+
+怎么选？拿同一张「编辑地址」表单试两套方案。只用键盘打开弹窗，输错邮编、纠正、保存、重开，再试取消。地址对不对？焦点回到哪里？旧页面样式受影响吗？先排除操作不正确的方案，再比生产包增量、要重写的控件数和升级成本。
+
+> [官方接入说明](https://astryx.atmeta.com/docs/getting-started)要求 React 和 React DOM 19+，还要核对 StyleX 依赖、主题配套和 Beta 版本风险。这是选型示例，没有在你的项目里实测。本页公开下载为 `1.1.0-rc.1` 预览包，不含本次新增的 Astryx 专项指南。可直接把上面的对照题交给助手。
+
+### 可以直接复制的三句话
+
+**开工时** → 「用 QF 看第一条跑通的业务。根据现有代码和测试，给我一份后续开发能照着用的规范草案。指出哪些约定还需要我决定。」
+
+**改到一半** → 「只读复核这次改动。分清这次引入、原来就有、已经消除的问题。给出位置、触发条件和影响，不要顺手重构。」
+
+**交付时** → 「按用户能观察到的结果逐条验收。分开列出实测通过、已复现失败、证据不足。再告诉我，换一台机器、只拿到交付版本，哪些检查还能重跑？」
+
+### 哪些事由你决定？
+
+你决定业务承诺、权限和重大成本。助手查代码、解释取舍，按授权调用项目原有工具。QF 的本地命令提供可核对的记录。**没发现线索不等于通过，测试通过也不授予合并或发布权限。** 只读检查与实际运行项目分开；不会因为看了一份报告就自动安装依赖、外发代码或付费调用另一个模型。
+
+[selection]: https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/learning.md
+[foundation]: https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/foundation/index.md
+[proof]: https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/proof.md
+[architecture]: https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/architecture.md
+[inspection]: https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/inspection.md
+[surfaces]: https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/surfaces.md
+[systems]: https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/references/system.md
+[delivery]: https://github.com/Junliu1066/quality-first/blob/qf2-preview-5005ca13d8db/skills/quality-first/scripts/delivery.py
 
 ## 让你的 AI 验一次
 
